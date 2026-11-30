@@ -142,7 +142,7 @@ struct V2NudgeDialog: View {
     }
 }
 
-// MARK: Home card — under the shift card, in a "To do" section
+// MARK: Home card — under the shift card, in an "Action needed" section
 
 /// One thing the driver still has to do. Layout from Home's promo cards: title, one sentence, a text
 /// action with a chevron. No eyebrow, no status chip, no filled button — the whole card is the target
