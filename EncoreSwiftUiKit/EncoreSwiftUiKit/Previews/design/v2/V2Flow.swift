@@ -16,6 +16,13 @@ public struct V2Flow: View {
     @StateObject private var notes = V2NotificationCenter()
     /// Prototype-only push panel (shake the device).
     @State private var showsPushPanel = false
+    /// Demo only: no trip assigned today (112). A finished trip does not empty the list.
+    @State private var noTripsDemo = false
+    /// Demo only: a second card on Home to show the carousel.
+    @State private var carouselDemo = false
+    /// Demo only: three more trips planned today (Figma "Home": 1 in transit, 3 pending dispatch).
+    @State private var moreTripsDemo = false
+    @State private var scrolledTripsDemo = false
     @Environment(\.v2Jump) private var jump
     /// DP-2956 — where the inbox was opened from (Back returns there), and its applied filter.
     @State private var inboxOrigin: V2Route = .home
@@ -90,6 +97,7 @@ public struct V2Flow: View {
         .onChange(of: router.page == .inbox) { notes.setInboxOpen($0) }
         .onAppear { DispatchQueue.main.async { notes.setInboxOpen(router.page == .inbox) } }
         .environment(\.v2InboxEntry, V2InboxEntry(unread: notes.unread, open: { openInbox() }))
+        .environment(\.v2Nudge, nudgeBanner)
         .environment(\.v2Banner, V2BannerContext(center: notes, onOpen: { openNotification($0) },
                                                   onViewAll: { inboxFilter.status = .unread; openInbox() }))
         .onReceive(NotificationCenter.default.publisher(for: .v2DeviceShaken)) { _ in
@@ -297,6 +305,18 @@ public struct V2Flow: View {
         }
         // Top of the stack: an important notification shows over any sheet, cover or the scanner.
         .overlay {
+            if showsEndOfDayNudge {
+                V2NudgeDialog(actionLabel: engine.eod.actionLabel,
+                              onStart: {
+                                  withAnimation(V2Motion.standard) { engine.eod.nudge = .dismissed }
+                                  openEndOfDay()
+                              },
+                              onLater: { dismissEndOfDayNudge() })
+                    .transition(.opacity)
+            }
+        }
+        .animation(V2Motion.standard, value: showsEndOfDayNudge)
+        .overlay {
             V2NotificationLayer(center: notes, onOpen: { openNotification($0) },
                                 onViewAll: { inboxFilter.status = .unread; openInbox() })
         }
@@ -430,6 +450,18 @@ public struct V2Flow: View {
         ZStack {
             if router.page == .home {
                 V2HomePage(shift: engine.shift, canClockOut: engine.canClockOut,
+                           clockOutReason: engine.eodDue ? V2EndOfDay.clockOutReason : nil,
+                           endOfDayStarted: engine.eodDue && engine.eod.nudge == .dismissed
+                               ? engine.eod.started : nil,
+                           onEndOfDay: { openEndOfDay() },
+                           otherNudges: carouselDemo ? [V2NudgeItem(id: "demo", title: "Vehicle inspection",
+                                                                    message: "Inspect the vehicle before the next trip.",
+                                                                    action: "Start inspection", onTap: {})] : [],
+                           trips: noTripsDemo ? [] : [trip] + (moreTripsDemo ? (2...4).map { n in
+                               var t = trip; t.seq = n; t.status = .pendingDispatch; return t } : []),
+                           onOpenTrip: { _ in V2Motion.txSurface { router.setPage(.trip) } },
+                           onViewAllTrips: { selectTab(.delivery) },
+                           startScrolledToTrips: scrolledTripsDemo,
                            onClockIn: { V2Motion.txSurface { router.push(.clockIn) } },
                            onClockOut: { V2Motion.txSurface { router.push(.clockOut) } },
                            onAvatar: { openProfile() },
@@ -467,6 +499,7 @@ public struct V2Flow: View {
             // other instead of reading as one layer over another.
             if router.page == .tripList || router.page == .trip {
                 V2TripListPage(trip: trip,
+                               empty: noTripsDemo,
                                shiftSubtitle: engine.shift.appBarSubtitle,
                                onOpenTrip: { V2Motion.txSurface { router.setPage(.trip) } },
                                onAvatar: { openProfile() },
@@ -556,11 +589,14 @@ public struct V2Flow: View {
             }
         default:
             // The checklist brings its own bar too — it is a page, not a body inside a cover.
-            V2ChecklistPage(model: V2ChecklistModel.forIntent(
-                                workflow.intent,
-                                stopKind: workflow.stopId.flatMap { engine.stop($0)?.kind }),
+            V2ChecklistPage(model: workflow.intent == .endOfDay
+                                ? (engine.eod.draft ?? V2ChecklistModel.forIntent(.endOfDay))
+                                : V2ChecklistModel.forIntent(
+                                    workflow.intent,
+                                    stopKind: workflow.stopId.flatMap { engine.stop($0)?.kind }),
                             onClose: { V2Motion.txSurface { router.back() } },
-                            onSubmit: { completeWorkflow(workflow) })
+                            onSubmit: { completeWorkflow(workflow) },
+                            onLeave: workflow.intent == .endOfDay ? { leaveEndOfDay($0) } : nil)
         }
     }
 
@@ -648,6 +684,45 @@ public struct V2Flow: View {
     private func closeTripSummary() {
         V2Motion.txSurface { router.dismissModal() }
         toast.show("Trip \(trip.seq) completed")
+        // DP-10473: the last work is done → nudge the end-of-day checklist once the sheet has gone.
+        if engine.eodDue, engine.eod.nudge == .hidden {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+                withAnimation(V2Motion.reflow) { engine.eod.nudge = .showing }
+            }
+        }
+    }
+
+    // MARK: End of day — DP-10473
+
+    /// The nudge (or, after a forced clock-out, the info banner) for the slot under every app bar.
+    /// Never over the checklist itself or any other workflow cover.
+    private var nudgeBanner: V2NudgeBanner? {
+        if engine.eod.forcedNotice {
+            return V2NudgeBanner(icon: V2Severity.medium.icon, tone: V2Severity.medium.tone,
+                                 title: nil, message: V2EndOfDay.forcedMessage, link: nil,
+                                 onDismiss: { withAnimation(V2Motion.reflow) { engine.eod.forcedNotice = false } })
+        }
+        return nil
+    }
+
+    /// The nudge dialog: not over the checklist itself, and never on top of an urgent notification.
+    private var showsEndOfDayNudge: Bool {
+        engine.eodDue && engine.eod.nudge == .showing && router.workflow == nil && notes.takeovers.isEmpty
+    }
+
+    /// Later on the nudge: the step moves to Home as a card under the shift card.
+    private func dismissEndOfDayNudge() {
+        withAnimation(V2Motion.standard) { engine.eod.nudge = .dismissed }
+    }
+
+    private func openEndOfDay() {
+        V2Motion.txSurface { router.push(.workflow(V2Workflow(intent: .endOfDay))) }
+    }
+
+    /// Closed half way: keep the answers; from now on the step lives on Home's card.
+    private func leaveEndOfDay(_ model: V2ChecklistModel) {
+        engine.eod.draft = model
+        engine.eod.nudge = .dismissed
     }
 
     // MARK: Help intents — Incidents (trip in transit)
@@ -831,6 +906,15 @@ public struct V2Flow: View {
             // Reporting changes no entity: the cover sinks back to wherever Help was opened from.
             V2Motion.txSurface { router.back() }
             toast.show(V2HelpCopy.incidentReported)
+
+        case .endOfDay:
+            // Submitted → back on Home, where Clock out is now open; the card has gone.
+            V2Motion.txSurface {
+                engine.submitEndOfDay()
+                router.dismissToBase()
+                router.setPage(.home)
+            }
+            toast.show(V2EndOfDay.submitted)
 
         case .endTrip:
             // 108 → 109: the trip ends under the summary sheet; the toast waits for Got it.
@@ -1033,14 +1117,45 @@ public struct V2Flow: View {
             router.setPage(.trip); router.push(.stop(3))
         case "credentials": session = .credentials; showsIdP = true
         // Every stop resolved, End trip enabled (106).
+        // DP-10473 — end-of-day checklist before clock-out.
+        case "eod-nudge", "eod-card", "eod-continue", "eod-checklist", "eod-done", "eod-forced",
+             "eod-outsourced", "eod-trip", "eod-delivery", "eod-carousel":
+            engine.clockIn(); engine.startTrip()
+            runBoardTrip()
+            engine.endTrip()
+            router.setPage(.home)
+            switch demo {
+            case "eod-nudge":   engine.eod.nudge = .showing
+            case "eod-trip":    engine.eod.nudge = .showing; router.setPage(.trip)
+            case "eod-carousel": engine.eod.nudge = .dismissed; carouselDemo = true
+            case "eod-delivery": engine.eod.nudge = .dismissed; router.setPage(.tripList)
+            case "eod-card":    engine.eod.nudge = .dismissed
+            case "eod-continue":
+                var m = V2ChecklistModel.forIntent(.endOfDay)
+                m.items[0].value = .choice(0)
+                engine.eod.draft = m
+                engine.eod.nudge = .dismissed
+            case "eod-checklist":
+                engine.eod.nudge = .dismissed
+                router.push(.workflow(V2Workflow(intent: .endOfDay)))
+            case "eod-done":    engine.submitEndOfDay()
+            case "eod-forced":  engine.forceClockOut()
+            case "eod-outsourced": engine.eod.required = false
+            default: break
+            }
+        case "trips-many", "trips-scrolled":
+            engine.clockIn(); engine.startTrip(); moreTripsDemo = true
+            scrolledTripsDemo = demo == "trips-scrolled"; router.setPage(.home)
+        case "trips-none":
+            engine.clockIn(); noTripsDemo = true; router.setPage(.home)
         case "tripend", "summary", "clockout", "shiftdone", "empty":
             engine.clockIn(); engine.startTrip()
             runBoardTrip()
             router.setPage(.trip)
             if demo == "summary" { engine.endTrip(); router.push(.tripSummary) }
-            if demo == "empty" { engine.endTrip(); router.setPage(.tripList) }
-            if demo == "clockout" { engine.endTrip(); router.setPage(.home); router.push(.clockOut) }
-            if demo == "shiftdone" { engine.endTrip(); engine.clockOut(); router.setPage(.home) }
+            if demo == "empty" { engine.endTrip(); noTripsDemo = true; router.setPage(.tripList) }
+            if demo == "clockout" { engine.endTrip(); engine.submitEndOfDay(); router.setPage(.home); router.push(.clockOut) }
+            if demo == "shiftdone" { engine.endTrip(); engine.submitEndOfDay(); engine.clockOut(); router.setPage(.home) }
         // Arrived at a hub stop, undo window running, kebab menu open (21).
         case "undo":
             engine.startTrip(); engine.startWork(1); engine.markArrival(1)

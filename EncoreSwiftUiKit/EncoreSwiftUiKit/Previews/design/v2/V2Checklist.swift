@@ -70,6 +70,8 @@ struct V2ChecklistModel {
     var title: String
     var cta: String
     var items: [V2ChecklistItem]
+    /// Footer caption while a starred item is still open.
+    var caption: String = "Finish mandatory (*) checklist items to complete task"
 
     /// Only the starred items gate the CTA — that is what the footer caption promises.
     var canSubmit: Bool { items.filter(\.mandatory).allSatisfy(\.isDone) }
@@ -163,6 +165,22 @@ struct V2ChecklistModel {
                                 field: .photo),
             ])
 
+        case .endOfDay:
+            // DP-10473. IKEA's items are client configuration and not shared yet; these stand in with
+            // the driver's own end-of-day declaration (not a vehicle inspection — Story 4.1.9).
+            return V2ChecklistModel(title: "End-of-day checklist", cta: "Swipe to submit", items: [
+                V2ChecklistItem(id: "returns", title: "Undelivered items handed back to the hub?",
+                                help: "Count every item brought back from the route",
+                                field: .choice(["Yes, all handed back", "Nothing to hand back"])),
+                V2ChecklistItem(id: "cash", title: "Cash collected handed over?",
+                                help: "Hand it to the hub supervisor before leaving",
+                                field: .choice(["Yes, handed over", "No cash collected"])),
+                V2ChecklistItem(id: "sheet", title: "Upload the signed hand-back sheet",
+                                help: "The supervisor's signature must be visible",
+                                mandatory: false,
+                                field: .photo),
+            ], caption: "Finish mandatory (*) checklist items to submit")
+
         case .scanTask:
             // Scanning has its own surface; it never opens a checklist.
             return V2ChecklistModel(title: "Scan HUs", cta: "Next", items: [])
@@ -176,11 +194,16 @@ struct V2ChecklistPage: View {
     @State var model: V2ChecklistModel
     var onClose: () -> Void = {}
     var onSubmit: () -> Void = {}
+    /// Hands back the answers so far when the rider closes half way (DP-10473: resume from Home).
+    var onLeave: ((V2ChecklistModel) -> Void)? = nil
 
     var body: some View {
         VStack(spacing: 0) {
             V2Navbar(title: model.title,
-                     actions: [V2NavAction(id: "close", icon: "LCross", action: onClose)])
+                     actions: [V2NavAction(id: "close", icon: "LCross", action: {
+                         onLeave?(model)
+                         onClose()
+                     })])
 
             ScrollView {
                 VStack(spacing: 0) {   // not lazy: rows must ride the cover's rise
@@ -194,8 +217,7 @@ struct V2ChecklistPage: View {
             .background(HFColor.surface)
 
             V2Footer(isTerminal: false,
-                     caption: model.canSubmit ? nil
-                        : "Finish mandatory (*) checklist items to complete task") {
+                     caption: model.canSubmit ? nil : model.caption) {
                 V2SwipeCTA(label: model.cta, enabled: model.canSubmit, action: onSubmit)
             }
         }

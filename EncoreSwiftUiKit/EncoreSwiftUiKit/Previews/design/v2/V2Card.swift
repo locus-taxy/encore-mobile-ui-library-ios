@@ -223,6 +223,8 @@ struct V2CardModel {
     /// Keep the 48pt trailing gutter even when no icon action is showing, so copy wraps at the same
     /// width whether or not the navigate disc is there (trip and stop cards, frames 11 / 12 / 15).
     var reservesGutter: Bool = false
+    /// Home's trip card (12995:570423) closes on its task-type tags, under the grid.
+    var tagsBelowGrid: Bool = false
 
     /// Pin the whole card to the node height (headers do this; list cards flow).
     var height: CGFloat? = nil
@@ -235,6 +237,14 @@ struct V2CardView: View {
     let model: V2CardModel
 
     private var g: V2CardGeometry { V2CardGeometry(model.shape) }
+
+    private var tagRow: some View {
+        HStack(spacing: V2Space.tagGap) {
+            ForEach(model.tags) { $0.view }
+        }
+        .frame(height: V2Metrics.chip)
+        .padding(.top, V2Space.contentToTags)
+    }
 
     var body: some View {
         let card = VStack(alignment: .leading, spacing: 0) {
@@ -376,17 +386,17 @@ struct V2CardView: View {
                 .padding(.top, V2Space.contentToTags)
             }
 
-            if !model.tags.isEmpty {
-                HStack(spacing: V2Space.tagGap) {
-                    ForEach(model.tags) { $0.view }
-                }
-                .frame(height: V2Metrics.chip)
-                .padding(.top, V2Space.contentToTags)
+            if !model.tags.isEmpty && !model.tagsBelowGrid {
+                tagRow
             }
 
             if let grid = model.grid {
                 V2GridView(slot: grid)
                     .padding(.top, V2Space.contentToTags)
+            }
+
+            if !model.tags.isEmpty && model.tagsBelowGrid {
+                tagRow
             }
 
             if !model.orderSummary.isEmpty {

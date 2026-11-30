@@ -378,6 +378,8 @@ extension EnvironmentValues {
 struct V2BannerSlot: View {
     @Environment(\.v2Banner) private var context
     var body: some View {
+        // DP-10473: an app-local nudge (end-of-day checklist) sits above any notification banner.
+        V2NudgeSlot()
         if let context { V2BannerSlotBody(center: context.center, onOpen: context.onOpen, onViewAll: context.onViewAll) }
     }
 }
@@ -546,7 +548,8 @@ struct V2NotificationTakeover: View {
 struct V2NotificationBanner: View {
     var icon: String
     var tone: Color
-    var title: String
+    /// Optional: Home's alerts are often one sentence with no subject ("Your shift ended automatically…").
+    var title: String?
     var message: String
     var link: String?
     var onLink: () -> Void
@@ -559,8 +562,10 @@ struct V2NotificationBanner: View {
             EncoreIcon(iconName: icon, size: 20)
                 .foregroundColor(HFColor.onPrimary)
             VStack(alignment: .leading, spacing: 0) {
-                Text(title)
-                    .v2Label(V2Font.label1)
+                if let title, !title.isEmpty {
+                    Text(title)
+                        .v2Label(V2Font.label1)
+                }
                 Text(message)
                     .v2Text(V2Font.body1)
                     .opacity(0.9)
@@ -667,6 +672,11 @@ struct V2PushPanel: View {
                    ("inbox-paging", "Loading more")]),
         ("Acting on one", [("notif-pair", "Two important at once → summary"), ("notif-trio", "One, then two more join → summary"), ("notif-viewall", "Summary → Open notifications"), ("notif-banners", "Two medium → summary banner"), ("notif-notice", "Cancelled, dismissed, then open stop 3"), ("notif-inbox-medium", "Inbox open, medium arrives → row only"), ("notif-cascade", "Last task cancelled → stop Skipped"), ("notif-skip", "Stop skipped → its tasks Cancelled"), ("notif-viewtask", "Takeover → View task"), ("notif-open", "Inbox row → its stop"),
                            ("notif-gone", "Row whose trip is gone → toast"), ("notif-tray", "Opened from the phone's tray")]),
+        ("End of day (DP-10473)", [("summary", "Trip summary → Got it → nudge"), ("eod-trip", "Nudge on the trip page"), ("eod-delivery", "Delivery: completed trip stays"),
+                                   ("eod-nudge", "Nudge on Home"), ("eod-card", "Nudge closed → card"), ("eod-carousel", "Two cards → carousel"), ("trips-many", "Home: 4 trips today"), ("trips-scrolled", "Home: 4 trips, scrolled"), ("trips-none", "Home: no trips assigned"),
+                                   ("eod-continue", "Card, checklist started"), ("eod-checklist", "Checklist"),
+                                   ("eod-done", "Submitted → Clock out open"), ("eod-forced", "Forced clock-out"),
+                                   ("eod-outsourced", "Outsourced, no checklist")]),
         ("Workflow (for pushes on top)", [("stop", "Stop sheet"), ("scan", "Scan HUs"), ("scanner", "Scanner (camera)")]),
     ]
 

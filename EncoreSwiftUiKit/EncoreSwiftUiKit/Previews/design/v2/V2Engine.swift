@@ -21,7 +21,31 @@ final class V2Engine: ObservableObject {
     }
 
     /// Clock out is offered once the day's work is done — the trip is completed (frame 113).
-    var canClockOut: Bool { shift.clockedIn && shift.status == .ongoing && trip.status == .completed }
+    var canClockOut: Bool {
+        shift.clockedIn && shift.status == .ongoing && trip.status == .completed && (!eod.required || eod.done)
+    }
+
+    // MARK: End of day (DP-10473, Story 4.1.12)
+
+    @Published var eod = V2EndOfDay()
+
+    /// The last work is done and the checklist isn't: the step before clock-out is open.
+    var eodDue: Bool {
+        eod.required && !eod.done && shift.clockedIn && shift.status == .ongoing && trip.status == .completed
+    }
+
+    func submitEndOfDay() {
+        eod.done = true
+        eod.draft = nil
+        eod.nudge = .hidden
+    }
+
+    /// The system closes the day (timer T ran out) — whether or not the checklist was done.
+    func forceClockOut() {
+        shift.status = .completed
+        eod.nudge = .hidden
+        eod.forcedNotice = true
+    }
 
     func clockOut() {
         guard canClockOut else { return }
@@ -79,6 +103,7 @@ final class V2Engine: ObservableObject {
     func reset() {
         trip = V2Seed.trip()
         shift = V2Shift()
+        eod = V2EndOfDay()
     }
 
     /// STOP-INV-13 — undo requires every child task still PENDING.

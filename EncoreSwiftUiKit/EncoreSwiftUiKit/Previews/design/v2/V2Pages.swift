@@ -163,6 +163,8 @@ struct V2TripCard: View {
 
 struct V2TripListPage: View {
     let trip: V2Trip
+    /// No trip assigned today (112).
+    var empty = false
     /// The shift's app-bar status line (`V2Shift.appBarSubtitle`) — the same one Home shows.
     var shiftSubtitle: String? = nil
     var onOpenTrip: () -> Void = {}
@@ -173,10 +175,11 @@ struct V2TripListPage: View {
         VStack(spacing: 0) {
             V2AppBar(title: "Delivery", subtitle: shiftSubtitle, onAvatar: onAvatar)
             Group {
-                if trip.status == .completed {
-                    // A finished trip leaves the list; with nothing else planned the tab is empty (112).
+                if empty {
                     V2NoTripsState()
                 } else {
+                    // A finished trip stays in Today with its Completed chip: COMPLETED is the driver's end,
+                    // the system closes it later (reconciliation, COMPLETED → CLOSED). It never just vanishes.
                     ScrollView {
                         VStack(spacing: V2Space.sectionToCard) {
                             V2SectionHeader(text: "Today (1)")
@@ -775,5 +778,152 @@ struct V2TripDetailsSheet: View {
         .padding(.bottom, V2Space.detailsSectionBottom)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(HFColor.surface)
+    }
+}
+
+// MARK: - Home › Trips for the day (Story 5.1.6 / DP-7499, One App 12910:534423)
+//
+// Frames: Home · Home (scrolled) · Terminal state · No trips assigned.
+//   Trips left  → "Trips for the day (n)", a count chip per status, ONE card (in transit, else the next
+//                 unfinished), "View n more trips ›" to the Delivery tab when there are others.
+//   All done    → "Trips for the day" + banner "Nothing left for today" — the summary is about what's
+//                 LEFT; the finished trip itself stays on the Delivery tab until the system closes it.
+//   None today  → "Trips for the day" + banner "No trips assigned to you".
+
+struct V2TripsForTheDay: View {
+    let trips: [V2Trip]
+    var onOpenTrip: (V2Trip) -> Void = { _ in }
+    var onViewAll: () -> Void = {}
+
+    private var left: [V2Trip] { trips.filter { $0.status != .completed } }
+    private var current: V2Trip? { left.first { $0.status == .inTransit } ?? left.first }
+
+    private var counts: [(V2TripStatus, Int)] {
+        // Figma order: what's running first, then what's waiting.
+        [V2TripStatus.inTransit, .pendingDispatch].compactMap { s in
+            let n = left.filter { $0.status == s }.count
+            return n > 0 ? (s, n) : nil
+        }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Spacing.spacing8) {
+            Text(current == nil ? "Trips for the day" : "Trips for the day (\(trips.count))")
+                .v2Label(V2Font.sheetHeadline)
+                .foregroundColor(HFColor.textPrimary)
+                .frame(height: 28)
+            if let current {
+                HStack(spacing: Spacing.spacing4) {
+                    ForEach(counts, id: \.0) { status, n in V2CountChip(count: n, label: status.label) }
+                }
+                .padding(.bottom, Spacing.spacing8)
+                V2CardView(model: current.homeCard(onTap: { onOpenTrip(current) }))
+                let more = trips.count - 1
+                if more > 0 {
+                    Button(action: onViewAll) {
+                        HStack(spacing: Spacing.spacing4) {
+                            Text("View \(more) more \(more == 1 ? "trip" : "trips")")
+                                .v2Label(V2Font.buttonMedium)
+                            EncoreIcon(iconName: "LChevronRight", size: 20)
+                        }
+                        .foregroundColor(HFColor.primary)
+                        .frame(maxWidth: .infinity, minHeight: 48)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
+            } else {
+                if trips.isEmpty {
+                    V2TripsBanner(title: "No trips assigned to you", illustration: "V2TripsNoneAssigned")
+                } else {
+                    V2TripsBanner(title: "Nothing left for today", illustration: "V2TripsNothingLeft")
+                }
+            }
+        }
+    }
+}
+
+extension V2Trip {
+    /// Home's trip card (12995:570423): trip ID + status, window · distance, progress, the six-pair
+    /// grid, task-type tags. Prototype data for the people / vehicle / dock fields.
+    func homeCard(onTap: @escaping () -> Void) -> V2CardModel {
+        let next = stops.first { !$0.status.isTerminal }?.title ?? "—"
+        var tags: [V2ChipSlot] = []
+        if pickups > 0 { tags.append(V2ChipSlot("pickups") { HFPillChip(text: "\(pickups) Pickup", glyph: .pickup) }) }
+        if deliveries > 0 { tags.append(V2ChipSlot("deliveries") { HFPillChip(text: "\(deliveries) Delivery", glyph: .deliver) }) }
+        var card = V2CardModel(
+            shape: .clickable,
+            eyebrow: "LMT-20260918-T522\(seq - 1)",
+            chips: [V2ChipSlot("status") { V2TripStatusChip(status: status) }],
+            headline: "\(window) · \(distance)",
+            progress: progressSlot,
+            tags: tags,
+            grid: V2GridSlot(pairs: [
+                V2Pair(id: "helper", label: "Helper", value: "Sagar K 2"),
+                V2Pair(id: "duration", label: "Planned duration", value: "3h 40m"),
+                V2Pair(id: "vtype", label: "Vehicle type", value: "VAN"),
+                V2Pair(id: "vehicle", label: "Vehicle", value: "MA26 KLD"),
+                V2Pair(id: "next", label: "Next location", value: next),
+                V2Pair(id: "dock", label: "Dock", value: "Bay MAN-DOCK-01"),
+            ]),
+            onTap: onTap)
+        card.tagsBelowGrid = true
+        return card
+    }
+}
+
+/// Grey pill with the count in a white circle: "(1) In transit" (One App 12995:570414).
+struct V2CountChip: View {
+    let count: Int
+    let label: String
+    var body: some View {
+        HStack(spacing: 6) {
+            Text("\(count)")
+                .font(.custom(V2Font.label2.fontName, size: 10))
+                .foregroundColor(HFColor.textPrimary)
+                .frame(width: 18, height: 18)
+                .background(Circle().fill(HFColor.surface))
+            Text(label)
+                .font(.custom(V2Font.label2.fontName, size: 12))
+                .foregroundColor(HFColor.textPrimary)
+                .padding(.trailing, 6)
+        }
+        .padding(2)
+        .background(Capsule().fill(Color.black.opacity(0.06)))
+    }
+}
+
+/// Section banner (13176:737480 / 14521:761483): 328 × 82, black 4% on the screen, r12. Text block
+/// 12 in, 216 wide — title Label1 14/20, 2 gap, body2 12/18. The illustration is Figma's own export of
+/// the part that shows (80 × 57 at x 248, y 25; the card cuts off the rest): a box with a green tick
+/// when the day is done, a plain box when nothing was assigned.
+struct V2TripsBanner: View {
+    let title: String
+    var illustration: String
+    var message = "You'll be notified of any new trips assigned to you"
+
+    var body: some View {
+        ZStack(alignment: .topLeading) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .v2Label(V2Font.label1)
+                    .foregroundColor(HFColor.textPrimary)
+                Text(message)
+                    .v2Text(V2Font.body2)
+                    .foregroundColor(HFColor.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(width: 216, alignment: .leading)
+            .padding(12)
+
+            hfIllustration(illustration)
+                .resizable()
+                .frame(width: 80, height: 57)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+        }
+        .frame(maxWidth: .infinity)
+        .frame(height: 82)
+        .background(Color.black.opacity(0.04))
+        .clipShape(RoundedRectangle(cornerRadius: 12))
     }
 }

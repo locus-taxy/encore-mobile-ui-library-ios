@@ -324,6 +324,19 @@ struct V2IdPSheet: View {
 struct V2HomePage: View {
     let shift: V2Shift
     let canClockOut: Bool
+    /// DP-10473: why Clock out is locked, when it isn't the trip.
+    var clockOutReason: String? = nil
+    /// DP-10473: the end-of-day card under the shift card — nil = not shown; true = started.
+    var endOfDayStarted: Bool? = nil
+    var onEndOfDay: () -> Void = {}
+    /// Other things waiting (demo only for now) — more than one card turns the slot into a carousel.
+    var otherNudges: [V2NudgeItem] = []
+    /// Story 5.1.6: today's trips, summarised under the shift (and its to-do).
+    var trips: [V2Trip] = []
+    var onOpenTrip: (V2Trip) -> Void = { _ in }
+    var onViewAllTrips: () -> Void = {}
+    /// Demo only: open scrolled to Trips for the day (Figma "Home (scrolled)").
+    var startScrolledToTrips = false
     var onClockIn: () -> Void = {}
     var onClockOut: () -> Void = {}
     var onAvatar: () -> Void = {}
@@ -333,18 +346,40 @@ struct V2HomePage: View {
         VStack(spacing: 0) {
             V2AppBar(title: "Hi, Arjun!", subtitle: shift.appBarSubtitle,
                      trailingInset: Spacing.spacing16, onAvatar: onAvatar)
+            ScrollViewReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: Spacing.spacing8) {
                     Text("Your shift")
                         .v2Label(V2Font.sheetHeadline)
                         .foregroundColor(HFColor.textPrimary)
                         .frame(height: 28)
-                    V2ShiftCard(shift: shift, canClockOut: canClockOut,
+                    V2ShiftCard(shift: shift, canClockOut: canClockOut, clockOutReason: clockOutReason,
                                 onClockIn: onClockIn, onClockOut: onClockOut)
+                    if let started = endOfDayStarted {
+                        VStack(alignment: .leading, spacing: Spacing.spacing8) {
+                            Text("To do")
+                                .v2Label(V2Font.sheetHeadline)
+                                .foregroundColor(HFColor.textPrimary)
+                                .frame(height: 28)
+                            V2NudgeCarousel(items: [V2EndOfDay.nudge(started: started, onTap: onEndOfDay)] + otherNudges)
+                        }
+                        .padding(.top, Spacing.spacing16)
+                        .transition(.move(edge: .top).combined(with: .opacity))
+                    }
+                    V2TripsForTheDay(trips: trips, onOpenTrip: onOpenTrip, onViewAll: onViewAllTrips)
+                        .padding(.top, Spacing.spacing16)
+                        .id("trips")
                 }
+                .animation(V2Motion.reflow, value: endOfDayStarted)
                 .padding(.horizontal, V2Space.pageMargin)
                 .padding(.top, Spacing.spacing16)
                 .padding(.bottom, Spacing.spacing16)
+            }
+            .onAppear {
+                if startScrolledToTrips {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { proxy.scrollTo("trips", anchor: .top) }
+                }
+            }
             }
             .background(HFColor.screen)
             .v2HelpFab()
@@ -360,6 +395,7 @@ struct V2HomePage: View {
 struct V2ShiftCard: View {
     let shift: V2Shift
     let canClockOut: Bool
+    var clockOutReason: String? = nil
     var onClockIn: () -> Void = {}
     var onClockOut: () -> Void = {}
 
@@ -487,7 +523,7 @@ struct V2ShiftCard: View {
             VStack(spacing: Spacing.spacing4) {
                 V2Button(label: "Clock out", enabled: canClockOut, action: onClockOut)
                 if !canClockOut {
-                    reason("Clock out once your trip is completed")
+                    reason(clockOutReason ?? "Clock out once your trip is completed")
                 }
             }
         case .draft, .completed, .noShow:
