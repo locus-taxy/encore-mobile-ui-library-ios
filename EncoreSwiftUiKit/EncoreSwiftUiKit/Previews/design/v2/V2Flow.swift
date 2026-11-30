@@ -12,6 +12,21 @@ import SwiftUI
 public struct V2Flow: View {
     @StateObject private var engine = V2Engine()
     @StateObject private var toast = HFToastCenter()
+    /// DP-2959 — inbox entries and what they put on screen.
+    @StateObject private var notes = V2NotificationCenter()
+    /// Prototype-only push panel (shake the device).
+    @State private var showsPushPanel = false
+    @Environment(\.v2Jump) private var jump
+    /// DP-2956 — where the inbox was opened from (Back returns there), and its applied filter.
+    @State private var inboxOrigin: V2Route = .home
+    @State private var inboxFilter = V2InboxFilter()
+    @State private var inboxDemoSelection: Set<Int> = []
+    @State private var inboxDemoSwipe: Int? = nil
+    @State private var inboxDemoMenu: Int? = nil
+    @State private var inboxDemoCollapsed: Set<V2Ago.Group> = []
+    @State private var inboxDemoScroll = false
+    @State private var filterStartFacet: V2InboxFilterSheet.Facet = .severity
+    @State private var showsInboxFilter = false
     @State private var router = V2Router()
 
     private let demo: String
@@ -28,10 +43,10 @@ public struct V2Flow: View {
     /// "Loading the trip…" interstitial (36, 54, 72, 89, 103) and what lands once it finishes.
     @State private var loading: String? = nil
     @State private var afterLoading: (() -> Void)? = nil
-    /// Help (Incidents board): the `Need help?` sheet, the SOS confirm dialog, and connectivity.
+    /// Help (Incidents board): the `Need help?` sheet and the SOS confirm dialog. Connectivity is
+    /// the notification centre's (`notes.offline`) — one offline state drives the network alert too.
     @State private var showsHelp = false
     @State private var showsSOS = false
-    @State private var offline = false
 
     public init(demo: String = "") {
         self.demo = demo
@@ -49,21 +64,38 @@ public struct V2Flow: View {
         Group {
             // Log in and log out are the same fade in opposite directions.
             if session == .signedIn {
-                VStack(spacing: 0) {
-                    // Offline pushes the whole app down under the band rather than covering the nav.
-                    if offline { V2OfflineBand().transition(.move(edge: .top)) }
-                    app
-                }
+                app
                 // Help exists only while a trip is moving (Placement of FAB 01 has none before start).
                 .environment(\.v2Help, trip.status == .inTransit ? { openHelp() } : nil)
-                .environment(\.v2Offline, offline)
+                .environment(\.v2Offline, notes.offline)
                 .transition(.opacity)
             } else {
                 login.transition(.opacity)
             }
         }
+        // Network alert above everything signed-in, covers and sheets included: it becomes the top of
+        // the safe area, so every app bar / sheet title lays out directly under the strip.
+        .safeAreaInset(edge: .top, spacing: 0) {
+            if session == .signedIn { V2NetworkAlert(center: notes) }
+        }
+        .environment(\.v2NetworkInset, session == .signedIn && notes.showsNetworkAlert ? V2NetworkAlert.height : 0)
         .environment(\.hfToast, toast)
+        // History first, so a demo state can then reshape it.
+        .onAppear { notes.seed(V2NotificationCenter.history()) }
         .onAppear(perform: applyDemo)
+        .onAppear(perform: scheduleLaunchPushes)
+        // The camera holds medium banners; they land on the Scan HUs page once the rider is back out.
+        .onChange(of: router.scanner != nil) { notes.holdBanners($0) }
+        // On the inbox a medium is just its row arriving (no banner over the list).
+        .onChange(of: router.page == .inbox) { notes.setInboxOpen($0) }
+        .onAppear { DispatchQueue.main.async { notes.setInboxOpen(router.page == .inbox) } }
+        .environment(\.v2InboxEntry, V2InboxEntry(unread: notes.unread, open: { openInbox() }))
+        .environment(\.v2Banner, V2BannerContext(center: notes, onOpen: { openNotification($0) },
+                                                  onViewAll: { inboxFilter.status = .unread; openInbox() }))
+        .onReceive(NotificationCenter.default.publisher(for: .v2DeviceShaken)) { _ in
+            guard session == .signedIn else { return }
+            V2Motion.txSurface { showsPushPanel = true }
+        }
         // One clock for the whole prototype. Dwell runs at `dwellSpeed`× so the partner wait (8:23 in
         // frame 81) can be walked through in under a minute; the copy still shows real minutes.
         .onReceive(Timer.publish(every: 1, on: .main, in: .common).autoconnect()) { _ in
@@ -236,6 +268,160 @@ public struct V2Flow: View {
                               onCancel: { V2Motion.txSurface { router.dismissModal() } })
             }
         }
+        .overlay {
+            HFBottomSheet(isPresented: showsPushPanel,
+                          onDismiss: { V2Motion.txSurface { showsPushPanel = false } }) {
+                V2PushPanel(onFire: { sample in
+                                V2Motion.txSurface { showsPushPanel = false }
+                                // Let the panel sink first, so the arrival reads as its own event.
+                                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { fire(sample) }
+                            },
+                            onJump: { key in
+                                showsPushPanel = false
+                                jump?(key)
+                            },
+                            onClose: { V2Motion.txSurface { showsPushPanel = false } })
+            }
+        }
+        .overlay {
+            HFBottomSheet(isPresented: showsInboxFilter,
+                          onDismiss: { V2Motion.txSurface { showsInboxFilter = false } }) {
+                V2InboxFilterSheet(entries: notes.entries,
+                                   applied: inboxFilter,
+                                   onApply: { f in
+                                       V2Motion.txSurface { inboxFilter = f; showsInboxFilter = false }
+                                   },
+                                   onClose: { V2Motion.txSurface { showsInboxFilter = false } },
+                                   startFacet: filterStartFacet)
+            }
+        }
+        // Top of the stack: an important notification shows over any sheet, cover or the scanner.
+        .overlay {
+            V2NotificationLayer(center: notes, onOpen: { openNotification($0) },
+                                onViewAll: { inboxFilter.status = .unread; openInbox() })
+        }
+    }
+
+    // MARK: Notifications — DP-2959
+
+    /// The bell, from whichever app bar it was tapped on. A sibling page like Profile: pushed in from
+    /// the trailing edge, Back returns to the origin.
+    private func openInbox() {
+        if router.page != .inbox { inboxOrigin = router.page }
+        V2Motion.txSurface { router.setPage(.inbox) }
+    }
+
+    /// Tap-through opens the target in its current state, through the same routing as a push tap
+    /// (Story 5.4.2). Whatever was open is closed first; a target that's gone lands where the driver
+    /// is with a toast (E-07).
+    private func openNotification(_ n: V2Notification) {
+        if n.targetGone {
+            toast.show("This \(n.target.noun) is no longer available", icon: "LInformation")
+            return
+        }
+        V2Motion.txSurface {
+            switch n.target {
+            case .none:
+                break
+            case .shift:
+                router.setPage(.home)
+            case .trip:
+                router.setPage(.trip)
+            case .stop(let s):
+                router.setPage(.trip)
+                router.push(.stop(s))
+            case .task(let s, let t):
+                router.setPage(.trip)
+                router.push(.stop(s))
+                router.push(.task(stop: s, task: t))
+            }
+        }
+    }
+
+    /// Stand-ins for what the platform would send, written against the seeded trip.
+    private func fire(_ sample: V2PushSample) {
+        let cancelled = trip.stops.first { $0.id == 3 }?.tasks.first { $0.id == 31 }
+        switch sample {
+        case .critical:
+            // The platform changes the task first; the push announces it.
+            engine.cancelTask(3, 31, reason: "Cancelled by dispatch")
+            notes.receive(.critical, .alert,
+                          subject: "Task cancelled at stop 3",
+                          body: "Order \(cancelled?.orderRef ?? "") for \(cancelled?.contactName ?? "the customer") "
+                              + "was cancelled by dispatch. Don't hand it over.",
+                          target: .task(stop: 3, task: 31))
+        case .high:
+            notes.receive(.high, .notification,
+                          subject: "Delivery window changed at stop 4",
+                          body: "Costa Coffee now accepts deliveries until 12:30 PM. Your route order is unchanged.",
+                          target: .stop(4))
+        case .medium:
+            notes.receive(.medium, .notification,
+                          subject: "Shift ends in 30 minutes",
+                          body: "Your shift ends at 02:00 PM. Finish the stop you're on, then head back to the hub.",
+                          target: .shift)
+        case .low:
+            notes.receive(.low, .notification,
+                          subject: "Message from your hub",
+                          body: "Gate 1 is closed today. Use Gate 2 when you return.")
+        case .gone:
+            notes.receive(.high, .notification,
+                          subject: "Trip 2 reassigned",
+                          body: "Trip 2 was moved to another driver. You don't need to do anything.",
+                          target: .trip, targetGone: true)
+        case .pair:
+            fire(.critical)
+            fire(.high)
+        case .mediumPair:
+            fire(.medium)
+            fire(.mediumInfo)
+        case .lastTask:
+            // Task 31 went earlier (quietly, here); cancelling 32 leaves nothing open → stop 3 SKIPPED.
+            engine.cancelTask(3, 31, reason: "Cancelled by dispatch")
+            engine.cancelTask(3, 32, reason: "Cancelled by dispatch")
+            notes.receive(.high, .alert,
+                          subject: "Pickup cancelled at stop 3",
+                          body: "The pickup from Rohit Mehta was cancelled by dispatch. Nothing is left at stop 3, so it's skipped.",
+                          target: .task(stop: 3, task: 32))
+        case .stopSkipped:
+            engine.skipStop(4, reason: "Stop skipped by dispatch")
+            notes.receive(.high, .alert,
+                          subject: "Stop 4 skipped",
+                          body: "Dispatch skipped Costa Coffee. Its deliveries are cancelled; keep the parcels and bring them back to the hub.",
+                          target: .stop(4))
+        case .trio:
+            fire(.critical)
+            fire(.high)
+            fire(.criticalInfo)
+        case .connection:
+            withAnimation(V2Motion.reflow) { notes.offline.toggle() }
+        case .criticalInfo:
+            notes.receive(.critical, .alert,
+                          subject: "Vehicle check overdue",
+                          body: "Your vehicle check for KA-03-MX-4412 was due before your shift. Complete it at the hub before your next trip.")
+        case .tray:
+            // The push arrived while the app was closed; the phone showed it and the rider tapped it.
+            // The app opens on its target with the entry already read — no takeover, no banner.
+            let id = notes.receive(.high, .notification,
+                                   subject: "Delivery window changed at stop 4",
+                                   body: "Costa Coffee now accepts deliveries until 12:30 PM. Your route order is unchanged.",
+                                   target: .stop(4), surface: false)
+            notes.markRead([id])
+            if let n = notes.entry(id) { openNotification(n) }
+        case .mediumInfo:
+            notes.receive(.medium, .notification,
+                          subject: "Hub closes early today",
+                          body: "The hub closes at 06:00 PM. Hand back anything left before then.")
+        }
+    }
+
+    /// `POC_PUSH=critical,high,medium` — fired after launch so a recording can capture the arrival.
+    private func scheduleLaunchPushes() {
+        let raw = ProcessInfo.processInfo.environment["POC_PUSH"] ?? ""
+        let samples = raw.split(separator: ",").compactMap { V2PushSample(rawValue: String($0)) }
+        for (i, s) in samples.enumerated() {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5 + Double(i) * 0.4) { fire(s) }
+        }
     }
 
     // MARK: Base — law 1, the trip page rises over the trip list
@@ -250,6 +436,24 @@ public struct V2Flow: View {
                            onTab: selectTab)
                     .transition(.opacity)
                     .zIndex(0)
+            }
+            if router.page == .inbox {
+                V2InboxPage(center: notes,
+                            onBack: { V2Motion.txSurface { router.setPage(inboxOrigin) } },
+                            onOpen: { openNotification($0) },
+                            onFilter: { V2Motion.txSurface { showsInboxFilter = true } },
+                            filter: inboxFilter,
+                            onResetFilter: { withAnimation(V2Motion.standard) {
+                                inboxFilter = V2InboxFilter(status: inboxFilter.status)
+                            } },
+                            onStatus: { inboxFilter.status = $0 },
+                            demoSelection: inboxDemoSelection,
+                            demoSwipe: inboxDemoSwipe,
+                            demoMenu: inboxDemoMenu,
+                            demoCollapsed: inboxDemoCollapsed,
+                            demoScrollToEnd: inboxDemoScroll)
+                    .transition(V2Motion.pushFromTrailing)
+                    .zIndex(2)
             }
             if router.page == .profile {
                 V2ProfilePage(onBack: { V2Motion.txSurface { router.setPage(profileOrigin) } },
@@ -458,7 +662,7 @@ public struct V2Flow: View {
         case .reportIncident:
             V2Motion.txSurface { router.push(.workflow(V2Workflow(intent: .reportIncident))) }
         case .sos:
-            if offline {
+            if notes.offline {
                 // Offline: no dialog — a send that can't leave the phone would be a false promise.
                 toast.show(V2HelpCopy.sosOffline, icon: "LError", closable: false)
             } else {
@@ -719,6 +923,84 @@ public struct V2Flow: View {
         case "logout":   router.setPage(.profile); router.push(.logOut)
         case "clockin":  router.setPage(.home); router.push(.clockIn)
         case "workspace": session = .workspace
+        // DP-2956 inbox states.
+        case "inbox":          router.setPage(.inbox)
+        case "badge-many":     // 120 unread → the bell reads 99+
+            for i in 0..<120 {
+                notes.receive(.low, .notification, subject: "Message from your hub", body: "Update \(i + 1)", surface: false)
+            }
+            router.setPage(.home)
+        case "inbox-offline":  notes.offline = true; router.setPage(.inbox)
+        case "inbox-empty":    notes.clear(); router.setPage(.inbox)
+        case "inbox-filter":   router.setPage(.inbox); showsInboxFilter = true
+        case "inbox-filter-type": filterStartFacet = .type; router.setPage(.inbox); showsInboxFilter = true
+        case "inbox-collapsed": inboxDemoCollapsed = [.yesterday]; router.setPage(.inbox)
+        case "inbox-paging":   inboxDemoScroll = true; router.setPage(.inbox)
+        // End to end: what acting on a notification does.
+        case "notif-open":     // tap the "Stop added" row → stop 4 opens, the row is read
+            router.setPage(.inbox)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
+                if let n = notes.entry(101) { notes.markRead([101]); openNotification(n) }
+            }
+        case "notif-gone":     // tap the reassigned trip's row → stay put, toast
+            router.setPage(.inbox)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
+                if let n = notes.entry(105) { notes.markRead([105]); openNotification(n) }
+            }
+        case "notif-viewtask": // critical takeover → "View task" → the cancelled task opens
+            router.setPage(.home)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { fire(.critical) }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2.4) {
+                if let n = notes.closeTakeover() { openNotification(n) }
+            }
+        case "notif-pair":     // two important at once → one dialog, swipe between them
+            router.setPage(.home)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { fire(.pair) }
+        case "notif-trio":     // one critical up; while it shows, two more land and it becomes the summary
+            router.setPage(.home)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { fire(.critical) }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2.4) { fire(.high); fire(.criticalInfo) }
+        case "notif-viewall":  // summary → "Open notifications": the inbox on Unread, nothing marked read
+            router.setPage(.home)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { fire(.pair) }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2.4) {
+                notes.closeSummary(read: false); inboxFilter.status = .unread; openInbox()
+            }
+        case "notif-banners":  // two mediums → one summary banner under the app bar
+            router.setPage(.home)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { fire(.mediumPair) }
+        case "notif-notice":   // critical dismissed unopened; later the rider opens stop 3 → the notice says why
+            router.setPage(.trip)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { fire(.critical) }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2.2) { notes.closeTakeover() }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2.8) { V2Motion.txSurface { router.push(.stop(3)) } }
+        case "notif-cascade":  // last open task at stop 3 cancelled → stop 3 derives SKIPPED; open it
+            router.setPage(.trip)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { fire(.lastTask) }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2.2) { notes.closeTakeover() }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2.8) { V2Motion.txSurface { router.push(.stop(3)) } }
+        case "notif-skip":     // dispatch skips stop 4 → its card says Skipped; open it: every task Cancelled
+            router.setPage(.trip)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { fire(.stopSkipped) }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2.2) { notes.closeTakeover() }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2.8) { V2Motion.txSurface { router.push(.stop(4)) } }
+        case "notif-inbox-medium": // inbox open; a medium lands as its row on top — no banner
+            router.setPage(.inbox)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { notes.setInboxOpen(true) }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { fire(.medium) }
+        case "notif-tray":     router.setPage(.home)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { fire(.tray) }
+        case "inbox-unread":   inboxFilter.status = .unread; router.setPage(.inbox)
+        case "inbox-swipe-read":   inboxDemoSwipe = 101; router.setPage(.inbox)   // unread → green ✓
+        case "inbox-swipe-unread": inboxDemoSwipe = 103; router.setPage(.inbox)   // read → red ⊖
+        case "inbox-menu":         inboxDemoMenu = 102; router.setPage(.inbox)
+        case "inbox-select-read": inboxDemoSelection = [103, 104]; router.setPage(.inbox)  // all read → Mark unread
+        case "inbox-select":   inboxDemoSelection = [101, 103]; router.setPage(.inbox)
+        case "inbox-caughtup": notes.markAllRead(); inboxFilter.status = .unread; router.setPage(.inbox)
+        case "inbox-nomatch":
+            inboxFilter = V2InboxFilter(status: .unread, severity: [.low, .critical])
+            notes.markRead(notes.entries.filter { $0.severity == .critical || $0.severity == .low }.map(\.id))
+            router.setPage(.inbox)
         // Shift card states (Components → Shift card states). Multi-leg so the rail, GAP and HUB OPS show.
         case "shift-draft", "shift-locked", "shift-late", "shift-ongoing", "shift-noshow", "shift-collapsed":
             // The board's legs (Components → Shift card states), and its marker positions.
@@ -873,7 +1155,7 @@ public struct V2Flow: View {
                 router.push(.workflow(V2Workflow(intent: .scanTask(stop: 1, task: 11))))
             default: break
             }
-            if demo.contains("offline") { offline = true }
+            if demo.contains("offline") { notes.offline = true }
             switch demo {
             case "help", "help-offline": showsHelp = true
             case "sos":                  showsSOS = true

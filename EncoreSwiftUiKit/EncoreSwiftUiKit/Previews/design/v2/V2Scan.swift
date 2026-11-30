@@ -19,8 +19,9 @@ import SwiftUI
 struct V2Tab: Identifiable, Equatable {
     let id: String
     var label: String
-    var count: Int
-    var title: String { "\(label) (\(count))" }
+    /// nil = no count shown (the inbox's All: a running total means nothing to act on).
+    var count: Int?
+    var title: String { count.map { "\(label) (\($0))" } ?? label }
 }
 
 /// Underline is drawn as an OVERLAY on the label, not as a sibling: a sibling `Rectangle` is
@@ -53,6 +54,37 @@ struct V2Tabs: View {
         .frame(height: V2Metrics.tabBar)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(HFColor.surface)
+    }
+}
+
+// MARK: List section header — shared by every grouped list (scan orders, inbox days)
+
+/// `ORDER_ID_… (n)` with its accordion glyph — 44 tall on the grey, pl12 (frame 29).
+struct V2ListSectionHeader: View {
+    let title: String
+    let count: Int
+    let expanded: Bool
+    var onToggle: () -> Void
+
+    var body: some View {
+        Button(action: onToggle) {
+            HStack(spacing: Spacing.spacing4) {
+                EncoreIcon(iconName: expanded ? "LExpandLess" : "LExpandMore", size: V2Icon.inline)
+                    .foregroundColor(V2Token.actionActive)
+                HStack(spacing: 2) {
+                    Text(title).lineLimit(1).truncationMode(.middle)
+                    Text("(\(count))")
+                }
+                .v2Label(V2Font.overline2)
+                .foregroundColor(HFColor.textSecondary)
+                Spacer(minLength: 0)
+            }
+            .padding(.leading, Spacing.spacing12)
+            .padding(.trailing, Spacing.spacing16)
+            .frame(height: V2Metrics.listHeader)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 }
 
@@ -229,31 +261,12 @@ struct V2ScanPage: View {
         }
     }
 
-    /// `ORDER_ID_… (n)` with its accordion glyph — 44 tall on the grey, pl12 (frame 29).
     private func header(_ section: V2ScanSection, title: String, count: Int) -> some View {
-        Button {
+        V2ListSectionHeader(title: title, count: count, expanded: expanded.contains(section.id)) {
             withAnimation(V2Motion.standard) {
                 if expanded.contains(section.id) { expanded.remove(section.id) } else { expanded.insert(section.id) }
             }
-        } label: {
-            HStack(spacing: Spacing.spacing4) {
-                EncoreIcon(iconName: expanded.contains(section.id) ? "LExpandLess" : "LExpandMore",
-                           size: V2Icon.inline)
-                    .foregroundColor(V2Token.actionActive)
-                HStack(spacing: 2) {
-                    Text(title).lineLimit(1).truncationMode(.middle)
-                    Text("(\(count))")
-                }
-                .v2Label(V2Font.overline2)
-                .foregroundColor(HFColor.textSecondary)
-                Spacer(minLength: 0)
-            }
-            .padding(.leading, Spacing.spacing12)
-            .padding(.trailing, Spacing.spacing16)
-            .frame(height: V2Metrics.listHeader)
-            .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
     }
 
     /// Frame 30: replaces the tabs while selecting. Ticking it also opens every section.
@@ -320,11 +333,11 @@ struct V2ScanPage: View {
     }
 }
 
-/// 20pt checkbox glyph in a 48 target.
+/// MUI checkbox: 24 glyph (18 box, same for blank and ticked) in a 48 target.
 struct V2Checkbox: View {
     let checked: Bool
     var body: some View {
-        EncoreIcon(iconName: checked ? "LCheckboxFilled" : "LCheckboxBlank", size: 20)
+        EncoreIcon(iconName: checked ? "LCheckboxFilled" : "LCheckboxBlank", size: 24)
             .foregroundColor(checked ? HFColor.primary : V2Token.actionActive)
             .frame(width: V2Metrics.touchTarget, height: V2Metrics.touchTarget)
     }

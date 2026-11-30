@@ -469,17 +469,19 @@ struct HFBanner: View {
         .shadow(color: Color(.sRGB, red: 17/255, green: 19/255, blue: 24/255, opacity: 0.16), radius: 4)
     }
 
+    /// Network alert (Auth + Home + Profile › "Offline (no connection)"): sits ABOVE the app bar and
+    /// fills the status bar strip too; 20 filled icon, Regular 14/20 white, centred, 40 tall, no ✕.
     private var band: some View {
-        HStack(spacing: Spacing.spacing8) {
-            EncoreIcon(iconName: icon, size: 16)
+        HStack(spacing: Spacing.spacing12) {
+            EncoreIcon(iconName: icon, size: 20)
                 .foregroundColor(HFColor.onPrimary)
             Text(title)
-                .typography(Typography.label0)
+                .typography(Typography.subtitle1)
                 .foregroundColor(HFColor.onPrimary)
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, Spacing.spacing8)
-        .background(fill)
+        .padding(.vertical, 10)                     // 20 icon + 2×10 = 40
+        .background(fill.ignoresSafeArea(edges: .top))
     }
 }
 
@@ -588,17 +590,41 @@ private struct HFToastFooterBody<Footer: View>: View {
 
 // MARK: - Avatar
 
+/// MUI `<Avatar>` (MUI – New (Mobile Native) › Avatar): Content = Text (initials) or Icon, plus the
+/// `badge` variant — a 12 `statusBadge` ring in paper white at the bottom-right holding an 8 `<Badge>`
+/// dot (Variant=Dot). Ring offset is −2 on 40 and smaller, 0 on 56, as the component draws it.
 struct HFAvatar: View {
     var initials: String = "A"
+    /// Content=Icon: the glyph replaces the initials (half the avatar, 20 on a 40).
+    var icon: String? = nil
     var size: CGFloat = 40
+    // Figma avatar fill is neutral grey (#A3A3A3); the DS avatar/fill token doesn't resolve here.
+    var fill: Color = Color(red: 0.639, green: 0.639, blue: 0.639)
+    var glyph: Color = HFColor.onPrimary
+    /// The dot's colour; nil = no badge.
+    var badge: Color? = nil
+
     var body: some View {
-        Text(initials)
-            .typography(Typography.Avatar.initialsLg)
-            .foregroundColor(HFColor.onPrimary)
-            .frame(width: size, height: size)
-            // Figma avatar fill is neutral grey (#A3A3A3); the DS avatar/fill token doesn't resolve here.
-            .background(Color(red: 0.639, green: 0.639, blue: 0.639))
-            .clipShape(Circle())
+        Group {
+            if let icon {
+                EncoreIcon(iconName: icon, size: size / 2)
+            } else {
+                Text(initials).typography(Typography.Avatar.initialsLg)
+            }
+        }
+        .foregroundColor(glyph)
+        .frame(width: size, height: size)
+        .background(fill)
+        .clipShape(Circle())
+        .overlay(alignment: .bottomTrailing) {
+            if let badge {
+                Circle()
+                    .fill(HFColor.surface)
+                    .frame(width: 12, height: 12)
+                    .overlay(Circle().fill(badge).frame(width: 8, height: 8))
+                    .offset(x: size <= 40 ? 2 : 0, y: size <= 40 ? 2 : 0)
+            }
+        }
     }
 }
 

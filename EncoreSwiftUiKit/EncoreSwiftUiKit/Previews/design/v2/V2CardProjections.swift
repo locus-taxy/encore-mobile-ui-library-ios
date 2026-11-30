@@ -183,8 +183,8 @@ extension V2Task {
                 V2ChipSlot("status") { V2TaskStatusChip(status: status) }
             ],
             headline: husLabel,
-            reason: status == .cancelled
-                ? cancellationReason.map { V2ReasonSlot(label: "Cancellation Reason", value: $0) } : nil,
+            // No reason pair for now (2026-10-26): the code → display text has no source yet and the
+            // driver-side reason is parked (Story 2.1.1, DP-2907). Revisit with product.
             tags: [V2ChipSlot("identifier") { V2TaskIdentifierChip(kind: kind) }]
                 + tags.map { tag in
                     V2ChipSlot("tag-\(tag)") {

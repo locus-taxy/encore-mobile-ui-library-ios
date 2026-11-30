@@ -215,22 +215,6 @@ struct V2DialogLayer<Content: View>: View {
     }
 }
 
-// MARK: Offline band — frame Offline / Feedback
-
-/// The connectivity band: `warning/main` across the status bar and a 40pt strip under it. It sits
-/// ABOVE the page, pushing the nav down, rather than over it (Incidents → Offline).
-struct V2OfflineBand: View {
-    var lastSynced: String = "16:35"
-
-    var body: some View {
-        HFBanner(role: .network,
-                 title: "Offline · Last synced \(lastSynced)",
-                 icon: "LAlertTri",
-                 fill: HFColor.warning)
-            .background(HFColor.warning.ignoresSafeArea(edges: .top))
-    }
-}
-
 // MARK: Copy
 
 enum V2HelpCopy {
