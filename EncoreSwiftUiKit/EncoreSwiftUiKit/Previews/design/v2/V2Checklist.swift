@@ -149,6 +149,20 @@ struct V2ChecklistModel {
                                 field: .choice(["No issues", "Needs servicing", "Damaged"])),
             ])
 
+        case .reportIncident:
+            // The Incidents board draws Report Incident as a `Checklist` placeholder (frame Checklist),
+            // so this stands in with the asks the sheet's own subtext names: vehicle trouble, delays,
+            // or other help.
+            return V2ChecklistModel(title: "Report Incident", cta: "Swipe to report incident", items: [
+                V2ChecklistItem(id: "kind", title: "What happened?",
+                                help: "Pick the option that best describes the incident",
+                                field: .choice(["Vehicle trouble", "Delay on the route", "Other help"])),
+                V2ChecklistItem(id: "photo", title: "Upload picture",
+                                help: "Add a picture if it helps your dispatcher understand the incident",
+                                mandatory: false,
+                                field: .photo),
+            ])
+
         case .scanTask:
             // Scanning has its own surface; it never opens a checklist.
             return V2ChecklistModel(title: "Scan HUs", cta: "Next", items: [])

@@ -189,6 +189,7 @@ struct V2TripListPage: View {
             }
             .frame(maxHeight: .infinity)
             .background(HFColor.screen)
+            .v2HelpFab()
             HFToastAnchor(height: 0)
             V2TabBar(active: .delivery, onSelect: onTab)
         }
@@ -208,6 +209,7 @@ struct V2TripPage: View {
     /// Collapsed once the list has been scrolled: the header keeps only the eyebrow + headline and
     /// gains a drop shadow, and the section label scrolls away with the content (frames 63 → 64).
     @State private var collapsed = false
+    @Environment(\.v2Help) private var help
 
     private var activeStopId: Int? { trip.stops.first { !$0.status.isTerminal }?.id }
 
@@ -244,8 +246,8 @@ struct V2TripPage: View {
                     }
                 }
 
-                // Lets the last card clear the sticky footer instead of sitting under it.
-                Color.clear.frame(height: V2Layout.footerClearance)
+                // Lets the last card clear the sticky footer (and the Help FAB) instead of sitting under it.
+                Color.clear.frame(height: V2Layout.listClearance(help: help != nil))
             }
         }
         .coordinateSpace(name: Self.space)
@@ -256,6 +258,7 @@ struct V2TripPage: View {
             }
         }
         .background(HFColor.screen)
+        .v2HelpFab()
     }
 
     private static let space = "v2TripScroll"
@@ -342,6 +345,7 @@ struct V2StopSheet: View {
     var menuOpen: Bool = false
     var onUndoArrival: () -> Void = {}
     var onDismissMenu: () -> Void = {}
+    @Environment(\.v2Help) private var help
 
     var body: some View {
         VStack(spacing: 0) {
@@ -358,9 +362,10 @@ struct V2StopSheet: View {
                     V2TaskCard(stop: stop, onTap: onOpenTask)
                         .padding(.horizontal, Spacing.spacing16)
                 }
-                .padding(.bottom, Spacing.spacing16)
+                .padding(.bottom, V2Layout.listClearance(help: help != nil))
             }
             .background(HFColor.screen)
+            .v2HelpFab()
             footer
         }
         .overlay(alignment: .topTrailing) {
@@ -474,6 +479,7 @@ struct V2TaskDetailSheet: View {
     var onPrimary: () -> Void = {}
     var onMarkFailed: () -> Void = {}
     var onGoToRelated: () -> Void = {}
+    @Environment(\.v2Help) private var help
 
     var body: some View {
         VStack(spacing: 0) {
@@ -493,9 +499,10 @@ struct V2TaskDetailSheet: View {
                         units(task)
                     }
                 }
-                .padding(.bottom, Spacing.spacing16)
+                .padding(.bottom, V2Layout.listClearance(help: help != nil))
             }
             .background(HFColor.screen)
+            .v2HelpFab()
             footer
         }
     }

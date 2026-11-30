@@ -20,6 +20,8 @@ enum V2WorkflowIntent: Equatable {
     case failStop(stop: Int)
     /// Trip completion checklist (108) → ends the trip.
     case endTrip
+    /// Help → Report Incident (Incidents board). Trip-level: it changes no entity, it only reports.
+    case reportIncident
 }
 
 struct V2Workflow: Equatable {
@@ -32,6 +34,7 @@ struct V2Workflow: Equatable {
         case .failTask:     return "Report task failure"
         case .failStop:     return "Mark stop as failed"
         case .endTrip:      return "Trip completion checklist"
+        case .reportIncident: return "Report Incident"
         }
     }
 
@@ -42,6 +45,7 @@ struct V2Workflow: Equatable {
         case .failTask:     return "Swipe to mark failed"
         case .failStop:     return "Swipe to mark failed"
         case .endTrip:      return "Swipe to end trip"
+        case .reportIncident: return "Swipe to report incident"
         }
     }
 
@@ -49,7 +53,7 @@ struct V2Workflow: Equatable {
     var taskId: Int? {
         switch intent {
         case .scanTask(_, let t), .completeTask(_, let t), .failTask(_, let t): return t
-        case .failStop, .endTrip: return nil
+        case .failStop, .endTrip, .reportIncident: return nil
         }
     }
 
@@ -59,7 +63,7 @@ struct V2Workflow: Equatable {
         switch intent {
         case .scanTask(let s, _), .completeTask(let s, _), .failTask(let s, _): return s
         case .failStop(let s): return s
-        case .endTrip: return nil
+        case .endTrip, .reportIncident: return nil
         }
     }
 }
@@ -214,7 +218,7 @@ struct V2Router {
                     return trip.stops.first { $0.id == s }?.tasks.contains { $0.id == t } ?? false
                 case .failStop(let s):
                     return trip.stops.contains { $0.id == s }
-                case .endTrip:
+                case .endTrip, .reportIncident:
                     return true
                 }
             }

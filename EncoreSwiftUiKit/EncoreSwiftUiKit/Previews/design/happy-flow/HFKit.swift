@@ -307,12 +307,22 @@ struct HFVerifiedTitle: View {
 /// Single feedback-toast channel for the flow: any transient message (status + copy) shows
 /// through here so it rises from behind the sticky footer and sinks back under it.
 final class HFToastCenter: ObservableObject {
-    struct Msg: Equatable { let title: String; let subtitle: String?; let token: Int }
+    struct Msg: Equatable {
+        let title: String
+        let subtitle: String?
+        let token: Int
+        var icon: String = "LCheckCircle"
+        /// A blocking/error toast (offline SOS) has no ✕ — it carries an instruction, not a receipt.
+        var closable: Bool = true
+    }
     @Published var current: Msg? = nil
     private var counter = 0
 
     /// Show a status toast (title, optional detail line).
-    func show(_ title: String, subtitle: String? = nil) { present(title, subtitle) }
+    func show(_ title: String, subtitle: String? = nil,
+              icon: String = "LCheckCircle", closable: Bool = true) {
+        present(title, subtitle, icon: icon, closable: closable)
+    }
 
     /// Copy an entity ID to the clipboard and confirm with a toast.
     func copy(label: String, id: String) {
@@ -329,13 +339,15 @@ final class HFToastCenter: ObservableObject {
     /// two motions compete and the toast reads as part of the button change.
     static let entryDelay: TimeInterval = 0.45
 
-    private func present(_ title: String, _ subtitle: String?) {
+    private func present(_ title: String, _ subtitle: String?,
+                         icon: String = "LCheckCircle", closable: Bool = true) {
         counter += 1
         let token = counter
         DispatchQueue.main.asyncAfter(deadline: .now() + Self.entryDelay) { [weak self] in
             guard let self, self.counter == token else { return }
             withAnimation(.easeOut(duration: 0.3)) {
-                self.current = Msg(title: title, subtitle: subtitle, token: token)
+                self.current = Msg(title: title, subtitle: subtitle, token: token,
+                                   icon: icon, closable: closable)
             }
             DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) { [weak self] in
                 guard let self, self.current?.token == token else { return }
@@ -448,7 +460,10 @@ struct HFBanner: View {
             }
         }
         .padding(.leading, Spacing.spacing12)
-        .padding(.vertical, Spacing.spacing4)
+        // Without the 48pt ✕ the pill would collapse; keep it the same 56 tall and inset the text.
+        .padding(.trailing, onClose == nil ? Spacing.spacing16 : 0)
+        .padding(.vertical, onClose == nil ? Spacing.spacing8 : Spacing.spacing4)
+        .frame(minHeight: 56)
         .background(fill)
         .clipShape(RoundedRectangle(cornerRadius: 8))
         .shadow(color: Color(.sRGB, red: 17/255, green: 19/255, blue: 24/255, opacity: 0.16), radius: 4)
@@ -530,7 +545,8 @@ private struct HFToastFooterBody<Footer: View>: View {
             .overlay(alignment: .top) {
                 ZStack(alignment: .bottom) {
                     if let m = toast.current {
-                        HFToastPill(title: m.title, subtitle: m.subtitle, onClose: { dismiss() })
+                        HFToastPill(title: m.title, subtitle: m.subtitle, icon: m.icon,
+                                    onClose: m.closable ? { dismiss() } : nil)
                             .padding(.horizontal, Spacing.spacing20)      // 320 wide on a 360 frame
                             .padding(.bottom, Spacing.spacing16)          // rests 16 above the footer
                             .offset(y: drag)

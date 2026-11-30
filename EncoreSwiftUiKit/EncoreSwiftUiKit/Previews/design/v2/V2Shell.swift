@@ -347,6 +347,7 @@ struct V2HomePage: View {
                 .padding(.bottom, Spacing.spacing16)
             }
             .background(HFColor.screen)
+            .v2HelpFab()
             HFToastAnchor(height: 0)                     // toasts land 16 above the tab bar (09, 115)
             V2TabBar(active: .home, onSelect: onTab)
         }
@@ -679,7 +680,11 @@ struct V2ProfilePage: View {
             }
             .background(HFColor.screen)
             .ignoresSafeArea(.container, edges: .bottom)
+            // The list runs under the home indicator, so the FAB clears it as well as the 12.
+            .v2HelpFab(bottomInset: HFLayout.bottomInset)
         }
+        // A footer-less page still needs somewhere for the Help toasts to land.
+        .overlay(alignment: .bottom) { HFToastAnchor(height: 0) }
     }
 
     private var identity: some View {

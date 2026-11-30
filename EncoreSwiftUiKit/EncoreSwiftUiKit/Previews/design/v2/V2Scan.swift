@@ -58,25 +58,41 @@ struct V2Tabs: View {
 
 // MARK: FAB — node 4458:253196
 
+/// What a FAB is for. One pill, two dresses:
+///   • `.primary` — the surface's own next action (Scan): blue icon + label, blue outline.
+///   • `.neutral` — an always-there escape hatch that must not compete with the page (Help): white,
+///     `divider` hairline, red glyph, `text/secondary` label (Incidents board `<Fab>`).
+enum V2FabRole {
+    case primary, neutral
+
+    var glyph: Color { self == .primary ? HFColor.primary : Color.encore("Error/Main") }
+    var label: Color { self == .primary ? HFColor.primary : HFColor.textSecondary }
+    var stroke: Color { self == .primary ? HFColor.primary : HFColor.divider }
+    var strokeWidth: CGFloat { self == .primary ? 1 : V2Space.hairline }
+    /// Primary pads 16 either side; the neutral pill is 12 · icon · 8 · label · 12 (80 wide for Help).
+    var inset: CGFloat { self == .primary ? V2Space.headerInset : V2Space.cardInset }
+}
+
 struct V2Fab: View {
     let label: String
     var icon: String = "LCameraAlt"
+    var role: V2FabRole = .primary
     var action: () -> Void = {}
 
     var body: some View {
         Button(action: action) {
             HStack(spacing: V2Space.chipGap) {
                 EncoreIcon(iconName: icon, size: V2Icon.inline)
-                    .foregroundColor(HFColor.primary)
+                    .foregroundColor(role.glyph)
                 Text(label)
                     .v2Label(V2Font.buttonMedium)
-                    .foregroundColor(HFColor.primary)
+                    .foregroundColor(role.label)
             }
-            .padding(.horizontal, V2Space.headerInset)
+            .padding(.horizontal, role.inset)
             .frame(height: V2Metrics.fabPill)
             .background(HFColor.surface)
             .clipShape(Capsule())
-            .overlay(Capsule().stroke(HFColor.primary, lineWidth: 1))
+            .overlay(Capsule().stroke(role.stroke, lineWidth: role.strokeWidth))
             // E2 — 0 4 8 @16% (frame 29).
             .shadow(color: Color(.sRGB, red: 17/255, green: 19/255, blue: 24/255, opacity: 0.16),
                     radius: 4, x: 0, y: 4)
@@ -152,7 +168,11 @@ struct V2ScanPage: View {
                 list
                 if !selecting {
                     V2FabSlot {                   // rides up while a toast is showing (frame 32)
-                        V2Fab(label: "Scan", action: onScan)
+                        // Help stacks under the page's own FAB (Incidents board → Scan).
+                        VStack(alignment: .trailing, spacing: V2Space.cardGap) {   // 8 between targets
+                            V2Fab(label: "Scan", action: onScan)
+                            V2HelpFabButton()
+                        }
                     }
                     .padding(.trailing, V2Space.pageMargin)
                     .padding(.bottom, V2Space.contentToActions)

@@ -28,6 +28,10 @@ public struct V2Flow: View {
     /// "Loading the trip…" interstitial (36, 54, 72, 89, 103) and what lands once it finishes.
     @State private var loading: String? = nil
     @State private var afterLoading: (() -> Void)? = nil
+    /// Help (Incidents board): the `Need help?` sheet, the SOS confirm dialog, and connectivity.
+    @State private var showsHelp = false
+    @State private var showsSOS = false
+    @State private var offline = false
 
     public init(demo: String = "") {
         self.demo = demo
@@ -45,7 +49,15 @@ public struct V2Flow: View {
         Group {
             // Log in and log out are the same fade in opposite directions.
             if session == .signedIn {
-                app.transition(.opacity)
+                VStack(spacing: 0) {
+                    // Offline pushes the whole app down under the band rather than covering the nav.
+                    if offline { V2OfflineBand().transition(.move(edge: .top)) }
+                    app
+                }
+                // Help exists only while a trip is moving (Placement of FAB 01 has none before start).
+                .environment(\.v2Help, trip.status == .inTransit ? { openHelp() } : nil)
+                .environment(\.v2Offline, offline)
+                .transition(.opacity)
             } else {
                 login.transition(.opacity)
             }
@@ -203,6 +215,18 @@ public struct V2Flow: View {
                         V2SwipeCTA(label: "Swipe to end shift \(engine.shift.seq)") { clockOut() }
                     }
                 }
+            }
+        }
+        .overlay {
+            HFBottomSheet(isPresented: showsHelp,
+                          onDismiss: { V2Motion.txSurface { showsHelp = false } }) {
+                V2NeedHelpSheet(onPick: { pickHelp($0) },
+                                onClose: { V2Motion.txSurface { showsHelp = false } })
+            }
+        }
+        .overlay {
+            V2DialogLayer(isPresented: showsSOS, onDismiss: { showsSOS = false }) {
+                V2SOSDialog(onSend: { sendSOS() }, onCancel: { showsSOS = false })
             }
         }
         .overlay {
@@ -422,6 +446,35 @@ public struct V2Flow: View {
         toast.show("Trip \(trip.seq) completed")
     }
 
+    // MARK: Help intents — Incidents (trip in transit)
+
+    private func openHelp() {
+        V2Motion.txSurface { showsHelp = true }
+    }
+
+    private func pickHelp(_ option: V2HelpOption) {
+        V2Motion.txSurface { showsHelp = false }
+        switch option {
+        case .reportIncident:
+            V2Motion.txSurface { router.push(.workflow(V2Workflow(intent: .reportIncident))) }
+        case .sos:
+            if offline {
+                // Offline: no dialog — a send that can't leave the phone would be a false promise.
+                toast.show(V2HelpCopy.sosOffline, icon: "LError", closable: false)
+            } else {
+                // After the sheet has gone, so the two surfaces don't cross mid-flight.
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { showsSOS = true }
+            }
+        case .contactUs:
+            break                                   // dials support; the board draws no next frame
+        }
+    }
+
+    private func sendSOS() {
+        showsSOS = false
+        toast.show(V2HelpCopy.sosSent())
+    }
+
     // MARK: Shell intents
 
     private func openProfile() {
@@ -569,6 +622,11 @@ public struct V2Flow: View {
                 }
                 toast.show("Stop failed and all planned tasks have been cancelled")
             }
+
+        case .reportIncident:
+            // Reporting changes no entity: the cover sinks back to wherever Help was opened from.
+            V2Motion.txSurface { router.back() }
+            toast.show(V2HelpCopy.incidentReported)
 
         case .endTrip:
             // 108 → 109: the trip ends under the summary sheet; the toast waits for Got it.
@@ -797,6 +855,40 @@ public struct V2Flow: View {
             router.setPage(.profile)
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { V2Motion.txSurface { router.push(.logOut) } }
             DispatchQueue.main.asyncAfter(deadline: .now() + 3.0) { V2Motion.txSurface { router.dismissModal() } }
+        // Help — Incidents (trip in transit). Every touchpoint, the sheet, the dialog, the report
+        // checklist, and the offline variants.
+        case "help", "help-home", "help-triplist", "help-stop", "help-task", "help-profile", "help-scan",
+             "sos", "incident", "offline", "help-offline", "sos-offline", "sos-sent", "incident-sent":
+            engine.clockIn(); engine.startTrip()
+            router.setPage(.trip)
+            switch demo {
+            case "help-home":     router.setPage(.home)
+            case "help-triplist": router.setPage(.tripList)
+            case "help-profile":  router.setPage(.profile)
+            case "help-stop":     router.push(.stop(2))
+            case "help-task":     router.push(.stop(2)); router.push(.task(stop: 2, task: 21))
+            case "help-scan":
+                engine.startWork(1); engine.markArrival(1); engine.startAllTasks(1)
+                router.push(.stop(1)); router.push(.task(stop: 1, task: 11))
+                router.push(.workflow(V2Workflow(intent: .scanTask(stop: 1, task: 11))))
+            default: break
+            }
+            if demo.contains("offline") { offline = true }
+            switch demo {
+            case "help", "help-offline": showsHelp = true
+            case "sos":                  showsSOS = true
+            case "incident":             router.push(.workflow(V2Workflow(intent: .reportIncident)))
+            case "sos-offline":
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1) { pickHelp(.sos) }
+            case "sos-sent":
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1) { sendSOS() }
+            case "incident-sent":
+                router.push(.workflow(V2Workflow(intent: .reportIncident)))
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+                    completeWorkflow(V2Workflow(intent: .reportIncident))
+                }
+            default: break
+            }
         case "trip":     router.setPage(.trip)
         // Stop opened while the trip is still pending dispatch: there must be no way to start work.
         case "gate":     router.setPage(.trip); router.push(.stop(1))

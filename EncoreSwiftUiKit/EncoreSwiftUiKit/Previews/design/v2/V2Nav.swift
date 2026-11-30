@@ -323,12 +323,13 @@ struct V2Footer<Content: View>: View {
 /// Every progression in the app is a swipe-to-confirm. Blue for normal progression, green for
 /// arrival — expressed as a role so the mapping lives in one place.
 enum V2SwipeRole {
-    case progress, arrival
+    case progress, arrival, danger
 
     var tint: Color? {
         switch self {
         case .progress: return nil                    // SlidingButtonView's default primary
         case .arrival:  return V2Token.green
+        case .danger:   return Color.encore("Error/Main")   // SOS (Incidents → SOS Popup)
         }
     }
 }
