@@ -293,15 +293,45 @@ struct V2StopConfig {
     static let handback = V2StopConfig(deferralMax: 0, canReportLocationFailure: false, minDwellSeconds: 0)
 }
 
+/// DP-10784 (Mayank, 1 Dec): fail actions replace Mark failed. The client names each one in the
+/// configurator and picks the flow it runs; the app is not tied to two. The action carries through
+/// as the fail reason (DP-10944).
+struct V2FailAction: Hashable {
+    enum Flow: Hashable {
+        /// Failure checklist → Confirm before failing → call → fail or continue.
+        case reasonFirst
+        /// Call sheet straight away → support says fail → failure checklist with customer signature.
+        case callFirst
+    }
+    let label: String
+    let subtitle: String
+    let flow: Flow
+
+    static let serviceFailed = V2FailAction(
+        label: "Service failed",
+        subtitle: "Report the issue and call support before planned tasks are cancelled",
+        flow: .reasonFirst)
+    static let serviceRefused = V2FailAction(
+        label: "Service refused",
+        subtitle: "Call support, then collect the customer signature to cancel planned tasks",
+        flow: .callFirst)
+    /// IKEA's starting set.
+    static let configured: [V2FailAction] = [.serviceFailed, .serviceRefused]
+}
+
 enum V2StopException: Hashable {
     case markFailed
+    case failAction(V2FailAction)
     case deferStop(remaining: Int)
+
+    var isFail: Bool { if case .deferStop = self { return false } else { return true } }
 
     /// Label when shown as a direct chip (single option).
     var chipLabel: String {
         switch self {
-        case .markFailed:  return "Mark failed"
-        case .deferStop:   return "Defer stop"
+        case .markFailed:          return "Mark failed"
+        case .failAction(let a):   return a.label
+        case .deferStop:           return "Defer stop"
         }
     }
 
@@ -309,14 +339,16 @@ enum V2StopException: Hashable {
     var rowTitle: String {
         switch self {
         case .markFailed:               return "Mark as failed"
+        case .failAction(let a):        return a.label
         case .deferStop(let remaining): return "Defer stop (\(remaining) remaining)"
         }
     }
 
     var rowSubtitle: String {
         switch self {
-        case .markFailed: return "Report your stop issue and mark planned tasks as cancelled"
-        case .deferStop:  return "Stop will be positioned later in the trip and actioned later"
+        case .markFailed:        return "Report your stop issue and mark planned tasks as cancelled"
+        case .failAction(let a): return a.subtitle
+        case .deferStop:         return "Stop will be positioned later in the trip and actioned later"
         }
     }
 }
@@ -428,7 +460,11 @@ struct V2Stop: Identifiable {
     var exceptions: [V2StopException] {
         guard status.allowsException else { return [] }
         var out: [V2StopException] = []
-        if config.canReportLocationFailure { out.append(.markFailed) }
+        if config.canReportLocationFailure {
+            // With the support call on, the configured fail actions take Mark failed's place.
+            if V2Rcmp.reasonFirst { out += V2FailAction.configured.map { .failAction($0) } }
+            else { out.append(.markFailed) }
+        }
         // DeferStop is ARRIVED-only (DEC-300 — `STOP_NOT_ARRIVED`) and needs deferrals remaining.
         if status == .arrived, deferralsLeft > 0 { out.append(.deferStop(remaining: deferralsLeft)) }
         return out

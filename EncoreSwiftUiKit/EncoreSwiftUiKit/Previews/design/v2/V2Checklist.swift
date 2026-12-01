@@ -134,6 +134,39 @@ struct V2ChecklistModel {
                                 field: .photo),
             ])
 
+        case .failStop(_, let action?, _):
+            // DP-10784: the title keeps the action the rider tapped. Items are placeholders; the
+            // client defines the failure checklist.
+            if action.flow == .callFirst {
+                // Service refused: support already said fail, so this checklist fails the stop.
+                return V2ChecklistModel(title: action.label, cta: "Swipe to mark failed",
+                                        notice: "Dummy data. The failure checklist is defined by the client.",
+                                        items: [
+                    V2ChecklistItem(id: "reason", title: "Why was the service refused",
+                                    help: "Every planned task at this stop will be cancelled",
+                                    field: .choice(["Customer refused the delivery",
+                                                    "Customer refused the installation",
+                                                    "Order no longer needed"])),
+                    V2ChecklistItem(id: "signature", title: "Customer signature",
+                                    help: "The customer signs to confirm the refusal",
+                                    field: .signature),
+                ])
+            }
+            // Service failed: reason first, nothing fails yet. The button hands off to the call.
+            return V2ChecklistModel(title: action.label, cta: "Confirm before failing",
+                                    notice: "Dummy data. The failure checklist is defined by the client.",
+                                    buttonCTA: true, items: [
+                V2ChecklistItem(id: "reason", title: "Why did the service fail",
+                                help: "Every planned task at this stop will be cancelled",
+                                field: .choice(["Location could not be reached",
+                                                "Site closed",
+                                                "Access denied"])),
+                V2ChecklistItem(id: "photo", title: "Upload picture",
+                                help: "Make sure the picture you click of the location is clear",
+                                mandatory: false,
+                                field: .photo),
+            ])
+
         case .failStop:
             return V2ChecklistModel(title: "Mark stop as failed", cta: "Swipe to mark failed", items: [
                 V2ChecklistItem(id: "reason", title: "Why did this stop fail",

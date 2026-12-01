@@ -80,6 +80,7 @@ enum V2RcmpPhase: Equatable { case prompt, returned }
 enum V2RcmpContext: Equatable {
     case task       // Delivery task page → Mark failed
     case scan       // Proposal 1: HU ⋮ → Raise an exception
+    case stop       // DP-10784: stop page → Facing issues? → a configured fail action
     case scanOrder  // Final (Himadri): on Next from Scan HUs when an HU has an exception; once per order
 }
 
@@ -87,6 +88,8 @@ enum V2RcmpContext: Equatable {
 struct V2RcmpBrief: Equatable {
     let orderRef: String
     let customer: String
+    var refLabel = "Order ID"
+    var nameLabel = "Customer"
 }
 
 struct V2RcmpNudgeSheet: View {
@@ -98,7 +101,13 @@ struct V2RcmpNudgeSheet: View {
     var onMarkFailed: () -> Void = {}
     var onContinue: () -> Void = {}
 
-    private var failLabel: String { context == .scan ? "Raise an exception" : "Mark the order as failed" }
+    private var failLabel: String {
+        switch context {
+        case .scan: return "Raise an exception"
+        case .stop: return "Mark the stop as failed"
+        default:    return "Mark the order as failed"
+        }
+    }
 
     var body: some View {
         switch (phase, context) {
@@ -106,6 +115,13 @@ struct V2RcmpNudgeSheet: View {
             // The call is compulsory: no way to fail from here. Failing is offered only on sheet 2.
             sheet(title: "Mark order as failed?",
                   description: "Call support to mark the order as failed") {
+                V2Button(label: "Call support", action: onCall)
+            }
+        case (.prompt, .stop):
+            // Compulsory for every stop fail action. Service failed lands here after its checklist,
+            // Service refused straight from Facing issues?.
+            sheet(title: "Mark stop as failed?",
+                  description: "Call support to mark the stop as failed") {
                 V2Button(label: "Call support", action: onCall)
             }
         case (.prompt, .scan):
@@ -129,6 +145,7 @@ struct V2RcmpNudgeSheet: View {
         case .task:      return "Continue delivery"
         case .scan:      return "Continue scanning"
         case .scanOrder: return "Complete task"
+        case .stop:      return "Continue at stop"
         }
     }
 
@@ -137,6 +154,7 @@ struct V2RcmpNudgeSheet: View {
         case .task:      return "Continue the delivery, or mark it failed if the issue stands."
         case .scan:      return "Continue scanning, or raise the exception if the issue stands."
         case .scanOrder: return "Complete the task, or mark the order failed if the issue stands."
+        case .stop:      return "Continue at the stop, or mark it failed if the issue stands."
         }
     }
 
@@ -152,8 +170,8 @@ struct V2RcmpNudgeSheet: View {
                     .fixedSize(horizontal: false, vertical: true)
                 if let brief {
                     HStack(alignment: .top, spacing: Spacing.spacing16) {
-                        gridField("Order ID", brief.orderRef)
-                        gridField("Customer", brief.customer)
+                        gridField(brief.refLabel, brief.orderRef)
+                        gridField(brief.nameLabel, brief.customer)
                     }
                 }
             }
@@ -216,7 +234,8 @@ struct V2RcmpRow: View {
 
 // MARK: Flow state
 
-struct V2RcmpTarget: Equatable { let stop: Int; let task: Int }
+/// `task` is nil when the stop itself is being failed (DP-10784).
+struct V2RcmpTarget: Equatable { let stop: Int; var task: Int? = nil }
 
 struct V2RcmpNudge: Equatable {
     /// Reason from the failure checklist (reason first); written to the task once the rider fails or continues.
@@ -225,4 +244,6 @@ struct V2RcmpNudge: Equatable {
     var phase: V2RcmpPhase = .prompt
     var context: V2RcmpContext = .task
     var reason: String? = nil
+    /// The stop fail action that opened it; decides what Mark the stop as failed does next.
+    var action: V2FailAction? = nil
 }

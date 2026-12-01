@@ -17,7 +17,9 @@ enum V2WorkflowIntent: Equatable {
     case scanTask(stop: Int, task: Int)
     case completeTask(stop: Int, task: Int)
     case failTask(stop: Int, task: Int)
-    case failStop(stop: Int)
+    /// `action`: the configured fail action that opened it (DP-10784); nil is plain Mark failed.
+    /// `called`: support already said fail (Service refused), so this checklist fails the stop.
+    case failStop(stop: Int, action: V2FailAction? = nil, called: Bool = false)
     /// Trip completion checklist (108) → ends the trip.
     case endTrip
 }
@@ -58,7 +60,7 @@ struct V2Workflow: Equatable {
     var stopId: Int? {
         switch intent {
         case .scanTask(let s, _), .completeTask(let s, _), .failTask(let s, _): return s
-        case .failStop(let s): return s
+        case .failStop(let s, _, _): return s
         case .endTrip: return nil
         }
     }
@@ -212,7 +214,7 @@ struct V2Router {
                 switch w.intent {
                 case .scanTask(let s, let t), .completeTask(let s, let t), .failTask(let s, let t):
                     return trip.stops.first { $0.id == s }?.tasks.contains { $0.id == t } ?? false
-                case .failStop(let s):
+                case .failStop(let s, _, _):
                     return trip.stops.contains { $0.id == s }
                 case .endTrip:
                     return true
