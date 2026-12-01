@@ -1269,6 +1269,7 @@ public struct V2Flow: View {
                 engine.eod.nudge = .dismissed
                 router.push(.workflow(V2Workflow(intent: .endOfDay)))
             case "eod-done":    engine.submitEndOfDay()
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { toast.show(V2EndOfDay.submitted) }
             case "eod-forced":  engine.forceClockOut()
             case "eod-outsourced": engine.eod.required = false
             default: break
@@ -1296,6 +1297,7 @@ public struct V2Flow: View {
             case "insp-failed-trip": engine.inspection.status = .failed; router.setPage(.trip)
             case "insp-changed":  engine.inspection.status = .failed; changeVehicle()
             case "insp-passed":   engine.inspection.status = .passed
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { toast.show(V2Inspection.passed) }
             case "insp-carousel": engine.inspection.nudge = .dismissed; carouselDemo = true
             default: break
             }
