@@ -560,8 +560,7 @@ public struct V2Flow: View {
 
     private func openFailChecklist(_ t: V2RcmpTarget) {
         V2Motion.txSurface {
-            guard let task = t.task else { return }
-            router.push(.workflow(V2Workflow(intent: .failTask(stop: t.stop, task: task))))
+            router.push(.workflow(V2Workflow(intent: .failTask(stop: t.stop, task: t.task))))
         }
     }
 
@@ -622,19 +621,10 @@ public struct V2Flow: View {
                 announceStopOutcome(stopId, taskFailed: true)
             }
 
-        case .failStop(let stopId, let action?, false) where action.flow == .reasonFirst:
-            // Service failed: reason captured, nothing fails yet. Back on the stop, the compulsory call.
-            V2Motion.txSurface {
-                router.back()
-                rcmpNudge = V2RcmpNudge(target: V2RcmpTarget(stop: stopId), context: .stop,
-                                        reason: V2RcmpNudge.placeholderReason, action: action)
-            }
-
-        case .failStop(let stopId, let action, _):
+        case .failStop(let stopId):
             afterTripLoad {
                 V2Motion.txSurface {
-                    if let action { commit { engine.reportStopFailure(stopId, reason: action.label) } }
-                    else { commit { engine.reportStopFailure(stopId) } }
+                    commit { engine.reportStopFailure(stopId) }
                     // 72 → 73: back on the stop, now Failed with its tasks Cancelled.
                     router.dismissToBase()
                     router.push(.stop(stopId))
@@ -659,15 +649,6 @@ public struct V2Flow: View {
         case .markFailed:
             V2Motion.txSurface {
                 router.push(.workflow(V2Workflow(intent: .failStop(stop: stop.id))))
-            }
-        case .failAction(let action):
-            V2Motion.txSurface {
-                switch action.flow {
-                case .reasonFirst:
-                    router.push(.workflow(V2Workflow(intent: .failStop(stop: stop.id, action: action))))
-                case .callFirst:
-                    rcmpNudge = V2RcmpNudge(target: V2RcmpTarget(stop: stop.id), context: .stop, action: action)
-                }
             }
         case .deferStop:
             V2Motion.txSurface {
@@ -735,52 +716,27 @@ public struct V2Flow: View {
 
 
     private func rcmpBrief(_ t: V2RcmpTarget) -> V2RcmpBrief? {
-        guard let taskId = t.task else {
-            guard let stop = engine.stop(t.stop) else { return nil }
-            let action = rcmpNudge?.action?.label ?? "Mark failed"
-            return V2RcmpBrief(orderRef: "Stop \(stop.seq)", customer: action,
-                               refLabel: "Stop", nameLabel: "Fail action")
-        }
-        guard let task = engine.task(t.stop, taskId) else { return nil }
+        guard let task = engine.task(t.stop, t.task) else { return nil }
         return V2RcmpBrief(orderRef: task.orderRef, customer: task.contactName ?? "Customer")
     }
 
     private func finishNudge() {
         guard let nudge = rcmpNudge else { return }
         V2Motion.txSurface { rcmpNudge = nil }
-        if let r = nudge.reason, let task = nudge.target.task { engine.setRemark(nudge.target.stop, task, r) }
+        if let r = nudge.reason { engine.setRemark(nudge.target.stop, nudge.target.task, r) }
         switch nudge.context {
-        case .stop:
-            let stopId = nudge.target.stop
-            if let action = nudge.action, action.flow == .callFirst {
-                // Service refused: support said fail, now the failure checklist with customer signature.
-                V2Motion.txSurface {
-                    router.push(.workflow(V2Workflow(intent: .failStop(stop: stopId, action: action, called: true))))
-                }
-            } else {
-                // Service failed: the reason is already captured, so the stop fails here.
-                afterTripLoad {
-                    V2Motion.txSurface {
-                        commit { engine.reportStopFailure(stopId, reason: nudge.action?.label ?? "Location could not be reached") }
-                        router.dismissToBase()
-                        router.push(.stop(stopId))
-                    }
-                    toast.show("Stop failed and all planned tasks have been cancelled")
-                }
-            }
         case .scan:  // rejected per-HU option: hands off to the existing HU exception flow
             toast.show("Raise an exception", subtitle: "Existing flow: HU photo → exception checklist")
         case .scanOrder, .task:
-            guard nudge.target.task != nil else { return }
             // The reason is already captured (failure checklist on the task page, exception checklist
             // in scan), so no further checklist: the order fails and the task page shows Failed (07).
-            let t = nudge.target, task = nudge.target.task!
+            let t = nudge.target
             afterTripLoad {
                 V2Motion.txSurface {
-                    commit { engine.failTask(t.stop, task) }
+                    commit { engine.failTask(t.stop, t.task) }
                     router.dismissToBase()
                     router.push(.stop(t.stop))
-                    router.push(.task(stop: t.stop, task: task))
+                    router.push(.task(stop: t.stop, task: t.task))
                 }
                 announceStopOutcome(t.stop, taskFailed: true)
             }
@@ -793,19 +749,18 @@ public struct V2Flow: View {
         guard let nudge = rcmpNudge else { return }
         let t = nudge.target
         // Support said continue: the reason stays on the task and shows once it's delivered.
-        if let r = nudge.reason, let task = t.task { engine.setRemark(t.stop, task, r) }
+        if let r = nudge.reason { engine.setRemark(t.stop, t.task, r) }
         V2Motion.txSurface {
             rcmpNudge = nil
-            switch (nudge.context, t.task) {
-            case (.task, let task?):
+            switch nudge.context {
+            case .task:
                 scanResult = nil
-                router.push(.workflow(V2Workflow(intent: .scanTask(stop: t.stop, task: task))))
-                router.push(.scanner(stop: t.stop, task: task))
-            case (.scanOrder, let task?):
+                router.push(.workflow(V2Workflow(intent: .scanTask(stop: t.stop, task: t.task))))
+                router.push(.scanner(stop: t.stop, task: t.task))
+            case .scanOrder:
                 router.back()
-                router.push(.workflow(V2Workflow(intent: .completeTask(stop: t.stop, task: task))))
-            default:
-                // Stop: support said continue, the rider stays on the stop with its tasks open.
+                router.push(.workflow(V2Workflow(intent: .completeTask(stop: t.stop, task: t.task))))
+            case .scan:
                 break
             }
         }
@@ -852,39 +807,6 @@ public struct V2Flow: View {
                 if demo != "rcmp-scanorder-delivered" { engine.setRemark(2, 21, V2RcmpNudge.placeholderReason) }
                 if demo != "rcmp-delivered" { engine.setHUException(2, 21, unit: 0, "Damaged") }
                 engine.completeTasks(2, [21])
-            default: break
-            }
-        // DP-10784 — stop 2 arrived, tasks not started; fail actions on Facing issues?.
-        case "rcmp-stop-issues", "rcmp-stop-failed-checklist", "rcmp-stop-s1", "rcmp-stop-s2", "rcmp-stop-failed",
-             "rcmp-stop-continue", "rcmp-stop-refused-s1", "rcmp-stop-refused-s2", "rcmp-stop-refused-checklist",
-             "rcmp-stop-refused-failed":
-            engine.clockIn(); engine.startTrip()
-            engine.startWork(1); engine.markArrival(1); engine.startAllTasks(1); engine.completeAllTasks(1)
-            engine.startWork(2); engine.markArrival(2)
-            router.setPage(.trip); router.push(.stop(2))
-            let t = V2RcmpTarget(stop: 2)
-            let failed = V2FailAction.serviceFailed, refused = V2FailAction.serviceRefused
-            switch demo {
-            case "rcmp-stop-issues":
-                router.push(.exceptionSheet(stop: 2))
-            case "rcmp-stop-failed-checklist":
-                router.push(.workflow(V2Workflow(intent: .failStop(stop: 2, action: failed))))
-            case "rcmp-stop-s1":
-                rcmpNudge = V2RcmpNudge(target: t, context: .stop, reason: V2RcmpNudge.placeholderReason, action: failed)
-            case "rcmp-stop-s2", "rcmp-stop-failed", "rcmp-stop-continue":
-                rcmpNudge = V2RcmpNudge(target: t, phase: .returned, context: .stop,
-                                        reason: V2RcmpNudge.placeholderReason, action: failed)
-                if demo == "rcmp-stop-failed" { finishNudge() }
-                if demo == "rcmp-stop-continue" { continueNudge() }
-            case "rcmp-stop-refused-s1":
-                rcmpNudge = V2RcmpNudge(target: t, context: .stop, action: refused)
-            case "rcmp-stop-refused-s2":
-                rcmpNudge = V2RcmpNudge(target: t, phase: .returned, context: .stop, action: refused)
-            case "rcmp-stop-refused-checklist":
-                router.push(.workflow(V2Workflow(intent: .failStop(stop: 2, action: refused, called: true))))
-            case "rcmp-stop-refused-failed":
-                engine.reportStopFailure(2, reason: refused.label)
-                toast.show("Stop failed and all planned tasks have been cancelled")
             default: break
             }
         // Shell states.

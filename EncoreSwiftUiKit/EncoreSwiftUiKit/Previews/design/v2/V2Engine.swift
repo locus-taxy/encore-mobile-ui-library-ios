@@ -269,13 +269,12 @@ final class V2Engine: ObservableObject {
 
     /// `ReportStopFailure` (DEC-126): stop → FAILED with `LOCATION_FAILURE`, and every PENDING child
     /// → CANCELLED with `STOP_FAILED`.
-    /// `reason`: the configured fail action carries through as the fail reason (DP-10944).
-    func reportStopFailure(_ stopId: Int, reason: String = "Location could not be reached") {
-        guard let s = stop(stopId), s.exceptions.contains(where: { $0.isFail }) else { return }
+    func reportStopFailure(_ stopId: Int) {
+        guard let s = stop(stopId), s.exceptions.contains(.markFailed) else { return }
         mutate(stopId) { s in
             for i in s.tasks.indices where s.tasks[i].status == .pending {
                 s.tasks[i].status = .cancelled
-                s.tasks[i].cancellationReason = reason
+                s.tasks[i].cancellationReason = "Location could not be reached"
             }
             s.status = .failed
             s.sla = s.sla.settled()
