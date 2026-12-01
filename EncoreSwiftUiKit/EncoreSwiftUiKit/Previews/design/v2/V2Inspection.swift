@@ -13,8 +13,8 @@ import SwiftUI
 //          nobody erred), Got it. Then the card goes and Action required hides (nothing left to do); the
 //          trip keeps its Pending dispatch chip (the platform sends no "on hold" status) and its Start
 //          stays locked with the on-hold reason. SFO is alerted by the server, not the app.
-//   Vehicle fixed or changed → the existing vehicle-change notification, then the card comes back for
-//          the new vehicle. Repeats until a pass.
+//   Vehicle fixed or changed → the same centre nudge again, naming the new vehicle ("Inspect the new
+//          vehicle"). Not now → the card. Repeats until a pass.
 //
 // No reminder after "Not now": the driver can't load without it, so the locked trip is the reminder.
 // The app never decides whether an inspection is needed (captive vs third-party, same vehicle today,
@@ -30,6 +30,8 @@ struct V2Inspection {
     var draft: V2ChecklistModel? = nil
     /// The result dialog after a failed submit, until Got it.
     var failNotice = false
+    /// The dispatcher swapped the vehicle after a fail: the nudge says so.
+    var changed = false
 
     var started: Bool { draft?.items.contains { $0.isDone } == true }
     var actionLabel: String { started ? "Continue inspection" : "Start inspection" }
@@ -46,7 +48,8 @@ struct V2Inspection {
     static let failedReason = "On hold until the vehicle is fixed or changed"
     static let gotIt = "Got it"
     static let passed = "Vehicle passed inspection"
-    static func changed(_ vehicle: String) -> String { "Vehicle changed to \(vehicle)" }
+    static let changedTitle = "Inspect the new vehicle"
+    static func changedMessage(_ vehicle: String) -> String { "Vehicle changed to \(vehicle), inspect it before loading" }
 
     /// Any "No" fails the vehicle. In production the server decides; the app shows what it gets back.
     static func passes(_ model: V2ChecklistModel) -> Bool {

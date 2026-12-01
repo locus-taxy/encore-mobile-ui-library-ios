@@ -25,8 +25,6 @@ public struct V2Flow: View {
     /// Demo only: three more trips planned today (Figma "Home": 1 in transit, 3 pending dispatch).
     @State private var moreTripsDemo = false
     @State private var scrolledTripsDemo = false
-    /// DP-8746: the dispatcher changed the vehicle — the existing vehicle-change notification (medium).
-    @State private var vehicleChangedNotice = false
     @Environment(\.v2Jump) private var jump
     /// DP-2956 — where the inbox was opened from (Back returns there), and its applied filter.
     @State private var inboxOrigin: V2Route = .home
@@ -324,8 +322,9 @@ public struct V2Flow: View {
             if showsInspectionNudge {
                 V2NudgeDialog(actionLabel: engine.inspection.actionLabel,
                               started: engine.inspection.started,
-                              title: V2Inspection.dialogTitle,
+                              title: engine.inspection.changed ? V2Inspection.changedTitle : V2Inspection.dialogTitle,
                               message: engine.inspection.started ? V2Inspection.resumeMessage
+                                  : engine.inspection.changed ? V2Inspection.changedMessage(engine.inspection.vehicle)
                                   : V2Inspection.message(engine.inspection.vehicle),
                               laterLabel: V2Inspection.laterLabel,
                               onStart: {
@@ -741,11 +740,6 @@ public struct V2Flow: View {
     /// The nudge (or, after a forced clock-out, the info banner) for the slot under every app bar.
     /// Never over the checklist itself or any other workflow cover.
     private var nudgeBanner: V2NudgeBanner? {
-        if vehicleChangedNotice {
-            return V2NudgeBanner(icon: V2Severity.medium.icon, tone: V2Severity.medium.tone,
-                                 title: nil, message: V2Inspection.changed(engine.inspection.vehicle), link: nil,
-                                 onDismiss: { withAnimation(V2Motion.reflow) { vehicleChangedNotice = false } })
-        }
         if engine.eod.forcedNotice {
             return V2NudgeBanner(icon: V2Severity.medium.icon, tone: V2Severity.medium.tone,
                                  title: nil, message: V2EndOfDay.forcedMessage, link: nil,
@@ -830,10 +824,7 @@ public struct V2Flow: View {
 
     /// Demo: the dispatcher assigns another vehicle after a fail.
     private func changeVehicle() {
-        withAnimation(V2Motion.reflow) {
-            engine.changeVehicle(to: "MA26 RTV")
-            vehicleChangedNotice = true
-        }
+        withAnimation(V2Motion.standard) { engine.changeVehicle(to: "MA26 RTV") }
     }
 
     // MARK: Help intents — Incidents (trip in transit)
@@ -1276,7 +1267,7 @@ public struct V2Flow: View {
             }
         // DP-8746 — vehicle inspection before loading.
         case "insp-clockin", "insp-nudge", "insp-card", "insp-trip", "insp-checklist", "insp-continue",
-             "insp-failed", "insp-failed-home", "insp-failed-trip", "insp-changed", "insp-passed", "insp-carousel":
+             "insp-failed", "insp-failed-home", "insp-failed-trip", "insp-changed", "insp-changed-card", "insp-passed", "insp-carousel":
             engine.inspection.status = .pending
             router.setPage(.home)
             if demo != "insp-clockin" { engine.clockIn() }
@@ -1296,6 +1287,8 @@ public struct V2Flow: View {
             case "insp-failed-home": engine.inspection.status = .failed
             case "insp-failed-trip": engine.inspection.status = .failed; router.setPage(.trip)
             case "insp-changed":  engine.inspection.status = .failed; changeVehicle()
+            case "insp-changed-card":
+                engine.inspection.status = .failed; changeVehicle(); engine.inspection.nudge = .dismissed
             case "insp-passed":   engine.inspection.status = .passed
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { toast.show(V2Inspection.passed) }
             case "insp-carousel": engine.inspection.nudge = .dismissed; carouselDemo = true

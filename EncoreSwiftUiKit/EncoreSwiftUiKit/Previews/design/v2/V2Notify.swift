@@ -680,7 +680,7 @@ struct V2PushPanel: View {
                                    ("insp-checklist", "Checklist"), ("insp-continue", "Card, started"),
                                    ("insp-failed", "Failed: result dialog"), ("insp-failed-home", "Failed: Home after Got it"),
                                    ("insp-failed-trip", "Failed: trip, Start on hold"),
-                                   ("insp-changed", "Vehicle changed → card back"), ("insp-passed", "Passed"),
+                                   ("insp-changed", "Vehicle changed → nudge"), ("insp-changed-card", "Vehicle changed, Not now → card"), ("insp-passed", "Passed"),
                                    ("insp-carousel", "Three actions → carousel")]),
         ("End of day (DP-10473)", [("summary", "Trip summary → Got it → nudge"), ("eod-trip", "Nudge on the trip page"), ("eod-delivery", "Delivery: completed trip stays"),
                                    ("eod-nudge", "Nudge on Home"), ("eod-card", "Nudge closed → card"), ("eod-carousel", "Three actions → carousel"), ("eod-reminded", "Reminder after R, checklist started"), ("trips-many", "Home: 4 trips today"), ("trips-scrolled", "Home: 4 trips, scrolled"), ("trips-none", "Home: no trips assigned"),
