@@ -585,6 +585,10 @@ struct V2NotificationBanner: View {
             }
             .foregroundColor(HFColor.onPrimary)
             .frame(maxWidth: .infinity, alignment: .leading)
+            // `<Alert> | Banner` (One App 1368:29558): 48 tall — text 14 from the top, the ✕'s 48 button
+            // fills the height (no padding round it), 16 between text and button.
+            .padding(.vertical, 14)
+            .padding(.trailing, Spacing.spacing4)
             Button(action: onDismiss) {
                 EncoreIcon(iconName: "LCross", size: 24)
                     .foregroundColor(HFColor.onPrimary)
@@ -595,7 +599,6 @@ struct V2NotificationBanner: View {
         }
         .padding(.leading, Spacing.spacing16)
         .padding(.trailing, Spacing.spacing4)
-        .padding(.vertical, Spacing.spacing8)
         .frame(minHeight: V2Metrics.touchTarget)
         .background(tone)
         .contentShape(Rectangle())
