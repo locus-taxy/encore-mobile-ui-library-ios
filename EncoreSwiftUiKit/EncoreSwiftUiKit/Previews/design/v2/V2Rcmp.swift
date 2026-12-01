@@ -66,6 +66,27 @@ struct V2RcmpMenuSheet: View {
     }
 }
 
+// MARK: DP-10784 — task page "Facing issues?" → the configured fail actions
+
+struct V2FailActionSheet: View {
+    let actions: [V2FailAction]
+    var onClose: () -> Void = {}
+    var onPick: (V2FailAction) -> Void = { _ in }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HFSheetTitle(title: "Facing issues?", onClose: onClose)
+            HFSeam()
+            ForEach(Array(actions.enumerated()), id: \.offset) { i, a in
+                V2RcmpRow(title: a.label, subtitle: a.subtitle) { onPick(a) }
+                if i < actions.count - 1 { HFSeam() }
+            }
+            HFSheetBottomInset()
+        }
+        .background(HFColor.surface)
+    }
+}
+
 // MARK: Option 4 — call-RCMP step between "Mark failed" and the checklist
 
 
@@ -225,4 +246,6 @@ struct V2RcmpNudge: Equatable {
     var phase: V2RcmpPhase = .prompt
     var context: V2RcmpContext = .task
     var reason: String? = nil
+    /// The fail action that opened it; a call-first action goes to its checklist on Mark failed.
+    var action: V2FailAction? = nil
 }

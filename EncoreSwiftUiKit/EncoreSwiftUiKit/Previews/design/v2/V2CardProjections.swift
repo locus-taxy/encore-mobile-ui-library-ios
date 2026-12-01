@@ -207,7 +207,7 @@ extension V2Task {
         var actions = [V2CardAction(id: "call", label: "Call", icon: "LCall", action: onCall)]
         if status == .inProgress && clubbed == nil {
             actions.append(V2CardAction(id: "fail",
-                                        label: V2Variant.isOn(.rcmpMenu) ? "Facing issues?" : "Mark failed",
+                                        label: V2Variant.isOn(.rcmpMenu) || V2Rcmp.reasonFirst ? "Facing issues?" : "Mark failed",
                                         role: .danger,
                                         enabled: !dwellBlocked, action: onMarkFailed))
         }

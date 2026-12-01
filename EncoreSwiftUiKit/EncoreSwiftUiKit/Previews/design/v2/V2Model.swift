@@ -293,6 +293,32 @@ struct V2StopConfig {
     static let handback = V2StopConfig(deferralMax: 0, canReportLocationFailure: false, minDwellSeconds: 0)
 }
 
+/// DP-10784 (Mayank, 1 Dec): on the task page, fail actions replace Mark failed. The client names
+/// each one in the configurator and picks the flow it runs; the app is not tied to two. The action
+/// carries through as the fail reason (DP-10944).
+struct V2FailAction: Hashable {
+    enum Flow: Hashable {
+        /// Failure checklist → Confirm before failing → call → fail or continue.
+        case reasonFirst
+        /// Call sheet straight away → support says fail → failure checklist with customer signature.
+        case callFirst
+    }
+    let label: String
+    let subtitle: String
+    let flow: Flow
+
+    static let serviceFailed = V2FailAction(
+        label: "Service failed",
+        subtitle: "Report the issue, then call support before the order fails",
+        flow: .reasonFirst)
+    static let serviceRefused = V2FailAction(
+        label: "Service refused",
+        subtitle: "Call support first, then collect the customer signature",
+        flow: .callFirst)
+    /// IKEA's starting set.
+    static let configured: [V2FailAction] = [.serviceFailed, .serviceRefused]
+}
+
 enum V2StopException: Hashable {
     case markFailed
     case deferStop(remaining: Int)

@@ -30,6 +30,8 @@ public struct V2Flow: View {
     @State private var afterLoading: (() -> Void)? = nil
     /// DP-9877 — the task a Call-RCMP surface is open for (option 3 menu / option 4 step sheet).
     @State private var rcmpMenuFor: V2RcmpTarget? = nil
+    /// DP-10784: the task whose Facing issues? sheet is open.
+    @State private var failActionsFor: V2RcmpTarget? = nil
     @State private var rcmpNudge: V2RcmpNudge? = nil
 
     public init(demo: String = "") {
@@ -185,6 +187,14 @@ public struct V2Flow: View {
                                     V2Motion.txSurface { rcmpMenuFor = nil }
                                     openFailChecklist(t)
                                 })
+            }
+        }
+        .overlay {
+            HFBottomSheet(isPresented: failActionsFor != nil,
+                          onDismiss: { V2Motion.txSurface { failActionsFor = nil } }) {
+                V2FailActionSheet(actions: V2FailAction.configured,
+                                  onClose: { V2Motion.txSurface { failActionsFor = nil } },
+                                  onPick: { pickFailAction($0) })
             }
         }
         .overlay {
@@ -360,7 +370,8 @@ public struct V2Flow: View {
             // The checklist brings its own bar too — it is a page, not a body inside a cover.
             V2ChecklistPage(model: V2ChecklistModel.forIntent(
                                 workflow.intent,
-                                stopKind: workflow.stopId.flatMap { engine.stop($0)?.kind }),
+                                stopKind: workflow.stopId.flatMap { engine.stop($0)?.kind },
+                                action: workflow.action),
                             onClose: { V2Motion.txSurface { router.back() } },
                             onSubmit: { completeWorkflow(workflow) },
                             onCallRcmp: {
@@ -553,14 +564,31 @@ public struct V2Flow: View {
         let target = V2RcmpTarget(stop: stop.id, task: task.id)
         if V2Variant.isOn(.rcmpMenu) {
             V2Motion.txSurface { rcmpMenuFor = target }
+        } else if V2Rcmp.reasonFirst {
+            V2Motion.txSurface { failActionsFor = target }
         } else {  // reason first when the call is on; no number configured → today's fail path
             openFailChecklist(target)
         }
     }
 
-    private func openFailChecklist(_ t: V2RcmpTarget) {
+    private func openFailChecklist(_ t: V2RcmpTarget, action: V2FailAction? = nil, called: Bool = false) {
         V2Motion.txSurface {
-            router.push(.workflow(V2Workflow(intent: .failTask(stop: t.stop, task: t.task))))
+            router.push(.workflow(V2Workflow(intent: .failTask(stop: t.stop, task: t.task),
+                                             action: action, called: called)))
+        }
+    }
+
+    /// DP-10784: each fail action runs the flow the client picked for it.
+    private func pickFailAction(_ action: V2FailAction) {
+        guard let t = failActionsFor else { return }
+        V2Motion.txSurface { failActionsFor = nil }
+        switch action.flow {
+        case .reasonFirst:
+            // Service failed: same reason-first flow as before.
+            openFailChecklist(t, action: action)
+        case .callFirst:
+            // Service refused: the call sheet opens straight away; the checklist comes after support says fail.
+            V2Motion.txSurface { rcmpNudge = V2RcmpNudge(target: t, action: action) }
         }
     }
 
@@ -603,20 +631,23 @@ public struct V2Flow: View {
                 announceStopOutcome(stopId)
             }
 
-        case .failTask(let stopId, let taskId) where V2Rcmp.reasonFirst:
+        case .failTask(let stopId, let taskId) where V2Rcmp.reasonFirst && !workflow.called:
             // Reason captured; nothing fails yet. Back on the task page, the compulsory call (sheet 1).
             V2Motion.txSurface {
                 router.back()
                 rcmpNudge = V2RcmpNudge(target: V2RcmpTarget(stop: stopId, task: taskId),
-                                        reason: V2RcmpNudge.placeholderReason)
+                                        reason: V2RcmpNudge.placeholderReason, action: workflow.action)
             }
 
         case .failTask(let stopId, let taskId):
+            // Service refused lands here after the call: the reason shows on the failed task page.
+            if workflow.called { engine.setRemark(stopId, taskId, V2RcmpNudge.placeholderReason) }
             afterTripLoad {
                 V2Motion.txSurface {
                     commit { engine.failTask(stopId, taskId) }
                     router.dismissToBase()
                     router.push(.stop(stopId))
+                    if workflow.called { router.push(.task(stop: stopId, task: taskId)) }
                 }
                 announceStopOutcome(stopId, taskFailed: true)
             }
@@ -727,6 +758,9 @@ public struct V2Flow: View {
         switch nudge.context {
         case .scan:  // rejected per-HU option: hands off to the existing HU exception flow
             toast.show("Raise an exception", subtitle: "Existing flow: HU photo → exception checklist")
+        case .task where nudge.action?.flow == .callFirst:
+            // Service refused: support said fail, now the failure checklist with customer signature.
+            openFailChecklist(nudge.target, action: nudge.action, called: true)
         case .scanOrder, .task:
             // The reason is already captured (failure checklist on the task page, exception checklist
             // in scan), so no further checklist: the order fails and the task page shows Failed (07).
@@ -791,7 +825,7 @@ public struct V2Flow: View {
                 if demo == "rcmp-scan-sheet" { rcmpNudge = V2RcmpNudge(target: t, context: .scan) }
                 if demo == "rcmp-scan-returned" { rcmpNudge = V2RcmpNudge(target: t, phase: .returned, context: .scan) }
             case "rcmp-checklist":
-                router.push(.workflow(V2Workflow(intent: .failTask(stop: 2, task: 21))))
+                router.push(.workflow(V2Workflow(intent: .failTask(stop: 2, task: 21), action: .serviceFailed)))
             // Outcomes of sheet 2 (flows aligned with Mayank, 27 Nov).
             case "rcmp-continue", "rcmp-failed":
                 rcmpNudge = V2RcmpNudge(target: t, phase: .returned, reason: V2RcmpNudge.placeholderReason)
@@ -807,6 +841,28 @@ public struct V2Flow: View {
                 if demo != "rcmp-scanorder-delivered" { engine.setRemark(2, 21, V2RcmpNudge.placeholderReason) }
                 if demo != "rcmp-delivered" { engine.setHUException(2, 21, unit: 0, "Damaged") }
                 engine.completeTasks(2, [21])
+            default: break
+            }
+        // DP-10784 — task page Facing issues? → Service failed / Service refused.
+        case "rcmp-issues", "rcmp-refused-s1", "rcmp-refused-s2", "rcmp-refused-checklist", "rcmp-refused-failed",
+             "rcmp-refused-continue":
+            engine.clockIn(); engine.startTrip()
+            engine.startWork(1); engine.markArrival(1); engine.startAllTasks(1); engine.completeAllTasks(1)
+            engine.startWork(2); engine.markArrival(2); engine.startTask(2, 21)
+            router.setPage(.trip); router.push(.stop(2)); router.push(.task(stop: 2, task: 21))
+            let t = V2RcmpTarget(stop: 2, task: 21), refused = V2FailAction.serviceRefused
+            switch demo {
+            case "rcmp-issues":     failActionsFor = t
+            case "rcmp-refused-s1": rcmpNudge = V2RcmpNudge(target: t, action: refused)
+            case "rcmp-refused-s2", "rcmp-refused-continue":
+                rcmpNudge = V2RcmpNudge(target: t, phase: .returned, action: refused)
+                if demo == "rcmp-refused-continue" { continueNudge() }
+            case "rcmp-refused-checklist":
+                router.push(.workflow(V2Workflow(intent: .failTask(stop: 2, task: 21), action: refused, called: true)))
+            case "rcmp-refused-failed":
+                engine.setRemark(2, 21, V2RcmpNudge.placeholderReason)
+                engine.failTask(2, 21)
+                toast.show("Task failed")
             default: break
             }
         // Shell states.

@@ -83,8 +83,25 @@ struct V2ChecklistModel {
     /// The stop decides the checklist's name and CTA: a hub pickup is "Hub pickup checklist" /
     /// "Swipe to complete" (35); a hand-back completes its club, "Swipe to complete tasks" (102);
     /// a customer task is proof of delivery, "Swipe to complete task" (53).
-    static func forIntent(_ intent: V2WorkflowIntent, stopKind: V2StopKind? = nil) -> V2ChecklistModel {
+    static func forIntent(_ intent: V2WorkflowIntent, stopKind: V2StopKind? = nil,
+                          action: V2FailAction? = nil) -> V2ChecklistModel {
         switch intent {
+        case .failTask where action?.flow == .callFirst:
+            // DP-10784 Service refused: support already said fail, so this checklist fails the order.
+            // The title keeps the action the rider tapped. Items are placeholders (client-defined).
+            return V2ChecklistModel(title: action!.label, cta: "Swipe to mark failed",
+                                    notice: "Dummy data. The failure checklist is defined by the client.",
+                                    items: [
+                V2ChecklistItem(id: "reason", title: "Why was the service refused",
+                                help: "Pick the reason the customer gave",
+                                field: .choice(["Customer refused the delivery",
+                                                "Customer refused the installation",
+                                                "Order no longer needed"])),
+                V2ChecklistItem(id: "signature", title: "Customer signature",
+                                help: "The customer signs to confirm the refusal",
+                                field: .signature),
+            ])
+
         case .completeTask:
             let title: String, cta: String
             switch stopKind {
@@ -119,7 +136,7 @@ struct V2ChecklistModel {
             // DP-9877: the failure checklist is client-defined and can't be changed; these items are placeholders.
             // Reason first (27 Nov): with the support call on, this checklist comes before the call, so
             // the swipe doesn't fail the order yet. It hands off to the call (sheet 1).
-            return V2ChecklistModel(title: "Report task failure",
+            return V2ChecklistModel(title: action?.label ?? "Report task failure",
                                     cta: V2Rcmp.reasonFirst ? "Confirm before failing" : "Swipe to mark failed",
                                     notice: "Dummy data. The failure checklist is defined by the client.",
                                     buttonCTA: V2Rcmp.reasonFirst, items: [

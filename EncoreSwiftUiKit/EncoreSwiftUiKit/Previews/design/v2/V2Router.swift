@@ -24,6 +24,10 @@ enum V2WorkflowIntent: Equatable {
 
 struct V2Workflow: Equatable {
     var intent: V2WorkflowIntent
+    /// DP-10784: the fail action that opened a failure checklist; nil is plain Mark failed.
+    var action: V2FailAction? = nil
+    /// Support already said fail (call-first actions), so the checklist fails the order.
+    var called: Bool = false
 
     var title: String {
         switch intent {
