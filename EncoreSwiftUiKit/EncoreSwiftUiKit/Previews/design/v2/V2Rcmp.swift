@@ -219,7 +219,10 @@ struct V2RcmpRow: View {
 struct V2RcmpTarget: Equatable { let stop: Int; let task: Int }
 
 struct V2RcmpNudge: Equatable {
+    /// Reason from the failure checklist (reason first); written to the task once the rider fails or continues.
+    static let placeholderReason = "[Reason] Lorem ipsum dolor sit amet, adipiscing elit. Sed do eiusmod tempor."
     let target: V2RcmpTarget
     var phase: V2RcmpPhase = .prompt
     var context: V2RcmpContext = .task
+    var reason: String? = nil
 }

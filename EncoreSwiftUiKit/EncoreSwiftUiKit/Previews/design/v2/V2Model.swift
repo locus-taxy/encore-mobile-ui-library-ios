@@ -343,6 +343,8 @@ struct V2HU: Identifiable, Equatable {
     var category: String = "Lorem Ipsum"
     var tags: [String] = []
     var scanned: Bool = false
+    /// DP-9877: the HU exception raised during the scan (e.g. "Damaged"). Stays on a delivered task.
+    var exception: String? = nil
 
     var boxLabel: String { boxes == 1 ? "1 box" : "\(boxes) boxes" }
 }
@@ -377,6 +379,9 @@ struct V2Task: Identifiable {
     var disposition: V2Disposition? = nil
     /// Why the task was cancelled, shown on its card (Task card states → Cancelled with reason).
     var cancellationReason: String? = nil
+    /// DP-9877: the reason from the failure checklist, filled before the support call. Stays on the
+    /// task whether it then fails or is delivered (execution: DP-10797).
+    var remark: String? = nil
     /// Set when this task was created as a hand-back obligation for another task.
     var handbackFor: Int? = nil
 

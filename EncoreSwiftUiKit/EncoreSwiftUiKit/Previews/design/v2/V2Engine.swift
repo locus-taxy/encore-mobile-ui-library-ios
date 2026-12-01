@@ -398,6 +398,20 @@ final class V2Engine: ObservableObject {
         stop(stopId)?.tasks.first { $0.id == taskId }
     }
 
+    func setRemark(_ stopId: Int, _ taskId: Int, _ remark: String?) {
+        mutate(stopId) { s in
+            if let i = s.tasks.firstIndex(where: { $0.id == taskId }) { s.tasks[i].remark = remark }
+        }
+    }
+
+    func setHUException(_ stopId: Int, _ taskId: Int, unit index: Int, _ label: String?) {
+        mutate(stopId) { s in
+            guard let i = s.tasks.firstIndex(where: { $0.id == taskId }),
+                  s.tasks[i].units.indices.contains(index) else { return }
+            s.tasks[i].units[index].exception = label
+        }
+    }
+
     private func mutate(_ stopId: Int, _ body: (inout V2Stop) -> Void) {
         guard let i = trip.stops.firstIndex(where: { $0.id == stopId }) else { return }
         body(&trip.stops[i])

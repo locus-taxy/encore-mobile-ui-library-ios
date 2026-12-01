@@ -510,6 +510,11 @@ struct V2TaskDetailSheet: View {
                                               dwellBlocked: dwellBlocked,
                                               onCall: {},
                                               onMarkFailed: onMarkFailed))
+            if let remark = task.remark {
+                V2InstructionBanner(text: remark, tone: .error)
+                    .padding(.horizontal, V2Space.headerInset)
+                    .padding(.bottom, V2Space.headerInsetBottom)
+            }
             if let instruction = task.instruction {
                 V2InstructionBanner(text: instruction)
                     .padding(.horizontal, V2Space.headerInset)
@@ -561,9 +566,9 @@ struct V2TaskDetailSheet: View {
             Text(hu.id)
                 .v2Text(V2Font.label1)
                 .foregroundColor(HFColor.textPrimary)
-            Text(hu.boxLabel)
+            (Text(hu.boxLabel).foregroundColor(HFColor.textSecondary)
+                + Text(hu.exception.map { " • \($0)" } ?? "").foregroundColor(Color.encore("Error/Main")))
                 .v2Label(V2Font.body2)
-                .foregroundColor(HFColor.textSecondary)
                 .padding(.top, Spacing.spacing4)
             if !hu.tags.isEmpty {
                 HStack(spacing: V2Space.tagGap) {
@@ -621,15 +626,18 @@ struct V2TaskDetailSheet: View {
 
 /// Delivery instruction on a task (frame 46): info-tinted row, leading ⓘ, single line.
 struct V2InstructionBanner: View {
+    enum Tone { case info, error }
     let text: String
+    /// .error: the task's failure remark (DP-9877) — Error icon, error tint.
+    var tone: Tone = .info
     /// Frame 45: 48 tall — 8 inset around a 32pt icon box holding a 20pt Info glyph; body1 14/20;
     /// r4 with a 0.5 info-light border over info at 8%.
     private static let border = Color(.sRGB, red: 189/255, green: 226/255, blue: 255/255, opacity: 1) // #BDE2FF
 
     var body: some View {
         HStack(alignment: .center, spacing: Spacing.spacing4) {
-            EncoreIcon(iconName: "LInfo", size: V2Icon.banner)
-                .foregroundColor(HFColor.infoText)
+            EncoreIcon(iconName: tone == .error ? "LError" : "LInfo", size: V2Icon.banner)
+                .foregroundColor(tone == .error ? Color.encore("Error/Dark") : HFColor.infoText)
                 .frame(width: 32, height: 32)
             Text(text)
                 .v2Text(V2Font.body1)
@@ -639,9 +647,10 @@ struct V2InstructionBanner: View {
         .padding(.horizontal, Spacing.spacing8)
         .padding(.vertical, Spacing.spacing8)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(HFColor.infoBg)
+        .background(tone == .error ? Color.encore("Error/Main").opacity(0.08) : HFColor.infoBg)
         .clipShape(RoundedRectangle(cornerRadius: 4))
-        .overlay(RoundedRectangle(cornerRadius: 4).stroke(Self.border, lineWidth: V2Space.hairline))
+        .overlay(RoundedRectangle(cornerRadius: 4)
+            .stroke(tone == .error ? Color.encore("Error/Main").opacity(0.2) : Self.border, lineWidth: V2Space.hairline))
     }
 }
 

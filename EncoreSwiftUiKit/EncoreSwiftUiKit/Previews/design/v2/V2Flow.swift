@@ -607,7 +607,8 @@ public struct V2Flow: View {
             // Reason captured; nothing fails yet. Back on the task page, the compulsory call (sheet 1).
             V2Motion.txSurface {
                 router.back()
-                rcmpNudge = V2RcmpNudge(target: V2RcmpTarget(stop: stopId, task: taskId))
+                rcmpNudge = V2RcmpNudge(target: V2RcmpTarget(stop: stopId, task: taskId),
+                                        reason: V2RcmpNudge.placeholderReason)
             }
 
         case .failTask(let stopId, let taskId):
@@ -722,6 +723,7 @@ public struct V2Flow: View {
     private func finishNudge() {
         guard let nudge = rcmpNudge else { return }
         V2Motion.txSurface { rcmpNudge = nil }
+        if let r = nudge.reason { engine.setRemark(nudge.target.stop, nudge.target.task, r) }
         switch nudge.context {
         case .scan:  // rejected per-HU option: hands off to the existing HU exception flow
             toast.show("Raise an exception", subtitle: "Existing flow: HU photo → exception checklist")
@@ -746,6 +748,8 @@ public struct V2Flow: View {
     private func continueNudge() {
         guard let nudge = rcmpNudge else { return }
         let t = nudge.target
+        // Support said continue: the reason stays on the task and shows once it's delivered.
+        if let r = nudge.reason { engine.setRemark(t.stop, t.task, r) }
         V2Motion.txSurface {
             rcmpNudge = nil
             switch nudge.context {
@@ -766,7 +770,7 @@ public struct V2Flow: View {
     private func applyDemo() {
         switch demo {
         // DP-9877 — Priya Sharma's delivery (stop 2, task 21) in progress; then the RCMP surface.
-        case "rcmp-task", "rcmp-sheet", "rcmp-returned", "rcmp-checklist", "rcmp-scan", "rcmp-scan-sheet", "rcmp-scan-returned", "rcmp-scanorder-sheet", "rcmp-scanorder-returned", "rcmp-continue", "rcmp-failed", "rcmp-scanorder-failed", "rcmp-scanorder-complete":
+        case "rcmp-task", "rcmp-sheet", "rcmp-returned", "rcmp-checklist", "rcmp-scan", "rcmp-scan-sheet", "rcmp-scan-returned", "rcmp-scanorder-sheet", "rcmp-scanorder-returned", "rcmp-continue", "rcmp-failed", "rcmp-delivered", "rcmp-delivered-exception", "rcmp-scanorder-failed", "rcmp-scanorder-complete", "rcmp-scanorder-delivered":
             engine.clockIn(); engine.startTrip()
             engine.startWork(1); engine.markArrival(1); engine.startAllTasks(1); engine.completeAllTasks(1)
             engine.startWork(2); engine.markArrival(2); engine.startTask(2, 21)
@@ -790,12 +794,19 @@ public struct V2Flow: View {
                 router.push(.workflow(V2Workflow(intent: .failTask(stop: 2, task: 21))))
             // Outcomes of sheet 2 (flows aligned with Mayank, 27 Nov).
             case "rcmp-continue", "rcmp-failed":
-                rcmpNudge = V2RcmpNudge(target: t, phase: .returned)
+                rcmpNudge = V2RcmpNudge(target: t, phase: .returned, reason: V2RcmpNudge.placeholderReason)
                 if demo == "rcmp-failed" { finishNudge() } else { continueNudge() }
             case "rcmp-scanorder-failed", "rcmp-scanorder-complete":
+                engine.setHUException(2, 21, unit: 0, "Damaged")
                 router.push(.workflow(V2Workflow(intent: .scanTask(stop: 2, task: 21))))
                 rcmpNudge = V2RcmpNudge(target: t, phase: .returned, context: .scanOrder)
                 if demo == "rcmp-scanorder-failed" { finishNudge() } else { continueNudge() }
+            // Delivered after support said continue: Completed, the reason and the HU exception stay.
+            case "rcmp-delivered", "rcmp-delivered-exception", "rcmp-scanorder-delivered":
+                // Flow 2: reason only. Flow 5: reason + HU exception. Flow 7: HU exception only.
+                if demo != "rcmp-scanorder-delivered" { engine.setRemark(2, 21, V2RcmpNudge.placeholderReason) }
+                if demo != "rcmp-delivered" { engine.setHUException(2, 21, unit: 0, "Damaged") }
+                engine.completeTasks(2, [21])
             default: break
             }
         // Shell states.

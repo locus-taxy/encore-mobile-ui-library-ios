@@ -71,6 +71,8 @@ struct V2ChecklistModel {
     var cta: String
     /// Prototype callout shown under the nav bar, e.g. when the content is placeholder data.
     var notice: String? = nil
+    /// A plain button instead of the swipe: a step that doesn't commit anything yet (DP-9877).
+    var buttonCTA: Bool = false
     var items: [V2ChecklistItem]
 
     /// Only the starred items gate the CTA — that is what the footer caption promises.
@@ -118,8 +120,9 @@ struct V2ChecklistModel {
             // Reason first (27 Nov): with the support call on, this checklist comes before the call, so
             // the swipe doesn't fail the order yet. It hands off to the call (sheet 1).
             return V2ChecklistModel(title: "Report task failure",
-                                    cta: V2Rcmp.reasonFirst ? "Swipe to continue" : "Swipe to mark failed",
-                                    notice: "Dummy data. The failure checklist is defined by the client.", items: [
+                                    cta: V2Rcmp.reasonFirst ? "Confirm before failing" : "Swipe to mark failed",
+                                    notice: "Dummy data. The failure checklist is defined by the client.",
+                                    buttonCTA: V2Rcmp.reasonFirst, items: [
                 V2ChecklistItem(id: "reason", title: "Why did this task fail",
                                 help: "Pick the reason that matches what happened on ground",
                                 field: .choice(["Customer not available",
@@ -210,8 +213,12 @@ struct V2ChecklistPage: View {
 
             V2Footer(isTerminal: false,
                      caption: model.canSubmit ? nil
-                        : "Finish mandatory (*) checklist items to complete task") {
-                V2SwipeCTA(label: model.cta, enabled: model.canSubmit, action: onSubmit)
+                        : "Finish mandatory (*) items to complete checklist") {
+                if model.buttonCTA {
+                    V2Button(label: model.cta, enabled: model.canSubmit, action: onSubmit)
+                } else {
+                    V2SwipeCTA(label: model.cta, enabled: model.canSubmit, action: onSubmit)
+                }
             }
         }
     }
