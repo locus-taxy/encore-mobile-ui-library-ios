@@ -115,7 +115,10 @@ struct V2ChecklistModel {
 
         case .failTask:
             // DP-9877: the failure checklist is client-defined and can't be changed; these items are placeholders.
-            return V2ChecklistModel(title: "Report task failure", cta: "Swipe to mark failed",
+            // Reason first (27 Nov): with the support call on, this checklist comes before the call, so
+            // the swipe doesn't fail the order yet. It hands off to the call (sheet 1).
+            return V2ChecklistModel(title: "Report task failure",
+                                    cta: V2Rcmp.reasonFirst ? "Swipe to continue" : "Swipe to mark failed",
                                     notice: "Dummy data. The failure checklist is defined by the client.", items: [
                 V2ChecklistItem(id: "reason", title: "Why did this task fail",
                                 help: "Pick the reason that matches what happened on ground",

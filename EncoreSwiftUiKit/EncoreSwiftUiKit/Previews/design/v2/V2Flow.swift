@@ -553,9 +553,7 @@ public struct V2Flow: View {
         let target = V2RcmpTarget(stop: stop.id, task: task.id)
         if V2Variant.isOn(.rcmpMenu) {
             V2Motion.txSurface { rcmpMenuFor = target }
-        } else if V2Variant.isOn(.rcmpNudge) && V2Rcmp.isConfigured {  // edge case: no number → no sheets
-            V2Motion.txSurface { rcmpNudge = V2RcmpNudge(target: target) }
-        } else {
+        } else {  // reason first when the call is on; no number configured → today's fail path
             openFailChecklist(target)
         }
     }
@@ -603,6 +601,13 @@ public struct V2Flow: View {
                     router.push(.task(stop: stopId, task: taskId))
                 }
                 announceStopOutcome(stopId)
+            }
+
+        case .failTask(let stopId, let taskId) where V2Rcmp.reasonFirst:
+            // Reason captured; nothing fails yet. Back on the task page, the compulsory call (sheet 1).
+            V2Motion.txSurface {
+                router.back()
+                rcmpNudge = V2RcmpNudge(target: V2RcmpTarget(stop: stopId, task: taskId))
             }
 
         case .failTask(let stopId, let taskId):
@@ -720,9 +725,9 @@ public struct V2Flow: View {
         switch nudge.context {
         case .scan:  // rejected per-HU option: hands off to the existing HU exception flow
             toast.show("Raise an exception", subtitle: "Existing flow: HU photo → exception checklist")
-        case .scanOrder:
-            // Flows 4 and 6: the exception checklist already holds the reason, so no task checklist —
-            // the order fails and the rider lands on the task page showing Failed (07).
+        case .scanOrder, .task:
+            // The reason is already captured (failure checklist on the task page, exception checklist
+            // in scan), so no further checklist: the order fails and the task page shows Failed (07).
             let t = nudge.target
             afterTripLoad {
                 V2Motion.txSurface {
@@ -733,8 +738,6 @@ public struct V2Flow: View {
                 }
                 announceStopOutcome(t.stop, taskFailed: true)
             }
-        case .task:
-            openFailChecklist(nudge.target)
         }
     }
 
@@ -763,7 +766,7 @@ public struct V2Flow: View {
     private func applyDemo() {
         switch demo {
         // DP-9877 — Priya Sharma's delivery (stop 2, task 21) in progress; then the RCMP surface.
-        case "rcmp-task", "rcmp-sheet", "rcmp-returned", "rcmp-checklist", "rcmp-scan", "rcmp-scan-sheet", "rcmp-scan-returned", "rcmp-scanorder-sheet", "rcmp-scanorder-returned", "rcmp-continue", "rcmp-scanorder-failed", "rcmp-scanorder-complete":
+        case "rcmp-task", "rcmp-sheet", "rcmp-returned", "rcmp-checklist", "rcmp-scan", "rcmp-scan-sheet", "rcmp-scan-returned", "rcmp-scanorder-sheet", "rcmp-scanorder-returned", "rcmp-continue", "rcmp-failed", "rcmp-scanorder-failed", "rcmp-scanorder-complete":
             engine.clockIn(); engine.startTrip()
             engine.startWork(1); engine.markArrival(1); engine.startAllTasks(1); engine.completeAllTasks(1)
             engine.startWork(2); engine.markArrival(2); engine.startTask(2, 21)
@@ -786,9 +789,9 @@ public struct V2Flow: View {
             case "rcmp-checklist":
                 router.push(.workflow(V2Workflow(intent: .failTask(stop: 2, task: 21))))
             // Outcomes of sheet 2 (flows aligned with Mayank, 27 Nov).
-            case "rcmp-continue":
+            case "rcmp-continue", "rcmp-failed":
                 rcmpNudge = V2RcmpNudge(target: t, phase: .returned)
-                continueNudge()
+                if demo == "rcmp-failed" { finishNudge() } else { continueNudge() }
             case "rcmp-scanorder-failed", "rcmp-scanorder-complete":
                 router.push(.workflow(V2Workflow(intent: .scanTask(stop: 2, task: 21))))
                 rcmpNudge = V2RcmpNudge(target: t, phase: .returned, context: .scanOrder)

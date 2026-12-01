@@ -18,6 +18,8 @@ enum V2Rcmp {
     static let contactPhone: String? = ProcessInfo.processInfo.environment["POC_NO_SUPPORT"] == nil
         ? "+44 20 7946 0123" : nil
     static var isConfigured: Bool { contactPhone != nil }
+    /// IKEA process (27 Nov – 1 Dec): failure checklist → compulsory call → fail or deliver.
+    static var reasonFirst: Bool { V2Variant.isOn(.rcmpNudge) && isConfigured }
 }
 
 // MARK: Option 1 — banner on the failure checklist
@@ -101,10 +103,10 @@ struct V2RcmpNudgeSheet: View {
     var body: some View {
         switch (phase, context) {
         case (.prompt, .task), (.prompt, .scanOrder):
+            // The call is compulsory: no way to fail from here. Failing is offered only on sheet 2.
             sheet(title: "Mark order as failed?",
-                  description: "Contact support before marking the order as failed") {
+                  description: "Call support to mark the order as failed") {
                 V2Button(label: "Call support", action: onCall)
-                V2Button(label: failLabel, role: .text, action: onMarkFailed)
             }
         case (.prompt, .scan):
             sheet(title: "Raise an exception?",
