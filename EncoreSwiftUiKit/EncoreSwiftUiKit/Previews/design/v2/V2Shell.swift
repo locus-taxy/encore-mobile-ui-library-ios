@@ -326,11 +326,12 @@ struct V2HomePage: View {
     let canClockOut: Bool
     /// DP-10473: why Clock out is locked, when it isn't the trip.
     var clockOutReason: String? = nil
-    /// DP-10473: the end-of-day card under the shift card — nil = not shown; true = started.
-    var endOfDayStarted: Bool? = nil
-    var onEndOfDay: () -> Void = {}
-    /// Other things waiting (demo only for now) — more than one card turns the slot into a carousel.
-    var otherNudges: [V2NudgeItem] = []
+    /// DP-10473 / DP-8746: what the driver must do before the next step (end-of-day checklist, vehicle
+    /// inspection, …). Empty → no section. More than one card turns the slot into a carousel.
+    var nudges: [V2NudgeItem] = []
+    /// DP-8746: the current trip failed its vehicle inspection — the notice sits on its card.
+    var tripOnHold = false
+    var tripVehicle = "MA26 KLD"
     /// Story 5.1.6: today's trips, summarised under the shift (and its to-do).
     var trips: [V2Trip] = []
     var onOpenTrip: (V2Trip) -> Void = { _ in }
@@ -355,22 +356,22 @@ struct V2HomePage: View {
                         .frame(height: 28)
                     V2ShiftCard(shift: shift, canClockOut: canClockOut, clockOutReason: clockOutReason,
                                 onClockIn: onClockIn, onClockOut: onClockOut)
-                    if let started = endOfDayStarted {
+                    if !nudges.isEmpty {
                         VStack(alignment: .leading, spacing: Spacing.spacing8) {
-                            Text(otherNudges.isEmpty ? "Action required" : "Actions required (\(otherNudges.count + 1))")
+                            Text(nudges.count == 1 ? "Action required" : "Actions required (\(nudges.count))")
                                 .v2Label(V2Font.sheetHeadline)
                                 .foregroundColor(HFColor.textPrimary)
                                 .frame(height: 28)
-                            V2NudgeCarousel(items: [V2EndOfDay.nudge(started: started, onTap: onEndOfDay)] + otherNudges)
+                            V2NudgeCarousel(items: nudges)
                         }
                         .padding(.top, Spacing.spacing16)
                         .transition(.move(edge: .top).combined(with: .opacity))
                     }
-                    V2TripsForTheDay(trips: trips, onOpenTrip: onOpenTrip, onViewAll: onViewAllTrips)
+                    V2TripsForTheDay(trips: trips, onHold: tripOnHold, vehicle: tripVehicle, onOpenTrip: onOpenTrip, onViewAll: onViewAllTrips)
                         .padding(.top, Spacing.spacing16)
                         .id("trips")
                 }
-                .animation(V2Motion.reflow, value: endOfDayStarted)
+                .animation(V2Motion.reflow, value: nudges.map(\.id))
                 .padding(.horizontal, V2Space.pageMargin)
                 .padding(.top, Spacing.spacing16)
                 .padding(.bottom, Spacing.spacing16)

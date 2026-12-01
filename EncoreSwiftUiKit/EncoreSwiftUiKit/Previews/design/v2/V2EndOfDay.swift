@@ -95,6 +95,10 @@ struct V2NudgeDialog: View {
     let actionLabel: String
     /// The checklist has answers saved: the line says what's left instead of starting over.
     var started = false
+    /// Defaults are the end-of-day copy; the vehicle inspection (DP-8746) passes its own.
+    var title: String = V2EndOfDay.dialogTitle
+    var message: String? = nil
+    var laterLabel: String = V2EndOfDay.remindLabel
     var onStart: () -> Void
     var onLater: () -> Void
 
@@ -110,10 +114,10 @@ struct V2NudgeDialog: View {
                         .frame(width: 52, height: 36)
                         .background(Capsule().fill(V2Severity.medium.tone.opacity(0.08)))
                     VStack(alignment: .leading, spacing: Spacing.spacing4) {
-                        Text(V2EndOfDay.dialogTitle)
+                        Text(title)
                             .v2Text(V2Font.h5)
                             .foregroundColor(HFColor.textPrimary)
-                        Text(started ? V2EndOfDay.resumeMessage : V2EndOfDay.message)
+                        Text(message ?? (started ? V2EndOfDay.resumeMessage : V2EndOfDay.message))
                             .v2Text(V2Font.body1)
                             .foregroundColor(HFColor.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
@@ -124,7 +128,7 @@ struct V2NudgeDialog: View {
 
                 VStack(spacing: Spacing.spacing8) {
                     V2Button(label: actionLabel, action: onStart)
-                    V2Button(label: V2EndOfDay.remindLabel, role: .text, action: onLater)
+                    V2Button(label: laterLabel, role: .text, action: onLater)
                 }
                 .padding(Spacing.spacing16)
                 .frame(maxWidth: .infinity)

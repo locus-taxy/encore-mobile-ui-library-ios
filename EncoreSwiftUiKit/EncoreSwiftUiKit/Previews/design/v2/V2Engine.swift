@@ -47,6 +47,35 @@ final class V2Engine: ObservableObject {
         eod.forcedNotice = true
     }
 
+    // MARK: Vehicle inspection (DP-8746, Story 1.2.5)
+
+    @Published var inspection = V2Inspection()
+
+    /// The server says this trip's vehicle needs a pass and the driver can act on it now.
+    var inspectionDue: Bool {
+        inspection.status == .pending && shift.clockedIn && shift.status == .ongoing
+            && trip.status == .pendingDispatch
+    }
+
+    /// Start (loading, then dispatch) waits for a pass. The block itself is server-side (DP-8741/8742).
+    var tripOnHold: Bool {
+        trip.status == .pendingDispatch && (inspection.status == .pending || inspection.status == .failed)
+    }
+
+    func submitInspection(_ model: V2ChecklistModel) {
+        inspection.status = V2Inspection.passes(model) ? .passed : .failed
+        inspection.draft = nil
+        inspection.nudge = .hidden
+    }
+
+    /// Dispatcher fixed the vehicle or assigned another: a fresh inspection for it.
+    func changeVehicle(to plate: String) {
+        inspection.vehicle = plate
+        inspection.status = .pending
+        inspection.draft = nil
+        inspection.nudge = .dismissed
+    }
+
     func clockOut() {
         guard canClockOut else { return }
         shift.status = .completed
@@ -104,6 +133,7 @@ final class V2Engine: ObservableObject {
         trip = V2Seed.trip()
         shift = V2Shift()
         eod = V2EndOfDay()
+        inspection = V2Inspection()
     }
 
     /// STOP-INV-13 — undo requires every child task still PENDING.

@@ -24,6 +24,8 @@ enum V2WorkflowIntent: Equatable {
     case reportIncident
     /// DP-10473 — end-of-day checklist, the step before clock-out. Shift-level: no stop, no task.
     case endOfDay
+    /// DP-8746 — vehicle inspection before loading (Story 1.2.5). Trip-level: no stop, no task.
+    case vehicleInspection
 }
 
 struct V2Workflow: Equatable {
@@ -38,6 +40,7 @@ struct V2Workflow: Equatable {
         case .endTrip:      return "Trip completion checklist"
         case .reportIncident: return "Report Incident"
         case .endOfDay:     return "End-of-day checklist"
+        case .vehicleInspection: return V2Inspection.title
         }
     }
 
@@ -50,6 +53,7 @@ struct V2Workflow: Equatable {
         case .endTrip:      return "Swipe to end trip"
         case .reportIncident: return "Swipe to report incident"
         case .endOfDay:     return "Swipe to submit"
+        case .vehicleInspection: return "Swipe to submit"
         }
     }
 
@@ -57,7 +61,7 @@ struct V2Workflow: Equatable {
     var taskId: Int? {
         switch intent {
         case .scanTask(_, let t), .completeTask(_, let t), .failTask(_, let t): return t
-        case .failStop, .endTrip, .reportIncident, .endOfDay: return nil
+        case .failStop, .endTrip, .reportIncident, .endOfDay, .vehicleInspection: return nil
         }
     }
 
@@ -67,7 +71,7 @@ struct V2Workflow: Equatable {
         switch intent {
         case .scanTask(let s, _), .completeTask(let s, _), .failTask(let s, _): return s
         case .failStop(let s): return s
-        case .endTrip, .reportIncident, .endOfDay: return nil
+        case .endTrip, .reportIncident, .endOfDay, .vehicleInspection: return nil
         }
     }
 }
@@ -224,7 +228,7 @@ struct V2Router {
                     return trip.stops.first { $0.id == s }?.tasks.contains { $0.id == t } ?? false
                 case .failStop(let s):
                     return trip.stops.contains { $0.id == s }
-                case .endTrip, .reportIncident, .endOfDay:
+                case .endTrip, .reportIncident, .endOfDay, .vehicleInspection:
                     return true
                 }
             }

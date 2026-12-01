@@ -181,6 +181,21 @@ struct V2ChecklistModel {
                                 field: .photo),
             ], caption: "Finish mandatory (*) checklist items to submit")
 
+        case .vehicleInspection:
+            // DP-8746. The Story 4.1.9 yes/no checklist; IKEA's real items are client configuration.
+            // Any "No" fails the vehicle (decided server-side in production).
+            let yesNo = V2ChecklistField.choice(["Yes", "No"])
+            return V2ChecklistModel(title: V2Inspection.title, cta: "Swipe to submit", items: [
+                V2ChecklistItem(id: "tyres", title: "Tyres in good condition?",
+                                help: "No cuts, bulges or low pressure", field: yesNo),
+                V2ChecklistItem(id: "lights", title: "Lights and indicators working?",
+                                help: "Check front, back and both sides", field: yesNo),
+                V2ChecklistItem(id: "brakes", title: "Brakes working?",
+                                help: "Test them before moving off the bay", field: yesNo),
+                V2ChecklistItem(id: "load", title: "Load area clean and dry?",
+                                help: "Nothing left from an earlier trip", field: yesNo),
+            ], caption: "Answer every item to submit")
+
         case .scanTask:
             // Scanning has its own surface; it never opens a checklist.
             return V2ChecklistModel(title: "Scan HUs", cta: "Next", items: [])
@@ -194,6 +209,8 @@ struct V2ChecklistPage: View {
     @State var model: V2ChecklistModel
     var onClose: () -> Void = {}
     var onSubmit: () -> Void = {}
+    /// Hands over the answers on submit (DP-8746: pass or fail is read from them).
+    var onSubmitAnswers: ((V2ChecklistModel) -> Void)? = nil
     /// Hands back the answers so far when the rider closes half way (DP-10473: resume from Home).
     var onLeave: ((V2ChecklistModel) -> Void)? = nil
 
@@ -218,7 +235,7 @@ struct V2ChecklistPage: View {
 
             V2Footer(isTerminal: false,
                      caption: model.canSubmit ? nil : model.caption) {
-                V2SwipeCTA(label: model.cta, enabled: model.canSubmit, action: onSubmit)
+                V2SwipeCTA(label: model.cta, enabled: model.canSubmit, action: { onSubmitAnswers?(model); onSubmit() })
             }
         }
     }

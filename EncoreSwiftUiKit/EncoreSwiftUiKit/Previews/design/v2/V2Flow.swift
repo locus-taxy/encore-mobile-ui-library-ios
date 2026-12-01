@@ -25,6 +25,8 @@ public struct V2Flow: View {
     /// Demo only: three more trips planned today (Figma "Home": 1 in transit, 3 pending dispatch).
     @State private var moreTripsDemo = false
     @State private var scrolledTripsDemo = false
+    /// DP-8746: the dispatcher changed the vehicle — the existing vehicle-change notification (medium).
+    @State private var vehicleChangedNotice = false
     @Environment(\.v2Jump) private var jump
     /// DP-2956 — where the inbox was opened from (Back returns there), and its applied filter.
     @State private var inboxOrigin: V2Route = .home
@@ -319,6 +321,25 @@ public struct V2Flow: View {
         }
         .animation(V2Motion.standard, value: showsEndOfDayNudge)
         .overlay {
+            if showsInspectionNudge {
+                V2NudgeDialog(actionLabel: engine.inspection.actionLabel,
+                              started: engine.inspection.started,
+                              title: V2Inspection.dialogTitle,
+                              message: engine.inspection.started ? V2Inspection.resumeMessage
+                                  : V2Inspection.message(engine.inspection.vehicle),
+                              laterLabel: V2Inspection.laterLabel,
+                              onStart: {
+                                  withAnimation(V2Motion.standard) { engine.inspection.nudge = .dismissed }
+                                  openInspection()
+                              },
+                              onLater: {
+                                  withAnimation(V2Motion.standard) { engine.inspection.nudge = .dismissed }
+                              })
+                    .transition(.opacity)
+            }
+        }
+        .animation(V2Motion.standard, value: showsInspectionNudge)
+        .overlay {
             V2NotificationLayer(center: notes, onOpen: { openNotification($0) },
                                 onViewAll: { inboxFilter.status = .unread; openInbox() })
         }
@@ -453,10 +474,9 @@ public struct V2Flow: View {
             if router.page == .home {
                 V2HomePage(shift: engine.shift, canClockOut: engine.canClockOut,
                            clockOutReason: engine.eodDue ? V2EndOfDay.clockOutReason : nil,
-                           endOfDayStarted: engine.eodDue && engine.eod.nudge == .dismissed
-                               ? engine.eod.started : nil,
-                           onEndOfDay: { openEndOfDay() },
-                           otherNudges: carouselDemo ? V2Flow.demoNudges : [],
+                           nudges: homeNudges,
+                           tripOnHold: engine.inspection.status == .failed,
+                           tripVehicle: engine.inspection.vehicle,
                            trips: noTripsDemo ? [] : [trip] + (moreTripsDemo ? (2...4).map { n in
                                var t = trip; t.seq = n; t.status = .pendingDispatch; return t } : []),
                            onOpenTrip: { _ in V2Motion.txSurface { router.setPage(.trip) } },
@@ -515,7 +535,11 @@ public struct V2Flow: View {
                            onOpenStop: { openStop($0) },
                            onViewDetails: { V2Motion.txSurface { router.push(.tripDetails) } },
                            onStartTrip: { startTrip() },
-                           onEndTrip: { endTrip() })
+                           onEndTrip: { endTrip() },
+                           startReason: !engine.tripOnHold ? nil
+                               : engine.inspection.status == .failed ? V2Inspection.failedReason
+                               : V2Inspection.startReason,
+                           onHold: engine.inspection.status == .failed)
                     .background(HFColor.screen)
                     .transition(V2Motion.riseFromBottom)
                     // Pinned stacking order. A view LEAVING a ZStack loses its implicit order, so
@@ -591,12 +615,17 @@ public struct V2Flow: View {
             // The checklist brings its own bar too — it is a page, not a body inside a cover.
             V2ChecklistPage(model: workflow.intent == .endOfDay
                                 ? (engine.eod.draft ?? V2ChecklistModel.forIntent(.endOfDay))
+                                : workflow.intent == .vehicleInspection
+                                ? (engine.inspection.draft ?? V2ChecklistModel.forIntent(.vehicleInspection))
                                 : V2ChecklistModel.forIntent(
                                     workflow.intent,
                                     stopKind: workflow.stopId.flatMap { engine.stop($0)?.kind }),
                             onClose: { V2Motion.txSurface { router.back() } },
                             onSubmit: { completeWorkflow(workflow) },
-                            onLeave: workflow.intent == .endOfDay ? { leaveEndOfDay($0) } : nil)
+                            onSubmitAnswers: workflow.intent == .vehicleInspection
+                                ? { engine.inspection.draft = $0 } : nil,
+                            onLeave: workflow.intent == .endOfDay ? { leaveEndOfDay($0) }
+                                : workflow.intent == .vehicleInspection ? { leaveInspection($0) } : nil)
         }
     }
 
@@ -697,6 +726,11 @@ public struct V2Flow: View {
     /// The nudge (or, after a forced clock-out, the info banner) for the slot under every app bar.
     /// Never over the checklist itself or any other workflow cover.
     private var nudgeBanner: V2NudgeBanner? {
+        if vehicleChangedNotice {
+            return V2NudgeBanner(icon: V2Severity.medium.icon, tone: V2Severity.medium.tone,
+                                 title: nil, message: V2Inspection.changed(engine.inspection.vehicle), link: nil,
+                                 onDismiss: { withAnimation(V2Motion.reflow) { vehicleChangedNotice = false } })
+        }
         if engine.eod.forcedNotice {
             return V2NudgeBanner(icon: V2Severity.medium.icon, tone: V2Severity.medium.tone,
                                  title: nil, message: V2EndOfDay.forcedMessage, link: nil,
@@ -744,6 +778,47 @@ public struct V2Flow: View {
         engine.eod.draft = model
         engine.eod.nudge = .dismissed
         scheduleEndOfDayReminder()
+    }
+
+    // MARK: Vehicle inspection — DP-8746
+
+    /// The Action required cards, the one that blocks the driver's next step first.
+    private var homeNudges: [V2NudgeItem] {
+        var items: [V2NudgeItem] = []
+        if engine.inspectionDue && engine.inspection.nudge == .dismissed {
+            items.append(V2Inspection.nudge(vehicle: engine.inspection.vehicle,
+                                            started: engine.inspection.started,
+                                            onTap: { openInspection() }))
+        }
+        if engine.eodDue && engine.eod.nudge == .dismissed {
+            items.append(V2EndOfDay.nudge(started: engine.eod.started, onTap: { openEndOfDay() }))
+        }
+        if carouselDemo, !items.isEmpty { items += V2Flow.demoNudges }
+        return items
+    }
+
+    private var showsInspectionNudge: Bool {
+        engine.inspectionDue && engine.inspection.nudge == .showing && router.workflow == nil
+            && notes.takeovers.isEmpty
+    }
+
+    private func openInspection() {
+        V2Motion.txSurface { router.push(.workflow(V2Workflow(intent: .vehicleInspection))) }
+    }
+
+    /// Closed half way: keep the answers; the step lives on Home's card. No reminder — the locked
+    /// trip is the reminder.
+    private func leaveInspection(_ model: V2ChecklistModel) {
+        engine.inspection.draft = model
+        engine.inspection.nudge = .dismissed
+    }
+
+    /// Demo: the dispatcher assigns another vehicle after a fail.
+    private func changeVehicle() {
+        withAnimation(V2Motion.reflow) {
+            engine.changeVehicle(to: "MA26 RTV")
+            vehicleChangedNotice = true
+        }
     }
 
     // MARK: Help intents — Incidents (trip in transit)
@@ -796,6 +871,12 @@ public struct V2Flow: View {
             router.dismissModal()
         }
         toast.show("Clocked in to Shift \(engine.shift.seq)")
+        // DP-8746: clocked in, the trip waits for loading and the vehicle has no pass today → nudge.
+        if engine.inspectionDue, engine.inspection.nudge == .hidden {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
+                withAnimation(V2Motion.reflow) { engine.inspection.nudge = .showing }
+            }
+        }
     }
 
     private func clockOut() {
@@ -927,6 +1008,16 @@ public struct V2Flow: View {
             // Reporting changes no entity: the cover sinks back to wherever Help was opened from.
             V2Motion.txSurface { router.back() }
             toast.show(V2HelpCopy.incidentReported)
+
+        case .vehicleInspection:
+            // Submitted → back to where it was opened. Pass: the trip is free to load. Fail: the trip
+            // carries the notice; the SFO alert is the server's.
+            let answers = engine.inspection.draft ?? V2ChecklistModel.forIntent(.vehicleInspection)
+            V2Motion.txSurface {
+                engine.submitInspection(answers)
+                router.back()
+            }
+            toast.show(engine.inspection.status == .passed ? V2Inspection.passed : V2Inspection.failedToast)
 
         case .endOfDay:
             // Submitted → back on Home, where Clock out is now open; the card has gone.
@@ -1164,6 +1255,31 @@ public struct V2Flow: View {
             case "eod-done":    engine.submitEndOfDay()
             case "eod-forced":  engine.forceClockOut()
             case "eod-outsourced": engine.eod.required = false
+            default: break
+            }
+        // DP-8746 — vehicle inspection before loading.
+        case "insp-clockin", "insp-nudge", "insp-card", "insp-trip", "insp-checklist", "insp-continue",
+             "insp-failed", "insp-failed-trip", "insp-changed", "insp-passed", "insp-carousel":
+            engine.inspection.status = .pending
+            router.setPage(.home)
+            if demo != "insp-clockin" { engine.clockIn() }
+            switch demo {
+            case "insp-nudge":    engine.inspection.nudge = .showing
+            case "insp-card":     engine.inspection.nudge = .dismissed
+            case "insp-trip":     engine.inspection.nudge = .dismissed; router.setPage(.trip)
+            case "insp-checklist":
+                engine.inspection.nudge = .dismissed
+                router.push(.workflow(V2Workflow(intent: .vehicleInspection)))
+            case "insp-continue":
+                var m = V2ChecklistModel.forIntent(.vehicleInspection)
+                m.items[0].value = .choice(0); m.items[1].value = .choice(0)
+                engine.inspection.draft = m
+                engine.inspection.nudge = .dismissed
+            case "insp-failed":   engine.inspection.status = .failed
+            case "insp-failed-trip": engine.inspection.status = .failed; router.setPage(.trip)
+            case "insp-changed":  engine.inspection.status = .failed; changeVehicle()
+            case "insp-passed":   engine.inspection.status = .passed
+            case "insp-carousel": engine.inspection.nudge = .dismissed; carouselDemo = true
             default: break
             }
         case "trips-many", "trips-scrolled":
