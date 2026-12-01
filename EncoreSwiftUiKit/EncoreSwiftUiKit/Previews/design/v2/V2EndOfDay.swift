@@ -150,7 +150,7 @@ struct V2NudgeDialog: View {
     }
 }
 
-// MARK: Home card — under the shift card, in an "Action needed" section
+// MARK: Home card — under the shift card, in an "Action required" section
 
 /// One thing the driver still has to do. Layout from Home's promo cards: title, one sentence, a text
 /// action with a chevron. No eyebrow, no status chip, no filled button — the whole card is the target
@@ -195,10 +195,10 @@ struct V2NudgeCard: View {
     }
 }
 
-/// Action needed — how the section scales.
+/// Action required — how the section scales.
 ///
-///   1 action   → one full-width card. Heading "Action needed".
-///   2+ actions → heading "Action needed (n)"; a swipeable row that runs to the screen edge, the next card
+///   1 action   → one full-width card. Heading "Action required" (singular).
+///   2+ actions → heading "Actions required (n)"; a swipeable row that runs to the screen edge, the next card
 ///                peeking 24 pt so there is visibly more; dots under it; every card the height of the
 ///                tallest, so the row doesn't jump while swiping. The last card sits flush with the right
 ///                margin (no empty peek after it).

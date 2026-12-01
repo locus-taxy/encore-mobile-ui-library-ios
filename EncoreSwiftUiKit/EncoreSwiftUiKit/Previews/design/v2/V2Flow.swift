@@ -727,7 +727,7 @@ public struct V2Flow: View {
         }
     }
 
-    /// Placeholder actions to show how "Action needed" scales (not real product items).
+    /// Placeholder actions to show how "Actions required" scales (not real product items).
     static let demoNudges: [V2NudgeItem] = [
         V2NudgeItem(id: "pod", title: "Proof of delivery missing",
                     message: "Add a photo for 2 delivered orders", action: "Add photos", onTap: {}),
