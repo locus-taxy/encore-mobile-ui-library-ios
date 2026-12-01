@@ -329,8 +329,6 @@ struct V2HomePage: View {
     /// DP-10473 / DP-8746: what the driver must do before the next step (end-of-day checklist, vehicle
     /// inspection, …). Empty → no section. More than one card turns the slot into a carousel.
     var nudges: [V2NudgeItem] = []
-    /// DP-8746: the current trip failed its vehicle inspection — the notice sits on its card.
-    var tripOnHold = false
     var tripVehicle = "MA26 KLD"
     /// Story 5.1.6: today's trips, summarised under the shift (and its to-do).
     var trips: [V2Trip] = []
@@ -367,7 +365,7 @@ struct V2HomePage: View {
                         .padding(.top, Spacing.spacing16)
                         .transition(.move(edge: .top).combined(with: .opacity))
                     }
-                    V2TripsForTheDay(trips: trips, onHold: tripOnHold, vehicle: tripVehicle, onOpenTrip: onOpenTrip, onViewAll: onViewAllTrips)
+                    V2TripsForTheDay(trips: trips, vehicle: tripVehicle, onOpenTrip: onOpenTrip, onViewAll: onViewAllTrips)
                         .padding(.top, Spacing.spacing16)
                         .id("trips")
                 }

@@ -64,6 +64,7 @@ final class V2Engine: ObservableObject {
 
     func submitInspection(_ model: V2ChecklistModel) {
         inspection.status = V2Inspection.passes(model) ? .passed : .failed
+        inspection.failNotice = inspection.status == .failed
         inspection.draft = nil
         inspection.nudge = .hidden
     }
@@ -72,6 +73,7 @@ final class V2Engine: ObservableObject {
     func changeVehicle(to plate: String) {
         inspection.vehicle = plate
         inspection.status = .pending
+        inspection.failNotice = false
         inspection.draft = nil
         inspection.nudge = .dismissed
     }

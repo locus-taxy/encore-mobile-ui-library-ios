@@ -98,7 +98,10 @@ struct V2NudgeDialog: View {
     /// Defaults are the end-of-day copy; the vehicle inspection (DP-8746) passes its own.
     var title: String = V2EndOfDay.dialogTitle
     var message: String? = nil
-    var laterLabel: String = V2EndOfDay.remindLabel
+    /// Nil → one button (a result the driver only acknowledges, e.g. a failed inspection).
+    var laterLabel: String? = V2EndOfDay.remindLabel
+    var icon: String = V2Severity.medium.icon
+    var tone: Color = V2Severity.medium.tone
     var onStart: () -> Void
     var onLater: () -> Void
 
@@ -109,10 +112,10 @@ struct V2NudgeDialog: View {
             Color.black.opacity(0.5).ignoresSafeArea().onTapGesture {}
             VStack(alignment: .leading, spacing: 0) {
                 VStack(alignment: .leading, spacing: Spacing.spacing16) {
-                    EncoreIcon(iconName: V2Severity.medium.icon, size: 20)
-                        .foregroundColor(V2Severity.medium.tone)
+                    EncoreIcon(iconName: icon, size: 20)
+                        .foregroundColor(tone)
                         .frame(width: 52, height: 36)
-                        .background(Capsule().fill(V2Severity.medium.tone.opacity(0.08)))
+                        .background(Capsule().fill(tone.opacity(0.08)))
                     VStack(alignment: .leading, spacing: Spacing.spacing4) {
                         Text(title)
                             .v2Text(V2Font.h5)
@@ -128,7 +131,9 @@ struct V2NudgeDialog: View {
 
                 VStack(spacing: Spacing.spacing8) {
                     V2Button(label: actionLabel, action: onStart)
-                    V2Button(label: laterLabel, role: .text, action: onLater)
+                    if let laterLabel {
+                        V2Button(label: laterLabel, role: .text, action: onLater)
+                    }
                 }
                 .padding(Spacing.spacing16)
                 .frame(maxWidth: .infinity)

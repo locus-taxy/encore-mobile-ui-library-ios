@@ -340,6 +340,23 @@ public struct V2Flow: View {
         }
         .animation(V2Motion.standard, value: showsInspectionNudge)
         .overlay {
+            // Failed: told once, on the spot. Amber, one button.
+            if engine.inspection.failNotice && router.workflow == nil && notes.takeovers.isEmpty {
+                V2NudgeDialog(actionLabel: V2Inspection.gotIt,
+                              title: V2Inspection.failedTitle(engine.inspection.vehicle),
+                              message: V2Inspection.failedMessage,
+                              laterLabel: nil,
+                              icon: "LWarning",
+                              tone: Color.encore("Warning/Main"),
+                              onStart: {
+                                  withAnimation(V2Motion.standard) { engine.inspection.failNotice = false }
+                              },
+                              onLater: {})
+                    .transition(.opacity)
+            }
+        }
+        .animation(V2Motion.standard, value: engine.inspection.failNotice)
+        .overlay {
             V2NotificationLayer(center: notes, onOpen: { openNotification($0) },
                                 onViewAll: { inboxFilter.status = .unread; openInbox() })
         }
@@ -475,7 +492,6 @@ public struct V2Flow: View {
                 V2HomePage(shift: engine.shift, canClockOut: engine.canClockOut,
                            clockOutReason: engine.eodDue ? V2EndOfDay.clockOutReason : nil,
                            nudges: homeNudges,
-                           tripOnHold: engine.inspection.status == .failed,
                            tripVehicle: engine.inspection.vehicle,
                            trips: noTripsDemo ? [] : [trip] + (moreTripsDemo ? (2...4).map { n in
                                var t = trip; t.seq = n; t.status = .pendingDispatch; return t } : []),
@@ -538,8 +554,7 @@ public struct V2Flow: View {
                            onEndTrip: { endTrip() },
                            startReason: !engine.tripOnHold ? nil
                                : engine.inspection.status == .failed ? V2Inspection.failedReason
-                               : V2Inspection.startReason,
-                           onHold: engine.inspection.status == .failed)
+                               : V2Inspection.startReason)
                     .background(HFColor.screen)
                     .transition(V2Motion.riseFromBottom)
                     // Pinned stacking order. A view LEAVING a ZStack loses its implicit order, so
@@ -1017,7 +1032,8 @@ public struct V2Flow: View {
                 engine.submitInspection(answers)
                 router.back()
             }
-            toast.show(engine.inspection.status == .passed ? V2Inspection.passed : V2Inspection.failedToast)
+            // Pass: a toast. Fail: the result dialog says it instead.
+            if engine.inspection.status == .passed { toast.show(V2Inspection.passed) }
 
         case .endOfDay:
             // Submitted → back on Home, where Clock out is now open; the card has gone.
@@ -1259,7 +1275,7 @@ public struct V2Flow: View {
             }
         // DP-8746 — vehicle inspection before loading.
         case "insp-clockin", "insp-nudge", "insp-card", "insp-trip", "insp-checklist", "insp-continue",
-             "insp-failed", "insp-failed-trip", "insp-changed", "insp-passed", "insp-carousel":
+             "insp-failed", "insp-failed-home", "insp-failed-trip", "insp-changed", "insp-passed", "insp-carousel":
             engine.inspection.status = .pending
             router.setPage(.home)
             if demo != "insp-clockin" { engine.clockIn() }
@@ -1275,7 +1291,8 @@ public struct V2Flow: View {
                 m.items[0].value = .choice(0); m.items[1].value = .choice(0)
                 engine.inspection.draft = m
                 engine.inspection.nudge = .dismissed
-            case "insp-failed":   engine.inspection.status = .failed
+            case "insp-failed":   engine.inspection.status = .failed; engine.inspection.failNotice = true
+            case "insp-failed-home": engine.inspection.status = .failed
             case "insp-failed-trip": engine.inspection.status = .failed; router.setPage(.trip)
             case "insp-changed":  engine.inspection.status = .failed; changeVehicle()
             case "insp-passed":   engine.inspection.status = .passed

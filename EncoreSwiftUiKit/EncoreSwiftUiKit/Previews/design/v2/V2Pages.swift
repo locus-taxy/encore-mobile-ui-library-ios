@@ -208,10 +208,8 @@ struct V2TripPage: View {
     var onViewDetails: () -> Void = {}
     var onStartTrip: () -> Void = {}
     var onEndTrip: () -> Void = {}
-    /// DP-8746: why Start is locked (vehicle inspection pending) — nil = not locked.
+    /// DP-8746: why Start is locked (inspection pending, or the vehicle failed) — nil = not locked.
     var startReason: String? = nil
-    /// DP-8746: the vehicle failed — the notice sits above the stops.
-    var onHold = false
 
     /// Collapsed once the list has been scrolled: the header keeps only the eyebrow + headline and
     /// gains a drop shadow, and the section label scrolls away with the content (frames 63 → 64).
@@ -239,11 +237,6 @@ struct V2TripPage: View {
                 }
                 .frame(height: 0)
 
-                if onHold && trip.status == .pendingDispatch {
-                    V2TripHoldNotice()
-                        .padding(.horizontal, V2Space.pageMargin)
-                        .padding(.top, Spacing.spacing16)
-                }
                 V2SectionHeader(text: "Stops (\(trip.stops.count))")
                     .padding(.bottom, V2Space.sectionToCard)
 
@@ -801,8 +794,6 @@ struct V2TripDetailsSheet: View {
 
 struct V2TripsForTheDay: View {
     let trips: [V2Trip]
-    /// DP-8746: the current trip failed its vehicle inspection.
-    var onHold = false
     var vehicle = "MA26 KLD"
     var onOpenTrip: (V2Trip) -> Void = { _ in }
     var onViewAll: () -> Void = {}
@@ -829,9 +820,6 @@ struct V2TripsForTheDay: View {
                     ForEach(counts, id: \.0) { status, n in V2CountChip(count: n, label: status.label) }
                 }
                 .padding(.bottom, Spacing.spacing8)
-                if onHold && current.status == .pendingDispatch {
-                    V2TripHoldNotice()
-                }
                 V2CardView(model: current.homeCard(vehicle: vehicle, onTap: { onOpenTrip(current) }))
                 let more = trips.count - 1
                 if more > 0 {
