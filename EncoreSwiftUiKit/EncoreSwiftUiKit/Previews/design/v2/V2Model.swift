@@ -315,8 +315,12 @@ struct V2FailAction: Hashable {
         label: "Service refused",
         subtitle: "Call support first, then collect the customer signature",
         flow: .callFirst)
-    /// IKEA's starting set.
-    static let configured: [V2FailAction] = [.serviceFailed, .serviceRefused]
+    /// IKEA's starting set. `POC_FAIL_ACTIONS=1` keeps only the first, to show the single-action shape.
+    static let configured: [V2FailAction] =
+        ProcessInfo.processInfo.environment["POC_FAIL_ACTIONS"] == "1" ? [.serviceFailed] : [.serviceFailed, .serviceRefused]
+
+    /// One action sits on the page as its own button; two or more collapse into Facing issues?.
+    static var pageLabel: String { configured.count == 1 ? configured[0].label : "Facing issues?" }
 }
 
 enum V2StopException: Hashable {

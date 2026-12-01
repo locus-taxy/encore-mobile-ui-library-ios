@@ -142,9 +142,10 @@ struct V2ChecklistModel {
                                     buttonCTA: V2Rcmp.reasonFirst, items: [
                 V2ChecklistItem(id: "reason", title: "Why did this task fail",
                                 help: "Pick the reason that matches what happened on ground",
+                                // No refusal here: Service refused is its own action (DP-10784).
                                 field: .choice(["Customer not available",
-                                                "Customer refused the delivery",
-                                                "Address could not be located"])),
+                                                "Address could not be located",
+                                                "Site not accessible"])),
                 V2ChecklistItem(id: "photo", title: "Upload picture",
                                 help: "Make sure the picture you click of the product is clear",
                                 mandatory: false,

@@ -565,7 +565,9 @@ public struct V2Flow: View {
         if V2Variant.isOn(.rcmpMenu) {
             V2Motion.txSurface { rcmpMenuFor = target }
         } else if V2Rcmp.reasonFirst {
-            V2Motion.txSurface { failActionsFor = target }
+            let actions = V2FailAction.configured
+            if actions.count == 1 { runFailAction(actions[0], on: target) }
+            else { V2Motion.txSurface { failActionsFor = target } }
         } else {  // reason first when the call is on; no number configured → today's fail path
             openFailChecklist(target)
         }
@@ -582,6 +584,10 @@ public struct V2Flow: View {
     private func pickFailAction(_ action: V2FailAction) {
         guard let t = failActionsFor else { return }
         V2Motion.txSurface { failActionsFor = nil }
+        runFailAction(action, on: t)
+    }
+
+    private func runFailAction(_ action: V2FailAction, on t: V2RcmpTarget) {
         switch action.flow {
         case .reasonFirst:
             // Service failed: same reason-first flow as before.
