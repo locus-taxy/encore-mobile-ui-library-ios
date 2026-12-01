@@ -20,6 +20,8 @@ public struct V2Flow: View {
     @State private var noTripsDemo = false
     /// Demo only: a second card on Home to show the carousel.
     @State private var carouselDemo = false
+    /// The pending "remind me" timer; a newer one cancels the older.
+    @State private var reminderToken = UUID()
     /// Demo only: three more trips planned today (Figma "Home": 1 in transit, 3 pending dispatch).
     @State private var moreTripsDemo = false
     @State private var scrolledTripsDemo = false
@@ -306,12 +308,12 @@ public struct V2Flow: View {
         // Top of the stack: an important notification shows over any sheet, cover or the scanner.
         .overlay {
             if showsEndOfDayNudge {
-                V2NudgeDialog(actionLabel: engine.eod.actionLabel,
+                V2NudgeDialog(actionLabel: engine.eod.actionLabel, started: engine.eod.started,
                               onStart: {
                                   withAnimation(V2Motion.standard) { engine.eod.nudge = .dismissed }
                                   openEndOfDay()
                               },
-                              onLater: { dismissEndOfDayNudge() })
+                              onLater: { remindEndOfDayLater() })
                     .transition(.opacity)
             }
         }
@@ -454,9 +456,7 @@ public struct V2Flow: View {
                            endOfDayStarted: engine.eodDue && engine.eod.nudge == .dismissed
                                ? engine.eod.started : nil,
                            onEndOfDay: { openEndOfDay() },
-                           otherNudges: carouselDemo ? [V2NudgeItem(id: "demo", title: "Vehicle inspection",
-                                                                    message: "Inspect the vehicle before the next trip.",
-                                                                    action: "Start inspection", onTap: {})] : [],
+                           otherNudges: carouselDemo ? V2Flow.demoNudges : [],
                            trips: noTripsDemo ? [] : [trip] + (moreTripsDemo ? (2...4).map { n in
                                var t = trip; t.seq = n; t.status = .pendingDispatch; return t } : []),
                            onOpenTrip: { _ in V2Motion.txSurface { router.setPage(.trip) } },
@@ -710,10 +710,30 @@ public struct V2Flow: View {
         engine.eodDue && engine.eod.nudge == .showing && router.workflow == nil && notes.takeovers.isEmpty
     }
 
-    /// Later on the nudge: the step moves to Home as a card under the shift card.
-    private func dismissEndOfDayNudge() {
+    /// "Remind me in R min": the step moves to Home as a card under the shift card, and the dialog comes
+    /// back after R (spec: every R minutes until submitted or the forced clock-out). Prototype: R = a few s.
+    private func remindEndOfDayLater() {
         withAnimation(V2Motion.standard) { engine.eod.nudge = .dismissed }
+        scheduleEndOfDayReminder()
     }
+
+    private func scheduleEndOfDayReminder() {
+        let token = UUID(); reminderToken = token
+        DispatchQueue.main.asyncAfter(deadline: .now() + V2EndOfDay.demoReminderSeconds) {
+            guard token == reminderToken, engine.eodDue, engine.eod.nudge == .dismissed else { return }
+            // Not over the checklist itself: try again after the next interval.
+            guard router.workflow == nil else { scheduleEndOfDayReminder(); return }
+            withAnimation(V2Motion.standard) { engine.eod.nudge = .showing }
+        }
+    }
+
+    /// Placeholder actions to show how "Action needed" scales (not real product items).
+    static let demoNudges: [V2NudgeItem] = [
+        V2NudgeItem(id: "pod", title: "Proof of delivery missing",
+                    message: "Add a photo for 2 delivered orders", action: "Add photos", onTap: {}),
+        V2NudgeItem(id: "policy", title: "Safety policy updated",
+                    message: "Read and accept the updated policy", action: "Review policy", onTap: {}),
+    ]
 
     private func openEndOfDay() {
         V2Motion.txSurface { router.push(.workflow(V2Workflow(intent: .endOfDay))) }
@@ -723,6 +743,7 @@ public struct V2Flow: View {
     private func leaveEndOfDay(_ model: V2ChecklistModel) {
         engine.eod.draft = model
         engine.eod.nudge = .dismissed
+        scheduleEndOfDayReminder()
     }
 
     // MARK: Help intents — Incidents (trip in transit)
@@ -1119,7 +1140,7 @@ public struct V2Flow: View {
         // Every stop resolved, End trip enabled (106).
         // DP-10473 — end-of-day checklist before clock-out.
         case "eod-nudge", "eod-card", "eod-continue", "eod-checklist", "eod-done", "eod-forced",
-             "eod-outsourced", "eod-trip", "eod-delivery", "eod-carousel":
+             "eod-outsourced", "eod-trip", "eod-delivery", "eod-carousel", "eod-reminded":
             engine.clockIn(); engine.startTrip()
             runBoardTrip()
             engine.endTrip()
@@ -1128,6 +1149,8 @@ public struct V2Flow: View {
             case "eod-nudge":   engine.eod.nudge = .showing
             case "eod-trip":    engine.eod.nudge = .showing; router.setPage(.trip)
             case "eod-carousel": engine.eod.nudge = .dismissed; carouselDemo = true
+            case "eod-reminded": engine.eod.nudge = .showing; engine.eod.draft = {
+                var m = V2ChecklistModel.forIntent(.endOfDay); m.items[0].value = .choice(0); return m }()
             case "eod-delivery": engine.eod.nudge = .dismissed; router.setPage(.tripList)
             case "eod-card":    engine.eod.nudge = .dismissed
             case "eod-continue":

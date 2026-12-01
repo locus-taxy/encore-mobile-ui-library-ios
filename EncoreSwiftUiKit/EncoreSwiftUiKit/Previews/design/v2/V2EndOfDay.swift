@@ -7,7 +7,7 @@ import SwiftUI
 //
 //   Last work done (trip completed, trip summary closed)
 //     → nudge: important-alert dialog over a scrim (One App 6722:338259, the takeover shape) in the
-//       info tone — blue accent, info icon in place of the error one. "Start checklist" / "Skip for now"
+//       info tone — blue accent, info icon in place of the error one. "Start checklist" / "Remind me in R min"
 //     → Later (or leaving the checklist half way) puts the step on Home as a card under the shift card
 //     → checklist submitted → card goes, Clock out unlocks, the existing clock-out flow runs
 //   Forced clock-out → Home's info banner "Your shift ended automatically because you didn't clock
@@ -35,7 +35,13 @@ struct V2EndOfDay {
     /// Dialog title: the action, not the object's name. Non-breaking hyphens so it wraps by word.
     static let dialogTitle = "Finish the end\u{2011}of\u{2011}day checklist"
     static let message = "Complete the checklist before clocking out"
-    static let resumeMessage = "Finish the remaining items to clock out"
+    static let resumeMessage = "Complete the remaining items to clock out"
+    /// R — the reminder interval, set by the system per client (spec example: 10 min). The dialog comes
+    /// back every R minutes until the checklist is submitted or the forced clock-out (T) happens.
+    static let reminderMinutes = 10
+    static var remindLabel: String { "Remind me in \(reminderMinutes) min" }
+    /// Prototype only: R is compressed to a few seconds so the repeat can be seen.
+    static let demoReminderSeconds: Double = 8
     static let clockOutReason = "Submit the end-of-day checklist to clock out"
     static let submitted = "End-of-day checklist submitted"
     static let forcedMessage = "Your shift ended automatically because you didn't clock out"
@@ -87,6 +93,8 @@ struct V2NudgeSlot: View {
 /// The scrim swallows taps: the driver answers it, Start or Later.
 struct V2NudgeDialog: View {
     let actionLabel: String
+    /// The checklist has answers saved: the line says what's left instead of starting over.
+    var started = false
     var onStart: () -> Void
     var onLater: () -> Void
 
@@ -105,7 +113,7 @@ struct V2NudgeDialog: View {
                         Text(V2EndOfDay.dialogTitle)
                             .v2Text(V2Font.h5)
                             .foregroundColor(HFColor.textPrimary)
-                        Text(V2EndOfDay.message)
+                        Text(started ? V2EndOfDay.resumeMessage : V2EndOfDay.message)
                             .v2Text(V2Font.body1)
                             .foregroundColor(HFColor.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
@@ -116,7 +124,7 @@ struct V2NudgeDialog: View {
 
                 VStack(spacing: Spacing.spacing8) {
                     V2Button(label: actionLabel, action: onStart)
-                    V2Button(label: "Skip for now", role: .text, action: onLater)
+                    V2Button(label: V2EndOfDay.remindLabel, role: .text, action: onLater)
                 }
                 .padding(Spacing.spacing16)
                 .frame(maxWidth: .infinity)
@@ -176,7 +184,7 @@ struct V2NudgeCard: View {
                 }
                 .foregroundColor(HFColor.primary)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .padding(Spacing.spacing16)
             .background(HFColor.surface)
             .clipShape(RoundedRectangle(cornerRadius: 16))
@@ -187,33 +195,86 @@ struct V2NudgeCard: View {
     }
 }
 
-/// One card, or a paged carousel with dots when more than one thing is waiting.
+/// Action needed — how the section scales.
+///
+///   1 action   → one full-width card. Heading "Action needed".
+///   2+ actions → heading "Action needed (n)"; a swipeable row that runs to the screen edge, the next card
+///                peeking 24 pt so there is visibly more; dots under it; every card the height of the
+///                tallest, so the row doesn't jump while swiping. The last card sits flush with the right
+///                margin (no empty peek after it).
+///   Order      → the action that blocks what the driver is trying to do next comes first (clock-out is
+///                blocked by the checklist), then the rest by how soon they're due.
+///   Done       → the card leaves, the count drops, the row closes up; at one left it is a plain card again.
 struct V2NudgeCarousel: View {
     let items: [V2NudgeItem]
     @State private var page = 0
+    @State private var width: CGFloat = 0
+    @GestureState private var drag: CGFloat = 0
+
+    static let peek: CGFloat = 24
+    static let gap: CGFloat = 8
+    private var margin: CGFloat { V2Space.pageMargin }
 
     var body: some View {
         if items.count == 1, let only = items.first {
             V2NudgeCard(item: only)
         } else {
-            VStack(spacing: Spacing.spacing12) {
-                TabView(selection: $page) {
-                    ForEach(Array(items.enumerated()), id: \.element.id) { i, item in
-                        V2NudgeCard(item: item).tag(i).padding(.horizontal, 1)
-                    }
-                }
-                .tabViewStyle(.page(indexDisplayMode: .never))
-                .frame(height: 132)
+            VStack(spacing: 0) {
+                probe
+                row
                 HStack(spacing: 6) {
                     ForEach(items.indices, id: \.self) { i in
-                        Circle()
+                        Capsule()
                             .fill(i == page ? HFColor.textPrimary : HFColor.divider)
-                            .frame(width: 6, height: 6)
+                            .frame(width: i == page ? 16 : 6, height: 6)
                     }
                 }
+                .padding(.top, Spacing.spacing12)
                 .animation(V2Motion.standard, value: page)
             }
+            .onChange(of: items.count) { n in page = min(page, max(0, n - 1)) }
         }
+    }
+
+    private var row: some View {
+        let cw = max(0, width - margin - Self.gap - Self.peek)
+        let step = cw + Self.gap
+        let lastOffset = max(0, CGFloat(items.count - 1) * step + cw + 2 * margin - width)
+        let offset = min(CGFloat(page) * step, lastOffset)
+        return HStack(alignment: .top, spacing: Self.gap) {
+            ForEach(items) { item in
+                V2NudgeCard(item: item).frame(width: cw)
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.horizontal, margin)
+        .offset(x: -offset + drag)
+        .frame(width: width == 0 ? nil : width, alignment: .leading)
+        .contentShape(Rectangle())
+        .gesture(
+            DragGesture(minimumDistance: 12)
+                .updating($drag) { v, s, _ in s = v.translation.width }
+                .onEnded { v in
+                    let t = v.predictedEndTranslation.width
+                    withAnimation(V2Motion.standard) {
+                        if t < -cw / 3 { page = min(page + 1, items.count - 1) }
+                        else if t > cw / 3 { page = max(page - 1, 0) }
+                    }
+                }
+        )
+        .animation(V2Motion.standard, value: page)
+        // Bleeds into the page margins so the peeking card runs to the screen edge.
+        .padding(.horizontal, -margin)
+    }
+
+    /// Zero-height probe for the column width (the row itself is wider than the column).
+    private var probe: some View {
+        GeometryReader { g in
+            Color.clear
+                .onAppear { width = g.size.width + 2 * margin }
+                .onChange(of: g.size.width) { w in width = w + 2 * margin }
+        }
+        .frame(height: 0)
     }
 }
 

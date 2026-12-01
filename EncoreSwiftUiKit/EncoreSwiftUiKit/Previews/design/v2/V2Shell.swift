@@ -357,7 +357,7 @@ struct V2HomePage: View {
                                 onClockIn: onClockIn, onClockOut: onClockOut)
                     if let started = endOfDayStarted {
                         VStack(alignment: .leading, spacing: Spacing.spacing8) {
-                            Text("Action needed")
+                            Text(otherNudges.isEmpty ? "Action needed" : "Action needed (\(otherNudges.count + 1))")
                                 .v2Label(V2Font.sheetHeadline)
                                 .foregroundColor(HFColor.textPrimary)
                                 .frame(height: 28)
