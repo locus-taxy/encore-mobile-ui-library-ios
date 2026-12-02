@@ -206,7 +206,8 @@ public struct V2Flow: View {
                                  onClose: { V2Motion.txSurface { rcmpNudge = nil } },
                                  onCall: { callRcmp() },
                                  onMarkFailed: { finishNudge() },
-                                 onContinue: { continueNudge() })
+                                 onContinue: { continueNudge() },
+                                 refused: rcmpNudge?.action?.flow == .callFirst)
             }
         }
         .overlay {
@@ -594,7 +595,8 @@ public struct V2Flow: View {
             openFailChecklist(t, action: action)
         case .callFirst:
             // Service refused: the call sheet opens straight away; the checklist comes after support says fail.
-            V2Motion.txSurface { rcmpNudge = V2RcmpNudge(target: t, action: action) }
+            // The action is the reason; it reaches the task only once the rider fails or continues.
+            V2Motion.txSurface { rcmpNudge = V2RcmpNudge(target: t, reason: action.label, action: action) }
         }
     }
 
@@ -647,7 +649,7 @@ public struct V2Flow: View {
 
         case .failTask(let stopId, let taskId):
             // Service refused lands here after the call: the reason shows on the failed task page.
-            if workflow.called { engine.setRemark(stopId, taskId, V2RcmpNudge.placeholderReason) }
+            if workflow.called, let action = workflow.action { engine.setRemark(stopId, taskId, action.label) }
             afterTripLoad {
                 V2Motion.txSurface {
                     commit { engine.failTask(stopId, taskId) }
@@ -760,7 +762,10 @@ public struct V2Flow: View {
     private func finishNudge() {
         guard let nudge = rcmpNudge else { return }
         V2Motion.txSurface { rcmpNudge = nil }
-        if let r = nudge.reason { engine.setRemark(nudge.target.stop, nudge.target.task, r) }
+        // Call first: the reason is written when the checklist after the call fails the order.
+        if let r = nudge.reason, nudge.action?.flow != .callFirst {
+            engine.setRemark(nudge.target.stop, nudge.target.task, r)
+        }
         switch nudge.context {
         case .scan:  // rejected per-HU option: hands off to the existing HU exception flow
             toast.show("Raise an exception", subtitle: "Existing flow: HU photo → exception checklist")
@@ -789,7 +794,7 @@ public struct V2Flow: View {
         guard let nudge = rcmpNudge else { return }
         let t = nudge.target
         // Support said continue: the reason stays on the task and shows once it's delivered.
-        if let r = nudge.reason { engine.setRemark(t.stop, t.task, r) }
+        if let r = nudge.reason { engine.setRemark(t.stop, t.task, V2RcmpNudge.continuedRemark(r)) }
         V2Motion.txSurface {
             rcmpNudge = nil
             switch nudge.context {
@@ -844,14 +849,16 @@ public struct V2Flow: View {
             // Delivered after support said continue: Completed, the reason and the HU exception stay.
             case "rcmp-delivered", "rcmp-delivered-exception", "rcmp-scanorder-delivered":
                 // Flow 2: reason only. Flow 5: reason + HU exception. Flow 7: HU exception only.
-                if demo != "rcmp-scanorder-delivered" { engine.setRemark(2, 21, V2RcmpNudge.placeholderReason) }
+                if demo != "rcmp-scanorder-delivered" {
+                    engine.setRemark(2, 21, V2RcmpNudge.continuedRemark(V2RcmpNudge.placeholderReason))
+                }
                 if demo != "rcmp-delivered" { engine.setHUException(2, 21, unit: 0, "Damaged") }
                 engine.completeTasks(2, [21])
             default: break
             }
         // DP-10784 — task page Facing issues? → Service failed / Service refused.
         case "rcmp-issues", "rcmp-refused-s1", "rcmp-refused-s2", "rcmp-refused-checklist", "rcmp-refused-failed",
-             "rcmp-refused-continue":
+             "rcmp-refused-continue", "rcmp-refused-delivered":
             engine.clockIn(); engine.startTrip()
             engine.startWork(1); engine.markArrival(1); engine.startAllTasks(1); engine.completeAllTasks(1)
             engine.startWork(2); engine.markArrival(2); engine.startTask(2, 21)
@@ -859,14 +866,17 @@ public struct V2Flow: View {
             let t = V2RcmpTarget(stop: 2, task: 21), refused = V2FailAction.serviceRefused
             switch demo {
             case "rcmp-issues":     failActionsFor = t
-            case "rcmp-refused-s1": rcmpNudge = V2RcmpNudge(target: t, action: refused)
+            case "rcmp-refused-s1": rcmpNudge = V2RcmpNudge(target: t, reason: refused.label, action: refused)
             case "rcmp-refused-s2", "rcmp-refused-continue":
-                rcmpNudge = V2RcmpNudge(target: t, phase: .returned, action: refused)
+                rcmpNudge = V2RcmpNudge(target: t, phase: .returned, reason: refused.label, action: refused)
                 if demo == "rcmp-refused-continue" { continueNudge() }
             case "rcmp-refused-checklist":
                 router.push(.workflow(V2Workflow(intent: .failTask(stop: 2, task: 21), action: refused, called: true)))
+            case "rcmp-refused-delivered":
+                engine.setRemark(2, 21, V2RcmpNudge.continuedRemark(refused.label))
+                engine.completeTasks(2, [21])
             case "rcmp-refused-failed":
-                engine.setRemark(2, 21, V2RcmpNudge.placeholderReason)
+                engine.setRemark(2, 21, refused.label)
                 engine.failTask(2, 21)
                 toast.show("Task failed")
             default: break

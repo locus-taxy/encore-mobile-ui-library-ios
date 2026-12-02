@@ -89,14 +89,14 @@ struct V2ChecklistModel {
         case .failTask where action?.flow == .callFirst:
             // DP-10784 Service refused: support already said fail, so this checklist fails the order.
             // The title keeps the action the rider tapped. Items are placeholders (client-defined).
-            return V2ChecklistModel(title: action!.label, cta: "Swipe to mark failed",
+            // No reason pick: the action itself is the reason (Himadri, flow 6).
+            return V2ChecklistModel(title: action!.label, cta: "Mark failed",
                                     notice: "Dummy data. The failure checklist is defined by the client.",
-                                    items: [
-                V2ChecklistItem(id: "reason", title: "Why was the service refused",
-                                help: "Pick the reason the customer gave",
-                                field: .choice(["Customer refused the delivery",
-                                                "Customer refused the installation",
-                                                "Order no longer needed"])),
+                                    buttonCTA: true, items: [
+                V2ChecklistItem(id: "photo", title: "Upload picture",
+                                help: "Make sure the picture you click of the product is clear",
+                                mandatory: false,
+                                field: .photo),
                 V2ChecklistItem(id: "signature", title: "Customer signature",
                                 help: "The customer signs to confirm the refusal",
                                 field: .signature),

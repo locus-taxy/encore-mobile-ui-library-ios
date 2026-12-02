@@ -118,15 +118,21 @@ struct V2RcmpNudgeSheet: View {
     var onCall: () -> Void = {}
     var onMarkFailed: () -> Void = {}
     var onContinue: () -> Void = {}
+    /// Service refused (DP-10784): the sheets say refused, not failed (Himadri's flows 6–7).
+    var refused: Bool = false
 
-    private var failLabel: String { context == .scan ? "Raise an exception" : "Mark the order as failed" }
+    private var failLabel: String {
+        if context == .scan { return "Raise an exception" }
+        return refused ? "Mark the order as refused" : "Mark the order as failed"
+    }
 
     var body: some View {
         switch (phase, context) {
         case (.prompt, .task), (.prompt, .scanOrder):
             // The call is compulsory: no way to fail from here. Failing is offered only on sheet 2.
-            sheet(title: "Mark order as failed?",
-                  description: "Call support to mark the order as failed") {
+            sheet(title: refused ? "Mark the order as refused?" : "Mark order as failed?",
+                  description: refused ? "Call support to mark the order as refused"
+                                       : "Call support to mark the order as failed") {
                 V2Button(label: "Call support", action: onCall)
             }
         case (.prompt, .scan):
@@ -155,7 +161,8 @@ struct V2RcmpNudgeSheet: View {
 
     private var returnedDescription: String {
         switch context {
-        case .task:      return "Continue the delivery, or mark it failed if the issue stands."
+        case .task:      return refused ? "Continue the delivery, or mark it refused if the issue stands."
+                                    : "Continue the delivery, or mark it failed if the issue stands."
         case .scan:      return "Continue scanning, or raise the exception if the issue stands."
         case .scanOrder: return "Complete the task, or mark the order failed if the issue stands."
         }
@@ -242,6 +249,10 @@ struct V2RcmpTarget: Equatable { let stop: Int; let task: Int }
 struct V2RcmpNudge: Equatable {
     /// Reason from the failure checklist (reason first); written to the task once the rider fails or continues.
     static let placeholderReason = "[Reason] Lorem ipsum dolor sit amet, adipiscing elit. Sed do eiusmod tempor."
+    /// The support outcome joins the reason on the task when the order is delivered after all.
+    static func continuedRemark(_ reason: String) -> String {
+        (reason.hasSuffix(".") ? reason : reason + ".") + " Support said continue."
+    }
     let target: V2RcmpTarget
     var phase: V2RcmpPhase = .prompt
     var context: V2RcmpContext = .task
