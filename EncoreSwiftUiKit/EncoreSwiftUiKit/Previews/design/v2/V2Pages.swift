@@ -515,7 +515,9 @@ struct V2TaskDetailSheet: View {
                     .padding(.horizontal, V2Space.headerInset)
                     .padding(.bottom, V2Space.headerInsetBottom)
             }
-            if let instruction = task.instruction {
+            // The reason takes the instruction's place: once the outcome is recorded the delivery
+            // instruction no longer applies (Figma frame shows the reason only).
+            if task.remark == nil, let instruction = task.instruction {
                 V2InstructionBanner(text: instruction)
                     .padding(.horizontal, V2Space.headerInset)
                     .padding(.bottom, V2Space.headerInsetBottom)
