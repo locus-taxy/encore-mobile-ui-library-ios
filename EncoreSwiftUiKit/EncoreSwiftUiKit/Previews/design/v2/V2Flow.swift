@@ -742,6 +742,15 @@ public struct V2Flow: View {
     }
 
 
+    /// After the HU exception call: the fail action tapped earlier (if any) and the exception count.
+    private func scanOrderRemark(_ t: V2RcmpTarget, continued: Bool) -> String {
+        let task = engine.task(t.stop, t.task)
+        let action = V2FailAction.configured.first { task?.remark?.hasPrefix($0.label) == true }?.label
+        let n = task?.units.filter { $0.exception != nil }.count ?? 0
+        if continued { return V2RcmpNudge.continuedRemark(action, exceptions: n) }
+        return [action, n > 0 ? "HU exception (\(n))" : nil].compactMap { $0 }.joined(separator: ". ")
+    }
+
     private func rcmpBrief(_ t: V2RcmpTarget) -> V2RcmpBrief? {
         guard let task = engine.task(t.stop, t.task) else { return nil }
         return V2RcmpBrief(orderRef: task.orderRef, customer: task.contactName ?? "Customer")
@@ -764,6 +773,7 @@ public struct V2Flow: View {
             // The reason is already captured (failure checklist on the task page, exception checklist
             // in scan), so no further checklist: the order fails and the task page shows Failed (07).
             let t = nudge.target
+            if nudge.context == .scanOrder { engine.setRemark(t.stop, t.task, scanOrderRemark(t, continued: false)) }
             afterTripLoad {
                 V2Motion.txSurface {
                     commit { engine.failTask(t.stop, t.task) }
@@ -791,6 +801,7 @@ public struct V2Flow: View {
                 router.push(.workflow(V2Workflow(intent: .scanTask(stop: t.stop, task: t.task))))
                 router.push(.scanner(stop: t.stop, task: t.task))
             case .scanOrder:
+                engine.setRemark(t.stop, t.task, scanOrderRemark(t, continued: true))
                 router.back()
                 router.push(.workflow(V2Workflow(intent: .completeTask(stop: t.stop, task: t.task))))
             case .scan:
@@ -843,9 +854,9 @@ public struct V2Flow: View {
             // Delivered after support said continue: Completed, the reason and the HU exception stay.
             case "rcmp-delivered", "rcmp-delivered-exception", "rcmp-scanorder-delivered":
                 // Flow 2: reason only. Flow 5: reason + HU exception. Flow 7: HU exception only.
-                if demo != "rcmp-scanorder-delivered" {
-                    engine.setRemark(2, 21, V2RcmpNudge.continuedRemark(V2FailAction.serviceFailed.label))
-                }
+                let n = demo == "rcmp-delivered" ? 0 : 1
+                engine.setRemark(2, 21, V2RcmpNudge.continuedRemark(
+                    demo == "rcmp-scanorder-delivered" ? nil : V2FailAction.serviceFailed.label, exceptions: n))
                 if demo != "rcmp-delivered" { engine.setHUException(2, 21, unit: 0, "Damaged") }
                 engine.completeTasks(2, [21])
             default: break

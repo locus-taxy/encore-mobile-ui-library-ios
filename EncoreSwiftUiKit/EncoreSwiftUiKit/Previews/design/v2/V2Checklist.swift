@@ -21,6 +21,8 @@ enum V2ChecklistField {
     case photo
     case choice([String])
     case rating(max: Int)
+    /// Options with sub-options under the chosen one (DP-10784 failure reason: action → reason).
+    case tree([String], [[String]])
 
     /// The field's own drawn height, from the `Checklist Item` instance in frame 06.
     var height: CGFloat {
@@ -30,6 +32,7 @@ enum V2ChecklistField {
         case .photo:     return 80
         case .choice:    return 170
         case .rating:    return 40
+        case .tree:      return 0   // sized by its rows
         }
     }
 }
@@ -41,6 +44,7 @@ enum V2ChecklistValue: Equatable {
     case photo(Int)
     case choice(Int)
     case rating(Int)
+    case tree(Int, Int?)
 
     var isFilled: Bool {
         switch self {
@@ -48,6 +52,7 @@ enum V2ChecklistValue: Equatable {
         case .otp(let s):       return !s.isEmpty
         case .photo(let n):     return n > 0
         case .rating(let n):    return n > 0
+        case .tree(_, let sub): return sub != nil
         case .signed, .choice:  return true
         }
     }
@@ -84,21 +89,33 @@ struct V2ChecklistModel {
     /// Re-run the conditions after any answer changes: the title and conditional mandatories.
     mutating func applyRules() {
         func choice(_ id: String) -> Int? {
-            if case .choice(let i)? = items.first(where: { $0.id == id })?.value { return i }
-            return nil
+            switch items.first(where: { $0.id == id })?.value {
+            case .choice(let i)?, .tree(let i, _)?: return i
+            default: return nil
+            }
         }
-        if let id = titleFrom, let i = choice(id),
-           case .choice(let options)? = items.first(where: { $0.id == id })?.field, options.indices.contains(i) {
-            title = options[i]
+        func options(_ id: String) -> [String] {
+            switch items.first(where: { $0.id == id })?.field {
+            case .choice(let o)?, .tree(let o, _)?: return o
+            default: return []
+            }
+        }
+        if let id = titleFrom, let i = choice(id), options(id).indices.contains(i) {
+            title = options(id)[i]
         }
         for k in items.indices {
-            if let rule = items[k].requiredWhen { items[k].mandatory = choice(rule.item) == rule.choice }
+            guard let rule = items[k].requiredWhen else { continue }
+            items[k].mandatory = choice(rule.item) == rule.choice
+            // The help names the answer it depends on (Himadri, 2 Dec).
+            if let i = choice(rule.item), options(rule.item).indices.contains(i) {
+                items[k].help = (items[k].mandatory ? "Required" : "Optional") + " while \(options(rule.item)[i]) is chosen"
+            }
         }
     }
 
     /// The fail action the rider left as the first answer.
     var chosenAction: V2FailAction? {
-        guard case .choice(let i)? = items.first(where: { $0.id == "action" })?.value,
+        guard case .tree(let i, _)? = items.first(where: { $0.id == "action" })?.value,
               V2FailAction.configured.indices.contains(i) else { return nil }
         return V2FailAction.configured[i]
     }
@@ -121,20 +138,17 @@ struct V2ChecklistModel {
             // an action that asks for it (Service refused). Items after the first are dummy data.
             let actions = V2FailAction.configured
             let picked = actions.firstIndex(of: action!) ?? 0
-            var model = V2ChecklistModel(title: action!.label, cta: "Swipe to mark failed",
+            var model = V2ChecklistModel(title: action!.label, cta: "Mark failed",
                                          notice: "Dummy data. The failure checklist is defined by the client.",
-                                         items: [
-                V2ChecklistItem(id: "action", title: "What happened",
+                                         buttonCTA: true, items: [
+                V2ChecklistItem(id: "action", title: "Why did this task fail",
                                 help: V2FailAction.locksAnswer ? "The action tapped. Close and start again to change it"
-                                    : "Selected from the action tapped. Change it if support settled on another",
-                                field: .choice(actions.map(\.label)), value: .choice(picked),
+                                    : "Preselected from the action tapped. Switch it if needed",
+                                field: .tree(actions.map(\.label), actions.map(\.reasons)),
+                                value: .tree(picked, nil),
                                 locked: V2FailAction.locksAnswer),
-                V2ChecklistItem(id: "photo", title: "Upload picture",
-                                help: "Make sure the picture you click of the product is clear",
-                                mandatory: false,
-                                field: .photo),
                 V2ChecklistItem(id: "signature", title: "Customer signature",
-                                help: "Required when the customer refuses the order",
+                                help: "",
                                 mandatory: false,
                                 field: .signature,
                                 requiredWhen: actions.firstIndex(where: \.signatureRequired).map { ("action", $0) }),
@@ -411,6 +425,29 @@ struct V2ChecklistPage: View {
             }
             .frame(height: item.field.height, alignment: .top)
 
+        case .tree(let options, let subs):
+            // The chosen option opens its reasons beneath it; the others stay one row each.
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(Array(options.enumerated()), id: \.offset) { i, option in
+                    let chosen: Int? = { if case .tree(let c, _) = value.wrappedValue { return c }; return nil }()
+                    let sub: Int? = { if case .tree(_, let s) = value.wrappedValue { return s }; return nil }()
+                    radioRow(option, on: chosen == i, bold: true, dim: item.locked && chosen != i) {
+                        if !item.locked && chosen != i { value.wrappedValue = .tree(i, nil) }
+                    }
+                    .disabled(item.locked && chosen != i)
+                    if chosen == i, subs.indices.contains(i) {
+                        VStack(alignment: .leading, spacing: 0) {
+                            ForEach(Array(subs[i].enumerated()), id: \.offset) { j, reason in
+                                radioRow(reason, on: sub == j, bold: false, dim: false) {
+                                    value.wrappedValue = .tree(i, j)
+                                }
+                            }
+                        }
+                        .padding(.leading, V2Icon.field + V2Space.contentToActions)
+                    }
+                }
+            }
+
         case .rating(let max):
             HStack(spacing: 0) {
                 ForEach(1...max, id: \.self) { star in
@@ -429,6 +466,27 @@ struct V2ChecklistPage: View {
             }
             .frame(height: item.field.height)
         }
+    }
+
+    private func radioRow(_ label: String, on: Bool, bold: Bool, dim: Bool,
+                          action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: V2Space.contentToActions) {
+                ZStack {
+                    Circle().stroke(on ? HFColor.primary : HFColor.divider, lineWidth: 1.5)
+                    if on { Circle().fill(HFColor.primary).padding(5) }
+                }
+                .frame(width: V2Icon.field, height: V2Icon.field)
+                Text(label)
+                    .v2Label(bold ? V2Font.cardTitle : V2Font.body)
+                    .foregroundColor(HFColor.textPrimary)
+                Spacer(minLength: 0)
+            }
+            .frame(height: V2Metrics.touchTarget)
+            .contentShape(Rectangle())
+            .opacity(dim ? 0.4 : 1)
+        }
+        .buttonStyle(.plain)
     }
 
     private func tile(icon: String, label: String, filled: Bool, size: CGFloat,

@@ -247,9 +247,10 @@ struct V2RcmpTarget: Equatable { let stop: Int; let task: Int }
 struct V2RcmpNudge: Equatable {
     /// Legacy option 1–4 demos only: a reason typed before the call.
     static let placeholderReason = "[Reason] Lorem ipsum dolor sit amet, adipiscing elit. Sed do eiusmod tempor."
-    /// The support outcome joins the reason on the task when the order is delivered after all.
-    static func continuedRemark(_ reason: String) -> String {
-        (reason.hasSuffix(".") ? reason : reason + ".") + " Support said continue."
+    /// Himadri's flows 2, 5, 7, 9: the action and any HU exceptions, then the rider's choice after the call.
+    static func continuedRemark(_ action: String?, exceptions: Int = 0) -> String {
+        let head = [action, exceptions > 0 ? "HU exception (\(exceptions))" : nil].compactMap { $0 }
+        return (head.isEmpty ? "" : head.joined(separator: ". ") + "\n") + "Continued delivery after the call"
     }
     let target: V2RcmpTarget
     var phase: V2RcmpPhase = .prompt

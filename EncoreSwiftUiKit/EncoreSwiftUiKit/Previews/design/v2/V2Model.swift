@@ -304,15 +304,19 @@ struct V2FailAction: Hashable {
     let verb: String
     /// Customer signature on the failure checklist follows the first answer (Kanj, 2 Dec).
     let signatureRequired: Bool
+    /// Reasons under the action on the failure checklist. Dummy data; the client defines them.
+    let reasons: [String]
 
     static let serviceFailed = V2FailAction(
         label: "Service failed",
         subtitle: "Order can't be delivered as planned",
-        verb: "failed", signatureRequired: false)
+        verb: "failed", signatureRequired: false,
+        reasons: ["Customer not available", "Address could not be located", "No access to the address"])
     static let serviceRefused = V2FailAction(
         label: "Service refused",
         subtitle: "Customer doesn't accept the order",
-        verb: "refused", signatureRequired: true)
+        verb: "refused", signatureRequired: true,
+        reasons: ["Customer refused the delivery", "Item damaged on arrival", "Wrong item delivered"])
     /// IKEA's starting set. `POC_FAIL_ACTIONS=1` keeps only the first, to show the single-action shape.
     static let configured: [V2FailAction] =
         ProcessInfo.processInfo.environment["POC_FAIL_ACTIONS"] == "1" ? [.serviceFailed] : [.serviceFailed, .serviceRefused]
