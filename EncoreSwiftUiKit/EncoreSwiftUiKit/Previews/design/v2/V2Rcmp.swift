@@ -18,8 +18,8 @@ enum V2Rcmp {
     static let contactPhone: String? = ProcessInfo.processInfo.environment["POC_NO_SUPPORT"] == nil
         ? "+44 20 7946 0123" : nil
     static var isConfigured: Bool { contactPhone != nil }
-    /// IKEA process (27 Nov – 1 Dec): failure checklist → compulsory call → fail or deliver.
-    static var reasonFirst: Bool { V2Variant.isOn(.rcmpNudge) && isConfigured }
+    /// IKEA process (2 Dec): fail action → compulsory call → support says fail → failure checklist.
+    static var callFirst: Bool { V2Variant.isOn(.rcmpNudge) && isConfigured }
 }
 
 // MARK: Option 1 — banner on the failure checklist
@@ -118,21 +118,20 @@ struct V2RcmpNudgeSheet: View {
     var onCall: () -> Void = {}
     var onMarkFailed: () -> Void = {}
     var onContinue: () -> Void = {}
-    /// Service refused (DP-10784): the sheets say refused, not failed (Himadri's flows 6–7).
-    var refused: Bool = false
+    /// DP-10784: the sheets name the action tapped, "failed" or "refused" (Himadri's flows 2–7).
+    var verb: String = "failed"
 
     private var failLabel: String {
         if context == .scan { return "Raise an exception" }
-        return refused ? "Mark the order as refused" : "Mark the order as failed"
+        return "Mark the order as \(verb)"
     }
 
     var body: some View {
         switch (phase, context) {
         case (.prompt, .task), (.prompt, .scanOrder):
             // The call is compulsory: no way to fail from here. Failing is offered only on sheet 2.
-            sheet(title: refused ? "Mark the order as refused?" : "Mark order as failed?",
-                  description: refused ? "Call support to mark the order as refused"
-                                       : "Call support to mark the order as failed") {
+            sheet(title: "Mark the order as \(verb)?",
+                  description: "Call support to mark the order as \(verb)") {
                 V2Button(label: "Call support", action: onCall)
             }
         case (.prompt, .scan):
@@ -161,8 +160,7 @@ struct V2RcmpNudgeSheet: View {
 
     private var returnedDescription: String {
         switch context {
-        case .task:      return refused ? "Continue the delivery, or mark it refused if the issue stands."
-                                    : "Continue the delivery, or mark it failed if the issue stands."
+        case .task:      return "Continue the delivery, or mark it \(verb) if the issue stands."
         case .scan:      return "Continue scanning, or raise the exception if the issue stands."
         case .scanOrder: return "Complete the task, or mark the order failed if the issue stands."
         }
@@ -247,7 +245,7 @@ struct V2RcmpRow: View {
 struct V2RcmpTarget: Equatable { let stop: Int; let task: Int }
 
 struct V2RcmpNudge: Equatable {
-    /// Reason from the failure checklist (reason first); written to the task once the rider fails or continues.
+    /// Legacy option 1–4 demos only: a reason typed before the call.
     static let placeholderReason = "[Reason] Lorem ipsum dolor sit amet, adipiscing elit. Sed do eiusmod tempor."
     /// The support outcome joins the reason on the task when the order is delivered after all.
     static func continuedRemark(_ reason: String) -> String {
@@ -257,6 +255,6 @@ struct V2RcmpNudge: Equatable {
     var phase: V2RcmpPhase = .prompt
     var context: V2RcmpContext = .task
     var reason: String? = nil
-    /// The fail action that opened it; a call-first action goes to its checklist on Mark failed.
+    /// The fail action that opened it; Mark the order as … opens the failure checklist with it preselected.
     var action: V2FailAction? = nil
 }

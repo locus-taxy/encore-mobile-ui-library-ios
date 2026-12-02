@@ -62,6 +62,8 @@ struct V2ChecklistItem: Identifiable {
     var value: V2ChecklistValue = .empty
     /// Small link under the field (e.g. "Didn't receive OTP? Resend").
     var footnote: String? = nil
+    /// Conditional item: mandatory only while another choice item holds this answer (DP-10784).
+    var requiredWhen: (item: String, choice: Int)? = nil
 
     var isDone: Bool { value.isFilled }
 }
@@ -74,6 +76,30 @@ struct V2ChecklistModel {
     /// A plain button instead of the swipe: a step that doesn't commit anything yet (DP-9877).
     var buttonCTA: Bool = false
     var items: [V2ChecklistItem]
+    /// The title follows this choice item's answer, so it always names the action being recorded.
+    var titleFrom: String? = nil
+
+    /// Re-run the conditions after any answer changes: the title and conditional mandatories.
+    mutating func applyRules() {
+        func choice(_ id: String) -> Int? {
+            if case .choice(let i)? = items.first(where: { $0.id == id })?.value { return i }
+            return nil
+        }
+        if let id = titleFrom, let i = choice(id),
+           case .choice(let options)? = items.first(where: { $0.id == id })?.field, options.indices.contains(i) {
+            title = options[i]
+        }
+        for k in items.indices {
+            if let rule = items[k].requiredWhen { items[k].mandatory = choice(rule.item) == rule.choice }
+        }
+    }
+
+    /// The fail action the rider left as the first answer.
+    var chosenAction: V2FailAction? {
+        guard case .choice(let i)? = items.first(where: { $0.id == "action" })?.value,
+              V2FailAction.configured.indices.contains(i) else { return nil }
+        return V2FailAction.configured[i]
+    }
 
     /// Only the starred items gate the CTA — that is what the footer caption promises.
     var canSubmit: Bool { items.filter(\.mandatory).allSatisfy(\.isDone) }
@@ -86,21 +112,31 @@ struct V2ChecklistModel {
     static func forIntent(_ intent: V2WorkflowIntent, stopKind: V2StopKind? = nil,
                           action: V2FailAction? = nil) -> V2ChecklistModel {
         switch intent {
-        case .failTask where action?.flow == .callFirst:
-            // DP-10784 Service refused: support already said fail, so this checklist fails the order.
-            // The title keeps the action the rider tapped. Items are placeholders (client-defined).
-            // No reason pick: the action itself is the reason (Himadri, flow 6).
-            return V2ChecklistModel(title: action!.label, cta: "Mark failed",
-                                    notice: "Dummy data. The failure checklist is defined by the client.",
-                                    buttonCTA: true, items: [
+        case .failTask where action != nil:
+            // DP-10784 (RCMP flow call, 2 Dec): support already said fail, so this checklist fails the order.
+            // One conditional checklist (the backend has one failure action). Its first answer is the
+            // action tapped, preselected; the rider can switch it. The signature is required only for
+            // an action that asks for it (Service refused). Items after the first are dummy data.
+            let actions = V2FailAction.configured
+            let picked = actions.firstIndex(of: action!) ?? 0
+            var model = V2ChecklistModel(title: action!.label, cta: "Swipe to mark failed",
+                                         notice: "Dummy data. The failure checklist is defined by the client.",
+                                         items: [
+                V2ChecklistItem(id: "action", title: "What happened",
+                                help: "Selected from the action tapped. Change it if support settled on another",
+                                field: .choice(actions.map(\.label)), value: .choice(picked)),
                 V2ChecklistItem(id: "photo", title: "Upload picture",
                                 help: "Make sure the picture you click of the product is clear",
                                 mandatory: false,
                                 field: .photo),
                 V2ChecklistItem(id: "signature", title: "Customer signature",
-                                help: "The customer signs to confirm the refusal",
-                                field: .signature),
-            ])
+                                help: "Required when the customer refuses the order",
+                                mandatory: false,
+                                field: .signature,
+                                requiredWhen: actions.firstIndex(where: \.signatureRequired).map { ("action", $0) }),
+            ], titleFrom: "action")
+            model.applyRules()
+            return model
 
         case .completeTask:
             let title: String, cta: String
@@ -133,16 +169,13 @@ struct V2ChecklistModel {
             ])
 
         case .failTask:
-            // DP-9877: the failure checklist is client-defined and can't be changed; these items are placeholders.
-            // Reason first (27 Nov): with the support call on, this checklist comes before the call, so
-            // the swipe doesn't fail the order yet. It hands off to the call (sheet 1).
-            return V2ChecklistModel(title: action?.label ?? "Report task failure",
-                                    cta: V2Rcmp.reasonFirst ? "Confirm before failing" : "Swipe to mark failed",
+            // DP-9877: today's fail path (no support number, or the option 1–4 variants). The failure
+            // checklist is client-defined and can't be changed; these items are placeholders.
+            return V2ChecklistModel(title: "Report task failure", cta: "Swipe to mark failed",
                                     notice: "Dummy data. The failure checklist is defined by the client.",
-                                    buttonCTA: V2Rcmp.reasonFirst, items: [
+                                    items: [
                 V2ChecklistItem(id: "reason", title: "Why did this task fail",
                                 help: "Pick the reason that matches what happened on ground",
-                                // No refusal here: Service refused is its own action (DP-10784).
                                 field: .choice(["Customer not available",
                                                 "Address could not be located",
                                                 "Site not accessible"])),
@@ -189,7 +222,7 @@ struct V2ChecklistModel {
 struct V2ChecklistPage: View {
     @State var model: V2ChecklistModel
     var onClose: () -> Void = {}
-    var onSubmit: () -> Void = {}
+    var onSubmit: (V2ChecklistModel) -> Void = { _ in }
     /// DP-9877 options 1 / 2 — set only on the task-failure checklist.
     var onCallRcmp: (() -> Void)? = nil
 
@@ -233,9 +266,9 @@ struct V2ChecklistPage: View {
                      caption: model.canSubmit ? nil
                         : "Finish mandatory (*) items to complete checklist") {
                 if model.buttonCTA {
-                    V2Button(label: model.cta, enabled: model.canSubmit, action: onSubmit)
+                    V2Button(label: model.cta, enabled: model.canSubmit, action: { onSubmit(model) })
                 } else {
-                    V2SwipeCTA(label: model.cta, enabled: model.canSubmit, action: onSubmit)
+                    V2SwipeCTA(label: model.cta, enabled: model.canSubmit, action: { onSubmit(model) })
                 }
             }
         }
@@ -294,6 +327,7 @@ struct V2ChecklistPage: View {
             set: { v in
                 guard let i = model.items.firstIndex(where: { $0.id == id }) else { return }
                 model.items[i].value = v
+                model.applyRules()
             })
     }
 

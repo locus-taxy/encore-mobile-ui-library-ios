@@ -293,28 +293,26 @@ struct V2StopConfig {
     static let handback = V2StopConfig(deferralMax: 0, canReportLocationFailure: false, minDwellSeconds: 0)
 }
 
-/// DP-10784 (Mayank, 1 Dec): on the task page, fail actions replace Mark failed. The client names
-/// each one in the configurator and picks the flow it runs; the app is not tied to two. The action
-/// carries through as the fail reason (DP-10944).
+/// DP-10784: on the task page, fail actions replace Mark failed. The client names each one in the
+/// configurator; the app is not tied to two. Every action runs the same steps (RCMP flow call, 2 Dec):
+/// call sheet first → support says fail → one failure checklist, its first answer preselected from the
+/// action tapped. The action carries through as the fail reason (DP-10944).
 struct V2FailAction: Hashable {
-    enum Flow: Hashable {
-        /// Failure checklist → Confirm before failing → call → fail or continue.
-        case reasonFirst
-        /// Call sheet straight away → support says fail → failure checklist with customer signature.
-        case callFirst
-    }
     let label: String
     let subtitle: String
-    let flow: Flow
+    /// Sheet copy: "Mark the order as failed / refused".
+    let verb: String
+    /// Customer signature on the failure checklist follows the first answer (Kanj, 2 Dec).
+    let signatureRequired: Bool
 
     static let serviceFailed = V2FailAction(
         label: "Service failed",
         subtitle: "Order can't be delivered as planned",
-        flow: .reasonFirst)
+        verb: "failed", signatureRequired: false)
     static let serviceRefused = V2FailAction(
         label: "Service refused",
         subtitle: "Customer doesn't accept the order",
-        flow: .callFirst)
+        verb: "refused", signatureRequired: true)
     /// IKEA's starting set. `POC_FAIL_ACTIONS=1` keeps only the first, to show the single-action shape.
     static let configured: [V2FailAction] =
         ProcessInfo.processInfo.environment["POC_FAIL_ACTIONS"] == "1" ? [.serviceFailed] : [.serviceFailed, .serviceRefused]
