@@ -648,6 +648,12 @@ public struct V2Flow: View {
                 announceStopOutcome(stopId, taskFailed: true)
             }
 
+        case .huException(let stopId, let taskId):
+            V2Motion.txSurface {
+                engine.setHUException(stopId, taskId, unit: 0, "Damaged")
+                router.back()
+            }
+
         case .failStop(let stopId):
             afterTripLoad {
                 V2Motion.txSurface {
@@ -814,7 +820,7 @@ public struct V2Flow: View {
     private func applyDemo() {
         switch demo {
         // DP-9877 — Priya Sharma's delivery (stop 2, task 21) in progress; then the RCMP surface.
-        case "rcmp-task", "rcmp-sheet", "rcmp-returned", "rcmp-checklist", "rcmp-scan", "rcmp-scan-sheet", "rcmp-scan-returned", "rcmp-scanorder-sheet", "rcmp-scanorder-returned", "rcmp-continue", "rcmp-failed", "rcmp-delivered", "rcmp-delivered-exception", "rcmp-scanorder-failed", "rcmp-scanorder-complete", "rcmp-scanorder-delivered":
+        case "rcmp-task", "rcmp-task-checklist", "rcmp-exc-checklist", "rcmp-sheet", "rcmp-returned", "rcmp-checklist", "rcmp-scan", "rcmp-scan-sheet", "rcmp-scan-returned", "rcmp-scanorder-sheet", "rcmp-scanorder-returned", "rcmp-continue", "rcmp-failed", "rcmp-delivered", "rcmp-delivered-exception", "rcmp-scanorder-failed", "rcmp-scanorder-failed-action", "rcmp-scanorder-complete", "rcmp-scanorder-delivered":
             engine.clockIn(); engine.startTrip()
             engine.startWork(1); engine.markArrival(1); engine.startAllTasks(1); engine.completeAllTasks(1)
             engine.startWork(2); engine.markArrival(2); engine.startTask(2, 21)
@@ -835,6 +841,12 @@ public struct V2Flow: View {
                 router.push(.workflow(V2Workflow(intent: .scanTask(stop: 2, task: 21))))
                 if demo == "rcmp-scan-sheet" { rcmpNudge = V2RcmpNudge(target: t, context: .scan) }
                 if demo == "rcmp-scan-returned" { rcmpNudge = V2RcmpNudge(target: t, phase: .returned, context: .scan) }
+            case "rcmp-task-checklist", "rcmp-exc-checklist":
+                if let units = engine.subject(2, 21)?.units {
+                    for u in units { engine.scan(2, scope: engine.scope(2, 21), u.id) }
+                }
+                router.push(.workflow(V2Workflow(intent: demo == "rcmp-exc-checklist"
+                    ? .huException(stop: 2, task: 21) : .completeTask(stop: 2, task: 21))))
             case "rcmp-checklist":
                 router.push(.workflow(V2Workflow(intent: .failTask(stop: 2, task: 21), action: .serviceFailed, called: true)))
             // Outcomes of sheet 2 (flows aligned with Mayank, 27 Nov).
@@ -846,11 +858,15 @@ public struct V2Flow: View {
                 engine.setRemark(2, 21, V2FailAction.serviceFailed.label)
                 engine.failTask(2, 21)
                 toast.show("Task failed")
-            case "rcmp-scanorder-failed", "rcmp-scanorder-complete":
+            case "rcmp-scanorder-failed", "rcmp-scanorder-complete", "rcmp-scanorder-failed-action":
                 engine.setHUException(2, 21, unit: 0, "Damaged")
+                // Flow 4: Service failed was tapped and support said continue before the scan.
+                if demo == "rcmp-scanorder-failed-action" {
+                    engine.setRemark(2, 21, V2RcmpNudge.continuedRemark(V2FailAction.serviceFailed.label))
+                }
                 router.push(.workflow(V2Workflow(intent: .scanTask(stop: 2, task: 21))))
                 rcmpNudge = V2RcmpNudge(target: t, phase: .returned, context: .scanOrder)
-                if demo == "rcmp-scanorder-failed" { finishNudge() } else { continueNudge() }
+                if demo == "rcmp-scanorder-complete" { continueNudge() } else { finishNudge() }
             // Delivered after support said continue: Completed, the reason and the HU exception stay.
             case "rcmp-delivered", "rcmp-delivered-exception", "rcmp-scanorder-delivered":
                 // Flow 2: reason only. Flow 5: reason + HU exception. Flow 7: HU exception only.

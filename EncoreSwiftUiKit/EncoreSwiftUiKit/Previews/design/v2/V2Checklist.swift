@@ -203,6 +203,18 @@ struct V2ChecklistModel {
                                 field: .photo),
             ])
 
+        case .huException:
+            // Existing HU exception flow (Scan page, frame 03): the photo from 02 is already on it.
+            return V2ChecklistModel(title: "Raise an exception", cta: "Swipe to mark failed",
+                                    notice: "Marking exception for HU fails the order", items: [
+                V2ChecklistItem(id: "photo", title: "HU photo",
+                                help: "Taken on the previous step",
+                                field: .photo, value: .photo(1)),
+                V2ChecklistItem(id: "reason", title: "What is wrong with this HU",
+                                help: "Pick the one that matches the HU in hand",
+                                field: .choice(["Damaged", "Missing", "Wrong item"])),
+            ])
+
         case .failStop:
             return V2ChecklistModel(title: "Mark stop as failed", cta: "Swipe to mark failed", items: [
                 V2ChecklistItem(id: "reason", title: "Why did this stop fail",

@@ -18,6 +18,8 @@ enum V2WorkflowIntent: Equatable {
     case completeTask(stop: Int, task: Int)
     case failTask(stop: Int, task: Int)
     case failStop(stop: Int)
+    /// HU exception checklist (03): photo already taken, then the reason. Fails the order.
+    case huException(stop: Int, task: Int)
     /// Trip completion checklist (108) → ends the trip.
     case endTrip
 }
@@ -35,6 +37,7 @@ struct V2Workflow: Equatable {
         case .completeTask: return "Task checklist"
         case .failTask:     return "Report task failure"
         case .failStop:     return "Mark stop as failed"
+        case .huException:  return "Raise an exception"
         case .endTrip:      return "Trip completion checklist"
         }
     }
@@ -45,6 +48,7 @@ struct V2Workflow: Equatable {
         case .completeTask: return "Swipe to complete task"
         case .failTask:     return "Swipe to mark failed"
         case .failStop:     return "Swipe to mark failed"
+        case .huException:  return "Swipe to mark failed"
         case .endTrip:      return "Swipe to end trip"
         }
     }
@@ -52,7 +56,7 @@ struct V2Workflow: Equatable {
     /// The task an intent was opened from, if it has one.
     var taskId: Int? {
         switch intent {
-        case .scanTask(_, let t), .completeTask(_, let t), .failTask(_, let t): return t
+        case .scanTask(_, let t), .completeTask(_, let t), .failTask(_, let t), .huException(_, let t): return t
         case .failStop, .endTrip: return nil
         }
     }
@@ -61,7 +65,7 @@ struct V2Workflow: Equatable {
     /// Trip-level intents belong to none.
     var stopId: Int? {
         switch intent {
-        case .scanTask(let s, _), .completeTask(let s, _), .failTask(let s, _): return s
+        case .scanTask(let s, _), .completeTask(let s, _), .failTask(let s, _), .huException(let s, _): return s
         case .failStop(let s): return s
         case .endTrip: return nil
         }
@@ -214,7 +218,7 @@ struct V2Router {
                 return trip.stops.first { $0.id == s }?.tasks.contains { $0.id == t } ?? false
             case .workflow(let w):
                 switch w.intent {
-                case .scanTask(let s, let t), .completeTask(let s, let t), .failTask(let s, let t):
+                case .scanTask(let s, let t), .completeTask(let s, let t), .failTask(let s, let t), .huException(let s, let t):
                     return trip.stops.first { $0.id == s }?.tasks.contains { $0.id == t } ?? false
                 case .failStop(let s):
                     return trip.stops.contains { $0.id == s }
