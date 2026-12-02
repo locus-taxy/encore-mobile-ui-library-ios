@@ -48,7 +48,7 @@ struct V2Workflow: Equatable {
         case .completeTask: return "Swipe to complete task"
         case .failTask:     return "Swipe to mark failed"
         case .failStop:     return "Swipe to mark failed"
-        case .huException:  return "Swipe to mark failed"
+        case .huException:  return "Swipe to mark exception"
         case .endTrip:      return "Swipe to end trip"
         }
     }
