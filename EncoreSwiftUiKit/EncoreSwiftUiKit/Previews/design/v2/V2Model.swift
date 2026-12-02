@@ -317,6 +317,9 @@ struct V2FailAction: Hashable {
     static let configured: [V2FailAction] =
         ProcessInfo.processInfo.environment["POC_FAIL_ACTIONS"] == "1" ? [.serviceFailed] : [.serviceFailed, .serviceRefused]
 
+    /// Open point (Kanj): `POC_LOCK_ACTION=1` locks the checklist's first answer to the action tapped.
+    static let locksAnswer = ProcessInfo.processInfo.environment["POC_LOCK_ACTION"] == "1"
+
     /// One action sits on the page as its own button; two or more collapse into Facing issues?.
     static var pageLabel: String { configured.count == 1 ? configured[0].label : "Facing issues?" }
 }

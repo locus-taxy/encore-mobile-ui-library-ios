@@ -64,6 +64,8 @@ struct V2ChecklistItem: Identifiable {
     var footnote: String? = nil
     /// Conditional item: mandatory only while another choice item holds this answer (DP-10784).
     var requiredWhen: (item: String, choice: Int)? = nil
+    /// Shown, not editable (open point, Kanj: lock the action once support has said fail).
+    var locked: Bool = false
 
     var isDone: Bool { value.isFilled }
 }
@@ -123,8 +125,10 @@ struct V2ChecklistModel {
                                          notice: "Dummy data. The failure checklist is defined by the client.",
                                          items: [
                 V2ChecklistItem(id: "action", title: "What happened",
-                                help: "Selected from the action tapped. Change it if support settled on another",
-                                field: .choice(actions.map(\.label)), value: .choice(picked)),
+                                help: V2FailAction.locksAnswer ? "The action tapped. Close and start again to change it"
+                                    : "Selected from the action tapped. Change it if support settled on another",
+                                field: .choice(actions.map(\.label)), value: .choice(picked),
+                                locked: V2FailAction.locksAnswer),
                 V2ChecklistItem(id: "photo", title: "Upload picture",
                                 help: "Make sure the picture you click of the product is clear",
                                 mandatory: false,
@@ -382,7 +386,7 @@ struct V2ChecklistPage: View {
         case .choice(let options):
             VStack(alignment: .leading, spacing: V2Space.contentToActions) {
                 ForEach(Array(options.enumerated()), id: \.offset) { i, option in
-                    Button { value.wrappedValue = .choice(i) } label: {
+                    Button { if !item.locked { value.wrappedValue = .choice(i) } } label: {
                         HStack(spacing: V2Space.contentToActions) {
                             ZStack {
                                 Circle().stroke(
@@ -399,8 +403,10 @@ struct V2ChecklistPage: View {
                             Spacer(minLength: 0)
                         }
                         .frame(height: V2Metrics.touchTarget)
+                        .opacity(item.locked && value.wrappedValue != .choice(i) ? 0.4 : 1)
                     }
                     .buttonStyle(.plain)
+                    .disabled(item.locked)
                 }
             }
             .frame(height: item.field.height, alignment: .top)
