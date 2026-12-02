@@ -309,11 +309,11 @@ struct V2FailAction: Hashable {
 
     static let serviceFailed = V2FailAction(
         label: "Service failed",
-        subtitle: "The order can't be delivered as planned",
+        subtitle: "Order can't be delivered as planned",
         flow: .reasonFirst)
     static let serviceRefused = V2FailAction(
         label: "Service refused",
-        subtitle: "The customer doesn't accept the order",
+        subtitle: "Customer doesn't accept the order",
         flow: .callFirst)
     /// IKEA's starting set. `POC_FAIL_ACTIONS=1` keeps only the first, to show the single-action shape.
     static let configured: [V2FailAction] =
