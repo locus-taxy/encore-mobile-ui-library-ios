@@ -342,8 +342,8 @@ public struct V2Flow: View {
             // Failed: told once, on the spot. Amber, one button.
             if engine.inspection.failNotice && router.workflow == nil && notes.takeovers.isEmpty {
                 V2NudgeDialog(actionLabel: V2Inspection.gotIt,
-                              title: V2Inspection.failedTitle(engine.inspection.vehicle),
-                              message: V2Inspection.failedMessage,
+                              title: V2Inspection.failedTitle,
+                              message: V2Inspection.failedMessage(engine.inspection.vehicle),
                               laterLabel: nil,
                               icon: "LWarning",
                               tone: Color.encore("Warning/Main"),
