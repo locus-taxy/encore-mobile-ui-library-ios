@@ -39,17 +39,17 @@ struct V2Inspection {
 
     // Copy is the default; every line below is client-configurable.
     // The vehicle ID: not yet confirmed that execution sends it. Each line that names it takes an
-    // optional and reads without it when nil (the artifact writes it as <vehicle ID>).
+    // optional and reads without it when nil. Wrapped in <> on screen to mark it as unconfirmed.
 
     static let title = "Vehicle inspection"
     static let dialogTitle = "Inspect the vehicle"
     /// Card line (its title is the noun "Vehicle inspection", so the verb lives here).
     static func message(_ vehicle: String?) -> String {
-        vehicle.map { "Inspect vehicle \($0) to start working" } ?? "Inspect the vehicle to start working"
+        vehicle.map { "Inspect vehicle <\($0)> to start working" } ?? "Inspect the vehicle to start working"
     }
     /// Dialog line: the title already says "Inspect", so the line adds what's at stake.
     static func dialogMessage(_ vehicle: String?) -> String {
-        vehicle.map { "Vehicle \($0) must pass before you can start working" } ?? "The vehicle must pass before you can start working"
+        vehicle.map { "Vehicle <\($0)> must pass before you can start working" } ?? "The vehicle must pass before you can start working"
     }
     static let resumeMessage = "Answer the remaining items to start working"
     static let laterLabel = "Not now"
@@ -65,7 +65,7 @@ struct V2Inspection {
     /// The card after a fail, until the vehicle is fixed or changed — the lasting place for the wait.
     /// Header, subtext, status label (agreed 2026-12-03).
     static func waitingMessage(_ vehicle: String?) -> String {
-        vehicle.map { "The issue with your vehicle \($0) has been reported to the SFO team" }
+        vehicle.map { "The issue with your vehicle <\($0)> has been reported to the SFO team" }
             ?? "The issue with your vehicle has been reported to the SFO team"
     }
     static let waitingStatus = "Wait for further instructions"
@@ -73,7 +73,7 @@ struct V2Inspection {
     static let passed = "Vehicle passed inspection"
     static let changedTitle = "Inspect the new vehicle"
     static func changedMessage(_ vehicle: String?) -> String {
-        vehicle.map { "Vehicle changed to \($0)" } ?? "Your vehicle has been changed"
+        vehicle.map { "Vehicle changed to <\($0)>" } ?? "Your vehicle has been changed"
     }
 
     /// Any "No" fails the vehicle. In production the server decides; the app shows what it gets back.
