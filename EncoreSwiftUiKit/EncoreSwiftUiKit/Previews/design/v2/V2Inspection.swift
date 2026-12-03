@@ -40,13 +40,13 @@ struct V2Inspection {
     static let title = "Vehicle inspection"
     static let dialogTitle = "Inspect the vehicle"
     /// Card line (its title is the noun "Vehicle inspection", so the verb lives here).
-    static func message(_ vehicle: String) -> String { "Inspect \(vehicle) to start the trip" }
+    static func message(_ vehicle: String) -> String { "Inspect \(vehicle) to start work" }
     /// Dialog line: the title already says "Inspect", so the line adds what's at stake.
-    static func dialogMessage(_ vehicle: String) -> String { "\(vehicle) must pass before you can start the trip" }
-    static let resumeMessage = "Answer the remaining items to start the trip"
+    static func dialogMessage(_ vehicle: String) -> String { "\(vehicle) must pass before you can start work" }
+    static let resumeMessage = "Answer the remaining items to start work"
     static let laterLabel = "Not now"
     /// Under the locked Start on the trip page — the twin of the end-of-day clock-out reason.
-    static let startReason = "Inspect the vehicle to start this trip"
+    static let startReason = "Inspect the vehicle to start work"
     /// Fail alert: same voice as the waiting card it hands over to.
     static let failedTitle = "Vehicle inspection failed"
     static func failedMessage(_ vehicle: String) -> String {
