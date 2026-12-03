@@ -794,7 +794,10 @@ public struct V2Flow: View {
     /// The Action required cards, the one that blocks the driver's next step first.
     private var homeNudges: [V2NudgeItem] {
         var items: [V2NudgeItem] = []
-        if engine.inspectionDue && engine.inspection.nudge == .dismissed {
+        if engine.inspection.status == .failed && engine.trip.status == .pendingDispatch
+            && !engine.inspection.failNotice {
+            items.append(V2Inspection.waiting(vehicle: engine.inspection.vehicle))
+        } else if engine.inspectionDue && engine.inspection.nudge == .dismissed {
             items.append(V2Inspection.nudge(vehicle: engine.inspection.vehicle,
                                             started: engine.inspection.started,
                                             onTap: { openInspection() }))

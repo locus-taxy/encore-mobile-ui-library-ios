@@ -170,6 +170,9 @@ struct V2NudgeItem: Identifiable {
     var message: String
     var action: String
     var onTap: () -> Void
+    /// Pending state (DP-8746: the vehicle failed, waiting for SFO): the link slot shows this status
+    /// instead, in the warning tone, and the card isn't tappable — nothing for the driver to do yet.
+    var pending: String? = nil
 }
 
 struct V2NudgeCard: View {
@@ -187,11 +190,19 @@ struct V2NudgeCard: View {
                         .foregroundColor(HFColor.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                HStack(spacing: Spacing.spacing4) {
-                    Text(item.action).v2Label(V2Font.buttonMedium)
-                    EncoreIcon(iconName: "LChevronRight", size: 20)
+                if let pending = item.pending {
+                    HStack(spacing: Spacing.spacing4) {
+                        EncoreIcon(iconName: "LClock", size: 20)
+                        Text(pending).v2Label(V2Font.buttonMedium)
+                    }
+                    .foregroundColor(Color.encore("Warning/Main"))
+                } else {
+                    HStack(spacing: Spacing.spacing4) {
+                        Text(item.action).v2Label(V2Font.buttonMedium)
+                        EncoreIcon(iconName: "LChevronRight", size: 20)
+                    }
+                    .foregroundColor(HFColor.primary)
                 }
-                .foregroundColor(HFColor.primary)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .padding(Spacing.spacing16)
@@ -201,6 +212,7 @@ struct V2NudgeCard: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .allowsHitTesting(item.pending == nil)
     }
 }
 

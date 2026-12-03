@@ -10,7 +10,8 @@ import SwiftUI
 //     → the trip's Start is locked with a reason line, the way Clock out is locked by the checklist
 //   Pass → the card goes, the trip is back to the normal pending-dispatch state (hub ops can load)
 //   Fail → told once, on the spot: a result dialog in the warning tone (amber — the inspection worked,
-//          nobody erred), Got it. Then the card goes and Action required hides (nothing left to do); the
+//          nobody erred), Got it. Then the card stays in its place in a pending state — "Waiting for a
+//          vehicle", not tappable — so a mis-tapped Got it still leaves the wait visible; the
 //          trip keeps its Pending dispatch chip (the platform sends no "on hold" status) and its Start
 //          stays locked with the on-hold reason. SFO is alerted by the server, not the app.
 //   Vehicle fixed or changed → the same centre nudge again, naming the new vehicle ("Inspect the new
@@ -47,6 +48,9 @@ struct V2Inspection {
     static let failedMessage = "The SFO team has been told and will fix or change the vehicle"
     static let failedReason = "On hold until the vehicle is fixed or changed"
     static let gotIt = "Got it"
+    /// The card after a fail, until the vehicle is fixed or changed — the lasting place for the wait.
+    static func waitingMessage(_ vehicle: String) -> String { "\(vehicle) failed and the SFO team will fix or change it" }
+    static let waitingStatus = "Waiting for a vehicle"
     static let passed = "Vehicle passed inspection"
     static let changedTitle = "Inspect the new vehicle"
     static func changedMessage(_ vehicle: String) -> String { "Vehicle changed to \(vehicle), inspect it before loading" }
@@ -54,6 +58,11 @@ struct V2Inspection {
     /// Any "No" fails the vehicle. In production the server decides; the app shows what it gets back.
     static func passes(_ model: V2ChecklistModel) -> Bool {
         !model.items.contains { $0.value == .choice(1) }
+    }
+
+    static func waiting(vehicle: String) -> V2NudgeItem {
+        V2NudgeItem(id: "inspection", title: title, message: waitingMessage(vehicle),
+                    action: "", onTap: {}, pending: waitingStatus)
     }
 
     static func nudge(vehicle: String, started: Bool, onTap: @escaping () -> Void) -> V2NudgeItem {
