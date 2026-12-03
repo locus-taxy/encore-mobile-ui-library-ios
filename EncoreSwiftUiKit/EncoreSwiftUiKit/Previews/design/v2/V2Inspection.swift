@@ -39,7 +39,10 @@ struct V2Inspection {
 
     static let title = "Vehicle inspection"
     static let dialogTitle = "Inspect the vehicle"
+    /// Card line (its title is the noun "Vehicle inspection", so the verb lives here).
     static func message(_ vehicle: String) -> String { "Inspect \(vehicle) before loading" }
+    /// Dialog line: the title already says "Inspect", so the line adds what's at stake.
+    static func dialogMessage(_ vehicle: String) -> String { "\(vehicle) must pass before loading" }
     static let resumeMessage = "Answer the remaining items to start loading"
     static let laterLabel = "Not now"
     /// Under the locked Start on the trip page — the twin of the end-of-day clock-out reason.
@@ -55,7 +58,7 @@ struct V2Inspection {
     static let waitingTitle = "Vehicle inspection failed"
     static let passed = "Vehicle passed inspection"
     static let changedTitle = "Inspect the new vehicle"
-    static func changedMessage(_ vehicle: String) -> String { "Vehicle changed to \(vehicle), inspect it before loading" }
+    static func changedMessage(_ vehicle: String) -> String { "Vehicle changed to \(vehicle)" }
 
     /// Any "No" fails the vehicle. In production the server decides; the app shows what it gets back.
     static func passes(_ model: V2ChecklistModel) -> Bool {

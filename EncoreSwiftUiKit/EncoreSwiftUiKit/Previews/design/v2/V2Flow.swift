@@ -325,7 +325,7 @@ public struct V2Flow: View {
                               title: engine.inspection.changed ? V2Inspection.changedTitle : V2Inspection.dialogTitle,
                               message: engine.inspection.started ? V2Inspection.resumeMessage
                                   : engine.inspection.changed ? V2Inspection.changedMessage(engine.inspection.vehicle)
-                                  : V2Inspection.message(engine.inspection.vehicle),
+                                  : V2Inspection.dialogMessage(engine.inspection.vehicle),
                               laterLabel: V2Inspection.laterLabel,
                               onStart: {
                                   withAnimation(V2Motion.standard) { engine.inspection.nudge = .dismissed }
