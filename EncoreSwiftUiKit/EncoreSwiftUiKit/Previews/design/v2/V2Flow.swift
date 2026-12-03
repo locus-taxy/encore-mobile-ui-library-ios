@@ -797,7 +797,9 @@ public struct V2Flow: View {
         if engine.inspection.status == .failed && engine.trip.status == .pendingDispatch
             && !engine.inspection.failNotice {
             items.append(V2Inspection.waiting(vehicle: engine.inspection.vehicle))
-        } else if engine.inspectionDue && engine.inspection.nudge == .dismissed {
+        } else if engine.inspectionDue {
+            // The card is there from the moment the step is due — behind the nudge too, so the dialog
+            // reads as pointing at something already on the page.
             items.append(V2Inspection.nudge(vehicle: engine.inspection.vehicle,
                                             started: engine.inspection.started,
                                             onTap: { openInspection() }))
