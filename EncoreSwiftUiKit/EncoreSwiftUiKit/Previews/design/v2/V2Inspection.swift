@@ -50,7 +50,7 @@ struct V2Inspection {
     static let gotIt = "Got it"
     /// The card after a fail, until the vehicle is fixed or changed — the lasting place for the wait.
     /// Header, subtext, status label (agreed 2026-12-03).
-    static func waitingMessage(_ vehicle: String) -> String { "\(vehicle) failed and the SFO team will fix or change it" }
+    static func waitingMessage(_ vehicle: String) -> String { "\(vehicle) has been reported to the SFO team" }
     static let waitingStatus = "Waiting for a fix or new vehicle"
     static let waitingTitle = "Vehicle inspection failed"
     static let passed = "Vehicle passed inspection"
