@@ -49,11 +49,11 @@ struct V2Inspection {
     static let failedReason = "On hold until the vehicle is fixed or changed"
     static let gotIt = "Got it"
     /// The card after a fail, until the vehicle is fixed or changed — the lasting place for the wait.
-    static let waitingMessage = "Loading is on hold until SFO fixes this vehicle or assigns a new one"
-    static let waitingStatus = "Waiting for SFO"
-    /// Copy option B, in the driver's words (pending Himadri): no "loading", no "SFO".
-    static let waitingMessagePlain = "The trip can't start until the vehicle is fixed or replaced"
-    static let waitingStatusPlain = "Hub team informed"
+    /// Header, subtext, status label (agreed layout). Copy option B swaps "SFO team" for "hub team" —
+    /// pending Himadri on whether drivers know SFO.
+    static func waitingMessage(_ vehicle: String) -> String { "\(vehicle) failed and the SFO team will fix or change it" }
+    static func waitingMessagePlain(_ vehicle: String) -> String { "\(vehicle) failed and the hub team will fix or replace it" }
+    static let waitingStatus = "Waiting for a vehicle"
     static let passed = "Vehicle passed inspection"
     static let changedTitle = "Inspect the new vehicle"
     static func changedMessage(_ vehicle: String) -> String { "Vehicle changed to \(vehicle), inspect it before loading" }
@@ -64,10 +64,9 @@ struct V2Inspection {
     }
 
     static func waiting(vehicle: String, plain: Bool = false) -> V2NudgeItem {
-        V2NudgeItem(id: "inspection", title: failedTitle(vehicle),
-                    message: plain ? waitingMessagePlain : waitingMessage,
-                    action: "", onTap: {}, pending: plain ? waitingStatusPlain : waitingStatus,
-                    titleIcon: "LWarning")
+        V2NudgeItem(id: "inspection", title: title,
+                    message: plain ? waitingMessagePlain(vehicle) : waitingMessage(vehicle),
+                    action: "", onTap: {}, pending: waitingStatus)
     }
 
     static func nudge(vehicle: String, started: Bool, onTap: @escaping () -> Void) -> V2NudgeItem {

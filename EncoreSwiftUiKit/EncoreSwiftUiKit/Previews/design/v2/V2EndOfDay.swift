@@ -171,7 +171,7 @@ struct V2NudgeItem: Identifiable {
     var action: String
     var onTap: () -> Void
     /// Pending state (DP-8746: the vehicle failed, waiting for SFO): the link slot shows this status
-    /// instead, in grey so it can't pass for a link, and the card isn't tappable — nothing to do yet.
+    /// label with a clock, in the warning tone, and the card isn't tappable — nothing to do yet.
     var pending: String? = nil
     /// Pending state: the outcome's tone next to the title (the fail dialog's warning icon).
     var titleIcon: String? = nil
@@ -201,9 +201,9 @@ struct V2NudgeCard: View {
                 if let pending = item.pending {
                     HStack(spacing: Spacing.spacing4) {
                         EncoreIcon(iconName: "LClock", size: 20)
-                        Text(pending).v2Text(V2Font.body1)
+                        Text(pending).v2Label(V2Font.buttonMedium)
                     }
-                    .foregroundColor(HFColor.textSecondary)
+                    .foregroundColor(Color.encore("Warning/Main"))
                 } else {
                     HStack(spacing: Spacing.spacing4) {
                         Text(item.action).v2Label(V2Font.buttonMedium)
