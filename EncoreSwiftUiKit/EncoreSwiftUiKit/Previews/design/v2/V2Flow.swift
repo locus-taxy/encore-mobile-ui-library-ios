@@ -25,6 +25,8 @@ public struct V2Flow: View {
     /// Demo only: three more trips planned today (Figma "Home": 1 in transit, 3 pending dispatch).
     @State private var moreTripsDemo = false
     @State private var scrolledTripsDemo = false
+    /// Demo only: copy option B on the failed-inspection card (DP-8746).
+    @State private var plainWaitingCopy = false
     @Environment(\.v2Jump) private var jump
     /// DP-2956 — where the inbox was opened from (Back returns there), and its applied filter.
     @State private var inboxOrigin: V2Route = .home
@@ -796,7 +798,7 @@ public struct V2Flow: View {
         var items: [V2NudgeItem] = []
         if engine.inspection.status == .failed && engine.trip.status == .pendingDispatch
             && !engine.inspection.failNotice {
-            items.append(V2Inspection.waiting(vehicle: engine.inspection.vehicle))
+            items.append(V2Inspection.waiting(vehicle: engine.inspection.vehicle, plain: plainWaitingCopy))
         } else if engine.inspectionDue && engine.inspection.nudge == .dismissed {
             items.append(V2Inspection.nudge(vehicle: engine.inspection.vehicle,
                                             started: engine.inspection.started,
@@ -1270,7 +1272,7 @@ public struct V2Flow: View {
             }
         // DP-8746 — vehicle inspection before loading.
         case "insp-clockin", "insp-nudge", "insp-card", "insp-trip", "insp-checklist", "insp-continue",
-             "insp-failed", "insp-failed-home", "insp-failed-trip", "insp-changed", "insp-changed-card", "insp-passed", "insp-carousel":
+             "insp-failed", "insp-failed-home", "insp-failed-home-b", "insp-failed-trip", "insp-changed", "insp-changed-card", "insp-passed", "insp-carousel":
             engine.inspection.status = .pending
             router.setPage(.home)
             if demo != "insp-clockin" { engine.clockIn() }
@@ -1288,6 +1290,7 @@ public struct V2Flow: View {
                 engine.inspection.nudge = .dismissed
             case "insp-failed":   engine.inspection.status = .failed; engine.inspection.failNotice = true
             case "insp-failed-home": engine.inspection.status = .failed
+            case "insp-failed-home-b": engine.inspection.status = .failed; plainWaitingCopy = true
             case "insp-failed-trip": engine.inspection.status = .failed; router.setPage(.trip)
             case "insp-changed":  engine.inspection.status = .failed; changeVehicle()
             case "insp-changed-card":

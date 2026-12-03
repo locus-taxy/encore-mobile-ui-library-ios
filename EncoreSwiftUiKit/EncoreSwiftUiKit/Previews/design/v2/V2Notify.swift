@@ -678,7 +678,7 @@ struct V2PushPanel: View {
         ("Vehicle inspection (DP-8746)", [("insp-clockin", "Clock in → nudge"), ("insp-nudge", "Nudge on Home"),
                                    ("insp-card", "Not now → card"), ("insp-trip", "Trip: Start locked"),
                                    ("insp-checklist", "Checklist"), ("insp-continue", "Card, started"),
-                                   ("insp-failed", "Failed: result dialog"), ("insp-failed-home", "Failed: Home after Got it"),
+                                   ("insp-failed", "Failed: result dialog"), ("insp-failed-home", "Failed: Home after Got it (copy A)"), ("insp-failed-home-b", "Failed: Home after Got it (copy B)"),
                                    ("insp-failed-trip", "Failed: trip, Start on hold"),
                                    ("insp-changed", "Vehicle changed → nudge"), ("insp-changed-card", "Vehicle changed, Not now → card"), ("insp-passed", "Passed"),
                                    ("insp-carousel", "Three actions → carousel")]),

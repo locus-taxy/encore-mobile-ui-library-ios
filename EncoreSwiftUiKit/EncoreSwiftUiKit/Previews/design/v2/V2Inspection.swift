@@ -51,6 +51,9 @@ struct V2Inspection {
     /// The card after a fail, until the vehicle is fixed or changed — the lasting place for the wait.
     static let waitingMessage = "Loading is on hold until SFO fixes this vehicle or assigns a new one"
     static let waitingStatus = "Waiting for SFO"
+    /// Copy option B, in the driver's words (pending Himadri): no "loading", no "SFO".
+    static let waitingMessagePlain = "The trip can't start until the vehicle is fixed or replaced"
+    static let waitingStatusPlain = "Hub team informed"
     static let passed = "Vehicle passed inspection"
     static let changedTitle = "Inspect the new vehicle"
     static func changedMessage(_ vehicle: String) -> String { "Vehicle changed to \(vehicle), inspect it before loading" }
@@ -60,9 +63,11 @@ struct V2Inspection {
         !model.items.contains { $0.value == .choice(1) }
     }
 
-    static func waiting(vehicle: String) -> V2NudgeItem {
-        V2NudgeItem(id: "inspection", title: failedTitle(vehicle), message: waitingMessage,
-                    action: "", onTap: {}, pending: waitingStatus, titleIcon: "LWarning")
+    static func waiting(vehicle: String, plain: Bool = false) -> V2NudgeItem {
+        V2NudgeItem(id: "inspection", title: failedTitle(vehicle),
+                    message: plain ? waitingMessagePlain : waitingMessage,
+                    action: "", onTap: {}, pending: plain ? waitingStatusPlain : waitingStatus,
+                    titleIcon: "LWarning")
     }
 
     static func nudge(vehicle: String, started: Bool, onTap: @escaping () -> Void) -> V2NudgeItem {
