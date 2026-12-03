@@ -171,8 +171,10 @@ struct V2NudgeItem: Identifiable {
     var action: String
     var onTap: () -> Void
     /// Pending state (DP-8746: the vehicle failed, waiting for SFO): the link slot shows this status
-    /// instead, in the warning tone, and the card isn't tappable — nothing for the driver to do yet.
+    /// instead, in grey so it can't pass for a link, and the card isn't tappable — nothing to do yet.
     var pending: String? = nil
+    /// Pending state: the outcome's tone next to the title (the fail dialog's warning icon).
+    var titleIcon: String? = nil
 }
 
 struct V2NudgeCard: View {
@@ -182,9 +184,15 @@ struct V2NudgeCard: View {
         Button(action: item.onTap) {
             VStack(alignment: .leading, spacing: Spacing.spacing12) {
                 VStack(alignment: .leading, spacing: Spacing.spacing4) {
-                    Text(item.title)
-                        .v2Label(V2Font.sheetHeadline)
-                        .foregroundColor(HFColor.textPrimary)
+                    HStack(alignment: .center, spacing: Spacing.spacing8) {
+                        if let titleIcon = item.titleIcon {
+                            EncoreIcon(iconName: titleIcon, size: 20)
+                                .foregroundColor(Color.encore("Warning/Main"))
+                        }
+                        Text(item.title)
+                            .v2Label(V2Font.sheetHeadline)
+                            .foregroundColor(HFColor.textPrimary)
+                    }
                     Text(item.message)
                         .v2Text(V2Font.body1)
                         .foregroundColor(HFColor.textSecondary)
@@ -193,9 +201,9 @@ struct V2NudgeCard: View {
                 if let pending = item.pending {
                     HStack(spacing: Spacing.spacing4) {
                         EncoreIcon(iconName: "LClock", size: 20)
-                        Text(pending).v2Label(V2Font.buttonMedium)
+                        Text(pending).v2Text(V2Font.body1)
                     }
-                    .foregroundColor(Color.encore("Warning/Main"))
+                    .foregroundColor(HFColor.textSecondary)
                 } else {
                     HStack(spacing: Spacing.spacing4) {
                         Text(item.action).v2Label(V2Font.buttonMedium)
