@@ -54,6 +54,7 @@ struct V2Inspection {
     static func waitingMessage(_ vehicle: String) -> String { "\(vehicle) failed and the SFO team will fix or change it" }
     static func waitingMessagePlain(_ vehicle: String) -> String { "\(vehicle) failed and the hub team will fix or replace it" }
     static let waitingStatus = "Waiting for a vehicle"
+    static let waitingTitle = "Vehicle inspection failed"
     static let passed = "Vehicle passed inspection"
     static let changedTitle = "Inspect the new vehicle"
     static func changedMessage(_ vehicle: String) -> String { "Vehicle changed to \(vehicle), inspect it before loading" }
@@ -64,7 +65,7 @@ struct V2Inspection {
     }
 
     static func waiting(vehicle: String, plain: Bool = false) -> V2NudgeItem {
-        V2NudgeItem(id: "inspection", title: title,
+        V2NudgeItem(id: "inspection", title: waitingTitle,
                     message: plain ? waitingMessagePlain(vehicle) : waitingMessage(vehicle),
                     action: "", onTap: {}, pending: waitingStatus)
     }
