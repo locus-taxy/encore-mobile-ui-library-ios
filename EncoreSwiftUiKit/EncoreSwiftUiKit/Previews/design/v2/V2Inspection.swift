@@ -49,10 +49,8 @@ struct V2Inspection {
     static let failedReason = "On hold until the vehicle is fixed or changed"
     static let gotIt = "Got it"
     /// The card after a fail, until the vehicle is fixed or changed — the lasting place for the wait.
-    /// Header, subtext, status label (agreed layout). Copy option B swaps "SFO team" for "hub team" —
-    /// pending Himadri on whether drivers know SFO.
+    /// Header, subtext, status label (agreed 2026-12-03).
     static func waitingMessage(_ vehicle: String) -> String { "\(vehicle) failed and the SFO team will fix or change it" }
-    static func waitingMessagePlain(_ vehicle: String) -> String { "\(vehicle) failed and the hub team will fix or replace it" }
     static let waitingStatus = "Waiting for a vehicle"
     static let waitingTitle = "Vehicle inspection failed"
     static let passed = "Vehicle passed inspection"
@@ -64,9 +62,9 @@ struct V2Inspection {
         !model.items.contains { $0.value == .choice(1) }
     }
 
-    static func waiting(vehicle: String, plain: Bool = false) -> V2NudgeItem {
+    static func waiting(vehicle: String) -> V2NudgeItem {
         V2NudgeItem(id: "inspection", title: waitingTitle,
-                    message: plain ? waitingMessagePlain(vehicle) : waitingMessage(vehicle),
+                    message: waitingMessage(vehicle),
                     action: "", onTap: {}, pending: waitingStatus)
     }
 
