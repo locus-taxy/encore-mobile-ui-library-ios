@@ -59,6 +59,12 @@ public struct SlidingButtonView: View {
         .padding(Spacing.spacing4)
         .background(backgroundColor)
         .cornerRadius(Spacing.spacing8)
+        // Loading removes the thumb mid-drag without onEnded, so reset the drag here.
+        .onChange(of: isLoading) { _, loading in
+            guard loading else { return }
+            isDragging = false
+            thumbOffset = 0
+        }
     }
 
     private func thumb(progress: CGFloat) -> some View {
