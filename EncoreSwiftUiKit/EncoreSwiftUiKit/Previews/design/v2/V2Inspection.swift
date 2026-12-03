@@ -48,7 +48,7 @@ struct V2Inspection {
     /// Under the locked Start on the trip page — the twin of the end-of-day clock-out reason.
     static let startReason = "Inspect the vehicle to load this trip"
     /// Fail alert: same voice as the waiting card it hands over to.
-    static let failedTitle = "Vehicle failed inspection"
+    static let failedTitle = "Vehicle inspection failed"
     static func failedMessage(_ vehicle: String) -> String {
         "The issue with your vehicle \(vehicle) has been reported to the SFO team. Wait for further instructions."
     }
@@ -56,9 +56,9 @@ struct V2Inspection {
     static let gotIt = "Got it"
     /// The card after a fail, until the vehicle is fixed or changed — the lasting place for the wait.
     /// Header, subtext, status label (agreed 2026-12-03).
-    static func waitingMessage(_ vehicle: String) -> String { "The issue with your vehicle \(vehicle) has been reported to the SFO team. They will fix or replace it." }
+    static func waitingMessage(_ vehicle: String) -> String { "The issue with your vehicle \(vehicle) has been reported to the SFO team" }
     static let waitingStatus = "Wait for further instructions"
-    static let waitingTitle = "Vehicle failed inspection"
+    static let waitingTitle = "Vehicle inspection failed"
     static let passed = "Vehicle passed inspection"
     static let changedTitle = "Inspect the new vehicle"
     static func changedMessage(_ vehicle: String) -> String { "Vehicle changed to \(vehicle)" }
