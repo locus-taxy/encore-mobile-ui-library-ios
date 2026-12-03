@@ -71,7 +71,7 @@ struct V2ChecklistModel {
     var cta: String
     var items: [V2ChecklistItem]
     /// Footer caption while a starred item is still open.
-    var caption: String = "Finish mandatory (*) checklist items to complete task"
+    var caption: String? = "Finish mandatory (*) checklist items to complete task"
 
     /// Only the starred items gate the CTA — that is what the footer caption promises.
     var canSubmit: Bool { items.filter(\.mandatory).allSatisfy(\.isDone) }
@@ -194,7 +194,7 @@ struct V2ChecklistModel {
                                 help: "Test them before moving off the bay", field: yesNo),
                 V2ChecklistItem(id: "load", title: "Load area clean and dry?",
                                 help: "Nothing left from an earlier trip", field: yesNo),
-            ], caption: "Answer every item to submit")
+            ], caption: nil)
 
         case .scanTask:
             // Scanning has its own surface; it never opens a checklist.
