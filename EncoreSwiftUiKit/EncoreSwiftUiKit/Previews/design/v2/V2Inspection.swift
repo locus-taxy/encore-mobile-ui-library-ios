@@ -50,13 +50,13 @@ struct V2Inspection {
     /// Fail alert: same voice as the waiting card it hands over to.
     static let failedTitle = "Vehicle failed inspection"
     static func failedMessage(_ vehicle: String) -> String {
-        "The issue with your vehicle \(vehicle) has been reported to the SFO team. Wait for further instructions"
+        "The issue with your vehicle \(vehicle) has been reported to the SFO team. Wait for further instructions."
     }
     static let failedReason = "On hold until the vehicle is fixed or changed"
     static let gotIt = "Got it"
     /// The card after a fail, until the vehicle is fixed or changed — the lasting place for the wait.
     /// Header, subtext, status label (agreed 2026-12-03).
-    static func waitingMessage(_ vehicle: String) -> String { "The issue with your vehicle \(vehicle) has been reported to the SFO team. They will fix or replace it" }
+    static func waitingMessage(_ vehicle: String) -> String { "The issue with your vehicle \(vehicle) has been reported to the SFO team. They will fix or replace it." }
     static let waitingStatus = "Wait for further instructions"
     static let waitingTitle = "Vehicle failed inspection"
     static let passed = "Vehicle passed inspection"
