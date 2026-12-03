@@ -49,7 +49,7 @@ struct V2Inspection {
     }
     /// Dialog line: the title already says "Inspect", so the line adds what's at stake.
     static func dialogMessage(_ vehicle: String?) -> String {
-        vehicle.map { "\($0) must pass before you can start working" } ?? "The vehicle must pass before you can start working"
+        vehicle.map { "Vehicle \($0) must pass before you can start working" } ?? "The vehicle must pass before you can start working"
     }
     static let resumeMessage = "Answer the remaining items to start working"
     static let laterLabel = "Not now"
