@@ -43,15 +43,15 @@ struct V2Inspection {
 
     static let title = "Vehicle inspection"
     static let dialogTitle = "Inspect the vehicle"
-    /// Card line (its title is the noun "Vehicle inspection", so the verb lives here).
+    /// Card line: same as the dialog line, so the card behind the nudge says the same thing.
     static func message(_ vehicle: String?) -> String {
-        vehicle.map { "Inspect vehicle <\($0)> to start working" } ?? "Inspect the vehicle to start working"
+        dialogMessage(vehicle)
     }
     /// Dialog line: the title already says "Inspect", so the line adds what's at stake.
     static func dialogMessage(_ vehicle: String?) -> String {
         vehicle.map { "Vehicle <\($0)> must pass before you can start working" } ?? "The vehicle must pass before you can start working"
     }
-    static let resumeMessage = "Answer the remaining items to start working"
+    static let resumeMessage = "Finish the inspection to start working"
     static let laterLabel = "Not now"
     /// Under the locked Start on the trip page — the twin of the end-of-day clock-out reason.
     static let startReason = "Inspect the vehicle to start working"
@@ -70,7 +70,7 @@ struct V2Inspection {
     }
     static let waitingStatus = "Wait for further instructions"
     static let waitingTitle = "Vehicle inspection failed"
-    static let passed = "Vehicle passed inspection"
+    static let passed = "Vehicle inspection completed"
     static let changedTitle = "Inspect the new vehicle"
     static func changedMessage(_ vehicle: String?) -> String {
         vehicle.map { "Vehicle changed to <\($0)>" } ?? "Your vehicle has been changed"
