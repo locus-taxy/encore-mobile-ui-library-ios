@@ -146,6 +146,9 @@ public struct V2Flow: View {
             V2LoadingPage(copy: "Loading the app...") {
                 router.setPage(.home)
                 V2Motion.txSurface { session = .signedIn }
+                // DP-10473: the app closed before Got it on the last trip summary, so the nudge never
+                // showed. It shows now, as long as the checklist isn't submitted.
+                showEndOfDayNudgeIfNeverShown()
             }
             .transition(.opacity)
         case .signedIn:
@@ -685,10 +688,16 @@ public struct V2Flow: View {
         V2Motion.txSurface { router.dismissModal() }
         toast.show("Trip \(trip.seq) completed")
         // DP-10473: the last work is done → nudge the end-of-day checklist once the sheet has gone.
-        if engine.eodDue, engine.eod.nudge == .hidden {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
-                withAnimation(V2Motion.reflow) { engine.eod.nudge = .showing }
-            }
+        showEndOfDayNudgeIfNeverShown()
+    }
+
+    /// The first nudge, on whichever comes first: Got it on the last trip summary, or the next app open
+    /// when the app closed before Got it. `.hidden` = never shown; after that the reminder (R) owns it.
+    private func showEndOfDayNudgeIfNeverShown() {
+        guard engine.eodDue, engine.eod.nudge == .hidden else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+            guard engine.eodDue, engine.eod.nudge == .hidden else { return }
+            withAnimation(V2Motion.reflow) { engine.eod.nudge = .showing }
         }
     }
 
@@ -1140,13 +1149,15 @@ public struct V2Flow: View {
         // Every stop resolved, End trip enabled (106).
         // DP-10473 — end-of-day checklist before clock-out.
         case "eod-nudge", "eod-card", "eod-continue", "eod-checklist", "eod-done", "eod-forced",
-             "eod-outsourced", "eod-trip", "eod-delivery", "eod-carousel", "eod-reminded":
+             "eod-outsourced", "eod-trip", "eod-delivery", "eod-carousel", "eod-reminded", "eod-reopen":
             engine.clockIn(); engine.startTrip()
             runBoardTrip()
             engine.endTrip()
             router.setPage(.home)
             switch demo {
             case "eod-nudge":   engine.eod.nudge = .showing
+            // App closed on the trip summary, before Got it → next open: loading, then Home + the nudge.
+            case "eod-reopen":  session = .loadingApp
             case "eod-trip":    engine.eod.nudge = .showing; router.setPage(.trip)
             case "eod-carousel": engine.eod.nudge = .dismissed; carouselDemo = true
             case "eod-reminded": engine.eod.nudge = .showing; engine.eod.draft = {
