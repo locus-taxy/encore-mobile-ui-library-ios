@@ -143,7 +143,7 @@ struct V2ChecklistModel {
                                          notice: "Dummy data. The failure checklist is defined by the client.",
                                          buttonCTA: true, items: [
                 V2ChecklistItem(id: "action", title: "Why did this task fail",
-                                help: V2FailAction.locksAnswer ? "The action tapped. Close and start again to change it"
+                                help: V2FailAction.locksAnswer ? "Read only. To change it, go back and tap the other action"
                                     : "Preselected from the action tapped. Switch it if needed",
                                 field: .tree(actions.map(\.label), actions.map(\.reasons)),
                                 value: .tree(picked, nil),
