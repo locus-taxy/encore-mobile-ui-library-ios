@@ -138,7 +138,8 @@ struct V2ChecklistModel {
             // an action that asks for it (Service refused). Items after the first are dummy data.
             let actions = V2FailAction.configured
             let picked = actions.firstIndex(of: action!) ?? 0
-            var model = V2ChecklistModel(title: action!.label, cta: "Mark failed",
+            // IKEA's ask: filled before the call, so the CTA moves on to the call sheet, nothing fails yet.
+            var model = V2ChecklistModel(title: action!.label, cta: V2Rcmp.checklistFirst ? "Next" : "Mark failed",
                                          notice: "Dummy data. The failure checklist is defined by the client.",
                                          buttonCTA: true, items: [
                 V2ChecklistItem(id: "action", title: "Why did this task fail",

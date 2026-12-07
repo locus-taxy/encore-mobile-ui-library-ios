@@ -20,6 +20,9 @@ enum V2Rcmp {
     static var isConfigured: Bool { contactPhone != nil }
     /// IKEA process (2 Dec): fail action → compulsory call → support says fail → failure checklist.
     static var callFirst: Bool { V2Variant.isOn(.rcmpNudge) && isConfigured }
+    /// IKEA's ask (4 Dec): failure checklist → call → fail straight away, or continue.
+    /// Design proposed (default): call → failure checklist only when support says fail.
+    static let checklistFirst = ProcessInfo.processInfo.environment["POC_ORDER"] == "checklist"
 }
 
 // MARK: Option 1 — banner on the failure checklist
