@@ -519,15 +519,14 @@ struct V2TaskDetailSheet: View {
                                               onMarkFailed: onMarkFailed))
             // DP-9877 on DP-9789's slot: once the outcome is recorded, the slot holds the remark in place
             // of Task notes (the delivery instruction no longer applies). Frame 04: title, no icon.
-            if let remark = task.remark {
-                // The action tapped is the header (Service failed / Service refused). The body is the
-                // remark the rider writes in the failure checklist: lorem ipsum until it is captured.
-                // No action (scan first): no header, the remark text as is.
-                let action = V2FailAction.configured.first {
-                    remark == $0.label || remark.hasPrefix($0.label + ".")
-                }
-                let body = action == nil ? remark : V2RcmpNudge.checklistRemark
-                V2InstructionBanner(title: action?.label, text: body, showsIcon: false, tone: .error)
+            // The action tapped is the header (Service failed / Service refused). The body is the remark
+            // the rider writes in the failure checklist: lorem ipsum until it is captured.
+            // No action (scan first, flows 8 and 9): no remark; the HU card already shows the exception.
+            if let remark = task.remark,
+               let action = V2FailAction.configured.first(where: {
+                   remark == $0.label || remark.hasPrefix($0.label + ".") }) {
+                let body = V2RcmpNudge.checklistRemark
+                V2InstructionBanner(title: action.label, text: body, showsIcon: false, tone: .error)
                     .padding(.horizontal, V2Space.headerInset)
                     .padding(.bottom, V2Space.headerInsetBottom)
                     .fixedSize(horizontal: false, vertical: true)
