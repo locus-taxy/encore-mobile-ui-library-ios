@@ -185,7 +185,11 @@ extension V2Task {
             headline: husLabel,
             reason: status == .cancelled
                 ? cancellationReason.map { V2ReasonSlot(label: "Cancellation Reason", value: $0) } : nil,
+            // Task type → delivery mode → the rest, so ATL sits in the same place on every card.
             tags: [V2ChipSlot("identifier") { V2TaskIdentifierChip(kind: kind) }]
+                + (!authorityToLeave ? [] : [V2ChipSlot("atl") {
+                    HFPillChip(text: "Authority to leave", bg: HFColor.infoBg, fg: HFColor.infoText, dot: false)
+                }])
                 + tags.map { tag in
                     V2ChipSlot("tag-\(tag)") {
                         HFPillChip(text: tag, bg: HFColor.screen, fg: HFColor.textSecondary, dot: false)
@@ -224,6 +228,11 @@ extension V2Task {
                 V2ChipSlot("status") { V2TaskStatusChip(status: status) }
             ],
             address: V2Address(headline: contactName ?? fallbackTitle, subtext: contactSub ?? ""),
+            // ATL as the same info-tint tag the card carries, under the address (Figma 10374:390537,
+            // updated 26 Nov). It is a property of the order, not a note, so it stays out of Task notes.
+            tags: !authorityToLeave || clubbed != nil ? [] : [V2ChipSlot("atl") {
+                HFPillChip(text: "Authority to leave", bg: HFColor.infoBg, fg: HFColor.infoText, dot: false)
+            }],
             actions: status.isTerminal ? [] : actions)
     }
 }

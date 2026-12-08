@@ -253,7 +253,8 @@ struct V2RcmpNudge: Equatable {
     /// Himadri's flows 2, 5, 7, 9: the action and any HU exceptions, then the rider's choice after the call.
     static func continuedRemark(_ action: String?, exceptions: Int = 0) -> String {
         let head = [action, exceptions > 0 ? "HU exception (\(exceptions))" : nil].compactMap { $0 }
-        return (head.isEmpty ? "" : head.joined(separator: ". ") + "\n") + "Continued delivery after the call"
+        // DP-9789 slot: one paragraph, items end with a full stop, cut between items at 2 lines.
+        return (head + ["Continued delivery after the call"]).map { $0 + "." }.joined(separator: " ")
     }
     let target: V2RcmpTarget
     var phase: V2RcmpPhase = .prompt
