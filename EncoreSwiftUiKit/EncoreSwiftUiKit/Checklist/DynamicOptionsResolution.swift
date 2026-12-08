@@ -74,7 +74,8 @@ extension ChecklistItem {
             possibleValues: possibleValues,
             allowedValues: values,
             additionalOptions: additionalOptions,
-            optionsSource: optionsSource
+            optionsSource: optionsSource,
+            readOnly: readOnly
         )
     }
 }
