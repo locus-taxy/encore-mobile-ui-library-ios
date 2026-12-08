@@ -520,12 +520,20 @@ struct V2TaskDetailSheet: View {
             // DP-9877 on DP-9789's slot: once the outcome is recorded, the slot holds the remark in place
             // of Task notes (the delivery instruction no longer applies). Frame 04: title, no icon.
             if let remark = task.remark {
-                V2InstructionBanner(title: "Remark", text: remark, showsIcon: false, tone: .error)
+                // The action tapped is the header (Service failed / Service refused). The body is the
+                // remark the rider writes in the failure checklist: lorem ipsum until it is captured.
+                // No action (scan first): no header, the remark text as is.
+                let action = V2FailAction.configured.first {
+                    remark == $0.label || remark.hasPrefix($0.label + ".")
+                }
+                let body = action == nil ? remark : V2RcmpNudge.checklistRemark
+                V2InstructionBanner(title: action?.label, text: body, showsIcon: false, tone: .error)
                     .padding(.horizontal, V2Space.headerInset)
                     .padding(.bottom, V2Space.headerInsetBottom)
                     .fixedSize(horizontal: false, vertical: true)
-            } else {
+            } else if !V2Variant.isOn(.rcmpNudge) {
                 // DP-9789: one info slot for everything the driver should know (V2Info.swift).
+                // Not drawn in the RCMP states: Task notes aren't part of this flow.
                 V2InfoSlot(title: task.infoTitle, sections: task.infoSections,
                            baseline: task.instruction, onViewAll: onInfo)
             }
@@ -701,7 +709,7 @@ struct V2InstructionBanner: View {
                                 Color.clear.preference(key: V2HeightKey.self, value: g.size.height)
                             }), alignment: .topLeading)
                     .onPreferenceChange(V2HeightKey.self) { fullHeight = $0 }
-                } else {
+                } else if !text.isEmpty {
                     Text(text)
                         .v2Text(V2Font.body1)
                         .lineLimit(detail == nil ? 2 : 1)

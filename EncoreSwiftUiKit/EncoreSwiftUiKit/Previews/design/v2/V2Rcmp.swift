@@ -249,6 +249,8 @@ struct V2RcmpTarget: Equatable { let stop: Int; let task: Int }
 
 struct V2RcmpNudge: Equatable {
     /// Legacy option 1–4 demos only: a reason typed before the call.
+    /// The Remarks answer from the failure checklist, shown under the action on the task (dummy).
+    static let checklistRemark = "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor."
     static let placeholderReason = "[Reason] Lorem ipsum dolor sit amet, adipiscing elit. Sed do eiusmod tempor."
     /// Himadri's flows 2, 5, 7, 9: the action and any HU exceptions, then the rider's choice after the call.
     static func continuedRemark(_ action: String?, exceptions: Int = 0) -> String {

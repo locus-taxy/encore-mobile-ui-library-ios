@@ -149,8 +149,7 @@ enum V2InfoMode {
 
     static var current: V2InfoMode {
         if V2Variant.isOn(.infoInline) { return .inline }
-        // DP-9877 builds on the DP-9789 slot, so the RCMP states show it too.
-        if V2Variant.isOn(.infoSheet) || V2Variant.isOn(.rcmpNudge) { return .preview }
+        if V2Variant.isOn(.infoSheet) { return .preview }
         if V2Variant.isOn(.infoCollapse) { return .collapsible }
         return .baseline
     }
