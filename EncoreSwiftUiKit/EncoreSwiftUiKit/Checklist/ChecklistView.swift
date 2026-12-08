@@ -255,7 +255,7 @@ struct ChecklistItemRenderer: View {
                         stateManager.updateValue(key: item.key, value: index)
                     },
                     isRequired: item.isRequired,
-                    readOnly: item.readOnly == true
+                    readOnly: item.readOnly == true && item.format == .singleChoice
                 )
             }
 
