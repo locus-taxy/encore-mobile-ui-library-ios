@@ -41,6 +41,9 @@ public class ChecklistStateManager: ObservableObject {
                 stateMap[item.key] = seeded
             }
             validationMap[item.key] = validateItem(key: item.key, value: seeded)
+            if !Self.optionKeys(item).isEmpty {
+                syncedKeys.insert(item.key)
+            }
         }
     }
 
