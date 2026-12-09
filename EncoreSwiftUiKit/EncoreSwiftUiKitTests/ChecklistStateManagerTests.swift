@@ -177,6 +177,12 @@ final class ChecklistStateManagerTests: XCTestCase {
         XCTAssertEqual(sm.getValue(key: "sub") as? Int, 1)
     }
 
+    func testTemplateFallbackOptionsAreNotABaselineForARestoredDynamicIndex() {
+        let sm = ChecklistStateManager(items: [sub([late, vehicle, other])], initialValues: ["sub": 0], optionsResolved: false)
+        sm.updateItems([sub([other, late])])
+        XCTAssertEqual(sm.getValue(key: "sub") as? Int, 0)
+    }
+
     func testRestoredDynamicIndexOutOfRangeIsCleared() {
         let sm = ChecklistStateManager(items: [sub([])], initialValues: ["sub": 2])
         sm.updateItems([sub([late, vehicle])])

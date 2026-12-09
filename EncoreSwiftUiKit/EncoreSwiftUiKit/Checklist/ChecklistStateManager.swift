@@ -31,7 +31,8 @@ public class ChecklistStateManager: ObservableObject {
     public init(
         items: [ChecklistItem],
         initialValues: [String: Any] = [:],
-        onValueChange: (([String: Any]) -> Void)? = nil
+        onValueChange: (([String: Any]) -> Void)? = nil,
+        optionsResolved: Bool = true
     ) {
         self.items = items
         self.onValueChange = onValueChange
@@ -41,7 +42,8 @@ public class ChecklistStateManager: ObservableObject {
                 stateMap[item.key] = seeded
             }
             validationMap[item.key] = validateItem(key: item.key, value: seeded)
-            if !Self.optionKeys(item).isEmpty {
+            let pending = !optionsResolved && item.format == .singleChoiceDynamic
+            if !Self.optionKeys(item).isEmpty, !pending {
                 syncedKeys.insert(item.key)
             }
         }

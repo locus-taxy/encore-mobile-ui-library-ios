@@ -40,7 +40,7 @@ final class ChecklistTemplateDriver: ObservableObject {
         self.evaluator = evaluator
         self.onValueChanged = onValueChanged
         self.onDynamicOptionsUnresolved = onDynamicOptionsUnresolved
-        self.stateManager = ChecklistStateManager(items: template.allItems, initialValues: initialValues)
+        self.stateManager = ChecklistStateManager(items: template.allItems, initialValues: initialValues, optionsResolved: false)
 
         // ----- Ordered launch (HLD §5.7 restore rule + §9). onKeyChange is set AFTER this block, so
         // the out-of-bounds clears below are pure setters (no orchestration mid-launch). -----
