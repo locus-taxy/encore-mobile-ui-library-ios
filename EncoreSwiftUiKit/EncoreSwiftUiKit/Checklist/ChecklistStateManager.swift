@@ -46,12 +46,18 @@ public class ChecklistStateManager: ObservableObject {
 
     /// Updates the items list while preserving existing state values.
     public func updateItems(_ newItems: [ChecklistItem]) {
-        let oldKeys = Set(items.map(\.key))
+        let oldItemsByKey = Dictionary(items.map { ($0.key, $0) }, uniquingKeysWith: { first, _ in first })
+        let oldKeys = Set(oldItemsByKey.keys)
         let newKeys = Set(newItems.map(\.key))
+
+        items = newItems
 
         // Re-validate existing items in case their properties changed
         let existingKeys = oldKeys.intersection(newKeys)
         for key in existingKeys {
+            if let old = oldItemsByKey[key], let new = newItems.first(where: { $0.key == key }) {
+                remapSingleChoice(old: old, new: new)
+            }
             let currentValue = stateMap[key]
             validationMap[key] = validateItem(key: key, value: currentValue)
         }
@@ -61,8 +67,26 @@ public class ChecklistStateManager: ObservableObject {
         for key in addedKeys {
             validationMap[key] = validateItem(key: key, value: nil)
         }
+    }
 
-        items = newItems
+    private func remapSingleChoice(old: ChecklistItem, new: ChecklistItem) {
+        guard new.format == .singleChoice || new.format == .singleChoiceDynamic else { return }
+        let oldKeys = Self.optionKeys(old)
+        let newKeys = Self.optionKeys(new)
+        guard oldKeys != newKeys, let index = stateMap[new.key] as? Int else { return }
+        let optionKey = oldKeys.indices.contains(index) ? oldKeys[index] : nil
+        if let optionKey, let remapped = newKeys.firstIndex(of: optionKey) {
+            stateMap[new.key] = remapped
+        } else {
+            stateMap.removeValue(forKey: new.key)
+        }
+    }
+
+    private static func optionKeys(_ item: ChecklistItem) -> [String] {
+        if let allowed = item.allowedValues, !allowed.isEmpty {
+            return allowed.map(\.key)
+        }
+        return item.possibleValues ?? []
     }
 
     /// Updates the value for a specific item and validates it.

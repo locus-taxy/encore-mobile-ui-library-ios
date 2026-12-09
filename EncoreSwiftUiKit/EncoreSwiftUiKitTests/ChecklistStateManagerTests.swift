@@ -130,4 +130,33 @@ final class ChecklistStateManagerTests: XCTestCase {
         let sm = ChecklistStateManager(items: [item("x", format: .textField)])
         XCTAssertFalse(sm.isAnswered(key: "nonexistent"))
     }
+
+    private func reason(_ options: [ChecklistPossibleValue]) -> ChecklistItem {
+        ChecklistItem(key: "reason", item: "Reason", format: .singleChoice, allowedValues: options, readOnly: true)
+    }
+
+    private let late = ChecklistPossibleValue(key: "LATE", displayText: "Late")
+    private let vehicle = ChecklistPossibleValue(key: "VEHICLE", displayText: "Vehicle issue")
+    private let other = ChecklistPossibleValue(key: "OTHER", displayText: "Other")
+
+    func testReorderedOptionsKeepTheSameOptionSelected() {
+        let sm = ChecklistStateManager(items: [reason([late, vehicle])])
+        sm.updateValue(key: "reason", value: 0)
+        sm.updateItems([reason([vehicle, late])])
+        XCTAssertEqual(sm.getValue(key: "reason") as? Int, 1)
+    }
+
+    func testRemovedOptionClearsTheSelection() {
+        let sm = ChecklistStateManager(items: [reason([late, vehicle])])
+        sm.updateValue(key: "reason", value: 0)
+        sm.updateItems([reason([vehicle, other])])
+        XCTAssertNil(sm.getValue(key: "reason"))
+    }
+
+    func testUnchangedOptionsKeepTheSelection() {
+        let sm = ChecklistStateManager(items: [reason([late, vehicle])])
+        sm.updateValue(key: "reason", value: 1)
+        sm.updateItems([reason([late, vehicle])])
+        XCTAssertEqual(sm.getValue(key: "reason") as? Int, 1)
+    }
 }
