@@ -26,6 +26,8 @@ public class ChecklistStateManager: ObservableObject {
     /// orchestration for the changed controller. Nil for plain `ChecklistView` usage.
     public var onKeyChange: ((String) -> Void)?
 
+    private var syncedKeys: Set<String> = []
+
     public init(
         items: [ChecklistItem],
         initialValues: [String: Any] = [:],
@@ -54,9 +56,10 @@ public class ChecklistStateManager: ObservableObject {
 
         // Re-validate existing items in case their properties changed
         let existingKeys = oldKeys.intersection(newKeys)
+        var remapped = false
         for key in existingKeys {
             if let old = oldItemsByKey[key], let new = newItems.first(where: { $0.key == key }) {
-                remapSingleChoice(old: old, new: new)
+                remapped = remapSingleChoice(old: old, new: new) || remapped
             }
             let currentValue = stateMap[key]
             validationMap[key] = validateItem(key: key, value: currentValue)
@@ -67,19 +70,34 @@ public class ChecklistStateManager: ObservableObject {
         for key in addedKeys {
             validationMap[key] = validateItem(key: key, value: nil)
         }
+        syncedKeys.formUnion(newKeys)
+        if remapped {
+            onValueChange?(stateMap)
+        }
     }
 
-    private func remapSingleChoice(old: ChecklistItem, new: ChecklistItem) {
-        guard new.format == .singleChoice || new.format == .singleChoiceDynamic else { return }
+    private func remapSingleChoice(old: ChecklistItem, new: ChecklistItem) -> Bool {
+        guard new.format == .singleChoice || new.format == .singleChoiceDynamic,
+              let index = stateMap[new.key] as? Int else { return false }
         let oldKeys = Self.optionKeys(old)
         let newKeys = Self.optionKeys(new)
-        guard oldKeys != newKeys, let index = stateMap[new.key] as? Int else { return }
-        let optionKey = oldKeys.indices.contains(index) ? oldKeys[index] : nil
-        if let optionKey, let remapped = newKeys.firstIndex(of: optionKey) {
-            stateMap[new.key] = remapped
+        let unresolvedBaseline = oldKeys.isEmpty || (new.format == .singleChoiceDynamic && !syncedKeys.contains(new.key))
+        let next: Int?
+        if unresolvedBaseline {
+            next = newKeys.indices.contains(index) ? index : nil
+        } else if oldKeys == newKeys {
+            return false
+        } else {
+            let optionKey = oldKeys.indices.contains(index) ? oldKeys[index] : nil
+            next = optionKey.flatMap { newKeys.firstIndex(of: $0) }
+        }
+        guard next != index else { return false }
+        if let next {
+            stateMap[new.key] = next
         } else {
             stateMap.removeValue(forKey: new.key)
         }
+        return true
     }
 
     private static func optionKeys(_ item: ChecklistItem) -> [String] {
