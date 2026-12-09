@@ -15,6 +15,7 @@ public struct DropdownChoiceCheckListItem: View {
     let placeholder: String
     let onCommit: (Set<Int>) -> Void
     let isRequired: Bool
+    let readOnly: Bool
 
     @State private var selection: Set<Int>
     @State private var isOpen = false
@@ -30,7 +31,8 @@ public struct DropdownChoiceCheckListItem: View {
         initialSelection: Set<Int>,
         placeholder: String = "Select",
         onCommit: @escaping (Set<Int>) -> Void,
-        isRequired: Bool
+        isRequired: Bool,
+        readOnly: Bool = false
     ) {
         self.title = title
         self.helperText = helperText
@@ -42,6 +44,7 @@ public struct DropdownChoiceCheckListItem: View {
         self.placeholder = placeholder
         self.onCommit = onCommit
         self.isRequired = isRequired
+        self.readOnly = readOnly
         self._selection = State(initialValue: initialSelection)
     }
 
@@ -67,13 +70,18 @@ public struct DropdownChoiceCheckListItem: View {
             )
 
             EncoreDropdownField(summary: summary, placeholder: placeholder, isOpen: isOpen)
-                .onTapGesture { isOpen = true }
+                .onTapGesture {
+                    if !readOnly {
+                        isOpen = true
+                    }
+                }
                 .encoreDropdown(
                     isPresented: $isOpen,
                     options: options,
                     mode: mode,
                     selectedIndices: selection,
                     onCommit: { newSelection in
+                        guard !readOnly else { return }
                         selection = newSelection
                         onCommit(newSelection)
                     }

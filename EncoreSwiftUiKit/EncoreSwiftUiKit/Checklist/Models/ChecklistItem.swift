@@ -23,6 +23,7 @@ public struct ChecklistItem: Codable, Identifiable, Equatable {
     /// For SINGLE_CHOICE_DYNAMIC: the expression whose evaluation yields this item's options
     /// (HLD §9). nil for every other format. Resolved options land in `allowedValues`.
     public let optionsSource: OptionsSource?
+    public let readOnly: Bool?
 
     /// Conformance to Identifiable using key
     public var id: String {
@@ -43,7 +44,8 @@ public struct ChecklistItem: Codable, Identifiable, Equatable {
         possibleValues: [String]? = nil,
         allowedValues: [ChecklistPossibleValue]? = nil,
         additionalOptions: [String: String]? = nil,
-        optionsSource: OptionsSource? = nil
+        optionsSource: OptionsSource? = nil,
+        readOnly: Bool? = nil
     ) {
         self.key = key
         self.item = item
@@ -54,5 +56,6 @@ public struct ChecklistItem: Codable, Identifiable, Equatable {
         self.allowedValues = allowedValues
         self.additionalOptions = additionalOptions
         self.optionsSource = optionsSource
+        self.readOnly = readOnly
     }
 }

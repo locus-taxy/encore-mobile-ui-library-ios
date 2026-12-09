@@ -240,7 +240,8 @@ struct ChecklistItemRenderer: View {
                     onCommit: { selection in
                         stateManager.updateValue(key: item.key, value: selection.first ?? -1)
                     },
-                    isRequired: item.isRequired
+                    isRequired: item.isRequired,
+                    readOnly: item.readOnly == true && item.format == .singleChoice && options.indices.contains(currentValue)
                 )
             } else {
                 SingleChoiceCheckListItem(
@@ -254,7 +255,8 @@ struct ChecklistItemRenderer: View {
                     onSelectionChange: { index, _ in
                         stateManager.updateValue(key: item.key, value: index)
                     },
-                    isRequired: item.isRequired
+                    isRequired: item.isRequired,
+                    readOnly: item.readOnly == true && item.format == .singleChoice && options.indices.contains(currentValue)
                 )
             }
 

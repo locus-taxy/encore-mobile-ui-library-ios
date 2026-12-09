@@ -26,10 +26,13 @@ public class ChecklistStateManager: ObservableObject {
     /// orchestration for the changed controller. Nil for plain `ChecklistView` usage.
     public var onKeyChange: ((String) -> Void)?
 
+    private var syncedKeys: Set<String> = []
+
     public init(
         items: [ChecklistItem],
         initialValues: [String: Any] = [:],
-        onValueChange: (([String: Any]) -> Void)? = nil
+        onValueChange: (([String: Any]) -> Void)? = nil,
+        optionsResolved: Bool = true
     ) {
         self.items = items
         self.onValueChange = onValueChange
@@ -39,6 +42,10 @@ public class ChecklistStateManager: ObservableObject {
                 stateMap[item.key] = seeded
             }
             validationMap[item.key] = validateItem(key: item.key, value: seeded)
+            let pending = !optionsResolved && item.format == .singleChoiceDynamic
+            if !Self.optionKeys(item).isEmpty, !pending {
+                syncedKeys.insert(item.key)
+            }
         }
     }
 
@@ -46,12 +53,19 @@ public class ChecklistStateManager: ObservableObject {
 
     /// Updates the items list while preserving existing state values.
     public func updateItems(_ newItems: [ChecklistItem]) {
-        let oldKeys = Set(items.map(\.key))
+        let oldItemsByKey = Dictionary(items.map { ($0.key, $0) }, uniquingKeysWith: { first, _ in first })
+        let oldKeys = Set(oldItemsByKey.keys)
         let newKeys = Set(newItems.map(\.key))
+
+        items = newItems
 
         // Re-validate existing items in case their properties changed
         let existingKeys = oldKeys.intersection(newKeys)
+        var remapped = false
         for key in existingKeys {
+            if let old = oldItemsByKey[key], let new = newItems.first(where: { $0.key == key }) {
+                remapped = remapSingleChoice(old: old, new: new) || remapped
+            }
             let currentValue = stateMap[key]
             validationMap[key] = validateItem(key: key, value: currentValue)
         }
@@ -61,8 +75,41 @@ public class ChecklistStateManager: ObservableObject {
         for key in addedKeys {
             validationMap[key] = validateItem(key: key, value: nil)
         }
+        syncedKeys.formUnion(newKeys)
+        if remapped {
+            onValueChange?(stateMap)
+        }
+    }
 
-        items = newItems
+    private func remapSingleChoice(old: ChecklistItem, new: ChecklistItem) -> Bool {
+        guard new.format == .singleChoice || new.format == .singleChoiceDynamic,
+              let index = stateMap[new.key] as? Int else { return false }
+        let oldKeys = Self.optionKeys(old)
+        let newKeys = Self.optionKeys(new)
+        let unresolvedBaseline = oldKeys.isEmpty || (new.format == .singleChoiceDynamic && !syncedKeys.contains(new.key))
+        let next: Int?
+        if unresolvedBaseline {
+            next = newKeys.indices.contains(index) ? index : nil
+        } else if oldKeys == newKeys {
+            return false
+        } else {
+            let optionKey = oldKeys.indices.contains(index) ? oldKeys[index] : nil
+            next = optionKey.flatMap { newKeys.firstIndex(of: $0) }
+        }
+        guard next != index else { return false }
+        if let next {
+            stateMap[new.key] = next
+        } else {
+            stateMap.removeValue(forKey: new.key)
+        }
+        return true
+    }
+
+    private static func optionKeys(_ item: ChecklistItem) -> [String] {
+        if let allowed = item.allowedValues, !allowed.isEmpty {
+            return allowed.map(\.key)
+        }
+        return item.possibleValues ?? []
     }
 
     /// Updates the value for a specific item and validates it.

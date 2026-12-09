@@ -6,15 +6,18 @@ import SwiftUI
 public struct SingleChoiceView: View {
     let options: [String]
     let selectedIndex: Int
+    let readOnly: Bool
     var onCheckedChange: (Int, Bool) -> Void
 
     public init(
         options: [String],
         selectedIndex: Int,
+        readOnly: Bool = false,
         onCheckedChange: @escaping (Int, Bool) -> Void = { _, _ in }
     ) {
         self.options = options
         self.selectedIndex = selectedIndex
+        self.readOnly = readOnly
         self.onCheckedChange = onCheckedChange
     }
 
@@ -24,6 +27,8 @@ public struct SingleChoiceView: View {
                 SingleChoiceOptionRow(
                     option: option,
                     isSelected: selectedIndex == index,
+                    isEnabled: !readOnly || selectedIndex == index,
+                    isInteractive: !readOnly,
                     onCheckedChange: { checked in
                         onCheckedChange(index, checked)
                     }
@@ -37,6 +42,8 @@ public struct SingleChoiceView: View {
 struct SingleChoiceOptionRow: View {
     let option: String
     let isSelected: Bool
+    var isEnabled: Bool = true
+    var isInteractive: Bool = true
     let onCheckedChange: (Bool) -> Void
 
     var body: some View {
@@ -54,7 +61,7 @@ struct SingleChoiceOptionRow: View {
                     .frame(width: 20, height: 20)
                 } else {
                     Circle()
-                        .strokeBorder(Color.encore("Text/Secondary"), lineWidth: 1.67)
+                        .strokeBorder(Color.encore(isEnabled ? "Text/Secondary" : "Action/DisabledBackground"), lineWidth: 1.67)
                         .frame(width: 20, height: 20)
                 }
             }
@@ -62,7 +69,7 @@ struct SingleChoiceOptionRow: View {
 
             Text(option)
                 .typography(Typography.body1)
-                .foregroundColor(Color.encore("Text/Primary"))
+                .foregroundColor(Color.encore(isEnabled ? "Text/Primary" : "Text/Disabled"))
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.leading, -8)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -71,6 +78,7 @@ struct SingleChoiceOptionRow: View {
         .background(Color.encore("Background/Default"))
         .contentShape(Rectangle())
         .onTapGesture {
+            guard isInteractive else { return }
             onCheckedChange(!isSelected)
         }
     }

@@ -130,4 +130,81 @@ final class ChecklistStateManagerTests: XCTestCase {
         let sm = ChecklistStateManager(items: [item("x", format: .textField)])
         XCTAssertFalse(sm.isAnswered(key: "nonexistent"))
     }
+
+    private func reason(_ options: [ChecklistPossibleValue]) -> ChecklistItem {
+        ChecklistItem(key: "reason", item: "Reason", format: .singleChoice, allowedValues: options, readOnly: true)
+    }
+
+    private let late = ChecklistPossibleValue(key: "LATE", displayText: "Late")
+    private let vehicle = ChecklistPossibleValue(key: "VEHICLE", displayText: "Vehicle issue")
+    private let other = ChecklistPossibleValue(key: "OTHER", displayText: "Other")
+
+    func testReorderedOptionsKeepTheSameOptionSelected() {
+        let sm = ChecklistStateManager(items: [reason([late, vehicle])])
+        sm.updateValue(key: "reason", value: 0)
+        sm.updateItems([reason([vehicle, late])])
+        XCTAssertEqual(sm.getValue(key: "reason") as? Int, 1)
+    }
+
+    func testRemovedOptionClearsTheSelection() {
+        let sm = ChecklistStateManager(items: [reason([late, vehicle])])
+        sm.updateValue(key: "reason", value: 0)
+        sm.updateItems([reason([vehicle, other])])
+        XCTAssertNil(sm.getValue(key: "reason"))
+    }
+
+    func testUnchangedOptionsKeepTheSelection() {
+        let sm = ChecklistStateManager(items: [reason([late, vehicle])])
+        sm.updateValue(key: "reason", value: 1)
+        sm.updateItems([reason([late, vehicle])])
+        XCTAssertEqual(sm.getValue(key: "reason") as? Int, 1)
+    }
+
+    private func sub(_ options: [ChecklistPossibleValue]) -> ChecklistItem {
+        ChecklistItem(key: "sub", item: "Sub reason", format: .singleChoiceDynamic, allowedValues: options)
+    }
+
+    func testRestoredDynamicIndexSurvivesTheFirstSyncWithItsResolvedOptions() {
+        let sm = ChecklistStateManager(items: [sub([])], initialValues: ["sub": 1])
+        sm.updateItems([sub([late, vehicle])])
+        XCTAssertEqual(sm.getValue(key: "sub") as? Int, 1)
+    }
+
+    func testResolvedDynamicBaselineRemapsByKeyOnReorder() {
+        let sm = ChecklistStateManager(items: [sub([late, vehicle])])
+        sm.updateValue(key: "sub", value: 0)
+        sm.updateItems([sub([vehicle, late])])
+        XCTAssertEqual(sm.getValue(key: "sub") as? Int, 1)
+    }
+
+    func testTemplateFallbackOptionsAreNotABaselineForARestoredDynamicIndex() {
+        let sm = ChecklistStateManager(items: [sub([late, vehicle, other])], initialValues: ["sub": 0], optionsResolved: false)
+        sm.updateItems([sub([other, late])])
+        XCTAssertEqual(sm.getValue(key: "sub") as? Int, 0)
+    }
+
+    func testRestoredDynamicIndexOutOfRangeIsCleared() {
+        let sm = ChecklistStateManager(items: [sub([])], initialValues: ["sub": 2])
+        sm.updateItems([sub([late, vehicle])])
+        XCTAssertNil(sm.getValue(key: "sub"))
+    }
+
+    func testRemapEmitsTheFinalStateOnceAfterTheBatch() {
+        var emitted: [[String: Any]] = []
+        let sm = ChecklistStateManager(items: [reason([late, vehicle])], onValueChange: { emitted.append($0) })
+        sm.updateValue(key: "reason", value: 0)
+        emitted.removeAll()
+        sm.updateItems([reason([vehicle, late])])
+        XCTAssertEqual(emitted.count, 1)
+        XCTAssertEqual(emitted.first?["reason"] as? Int, 1)
+    }
+
+    func testUnchangedOptionsEmitNothing() {
+        var emitted = 0
+        let sm = ChecklistStateManager(items: [reason([late, vehicle])], onValueChange: { _ in emitted += 1 })
+        sm.updateValue(key: "reason", value: 1)
+        emitted = 0
+        sm.updateItems([reason([late, vehicle])])
+        XCTAssertEqual(emitted, 0)
+    }
 }

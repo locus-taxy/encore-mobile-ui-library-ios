@@ -40,7 +40,7 @@ final class ChecklistTemplateDriver: ObservableObject {
         self.evaluator = evaluator
         self.onValueChanged = onValueChanged
         self.onDynamicOptionsUnresolved = onDynamicOptionsUnresolved
-        self.stateManager = ChecklistStateManager(items: template.allItems, initialValues: initialValues)
+        self.stateManager = ChecklistStateManager(items: template.allItems, initialValues: initialValues, onValueChange: onValueChanged, optionsResolved: false)
 
         // ----- Ordered launch (HLD §5.7 restore rule + §9). onKeyChange is set AFTER this block, so
         // the out-of-bounds clears below are pure setters (no orchestration mid-launch). -----
@@ -84,8 +84,6 @@ final class ChecklistTemplateDriver: ObservableObject {
     // MARK: - Change handling
 
     private func handleKeyChange(_ key: String) {
-        // Always forward to the app for draft persistence, even for nested resets.
-        onValueChanged?(stateManager.currentValues())
         if isProcessing {
             return
         } // reset re-entrancy — orchestration already running

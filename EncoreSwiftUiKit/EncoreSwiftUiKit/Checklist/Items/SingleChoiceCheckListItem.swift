@@ -13,6 +13,7 @@ public struct SingleChoiceCheckListItem: View {
     let initialSelectedIndex: Int
     let onSelectionChange: (Int, Bool) -> Void
     let isRequired: Bool
+    let readOnly: Bool
 
     @State private var selectedIndex: Int
 
@@ -25,7 +26,8 @@ public struct SingleChoiceCheckListItem: View {
         options: [String],
         initialSelectedIndex: Int,
         onSelectionChange: @escaping (Int, Bool) -> Void,
-        isRequired: Bool
+        isRequired: Bool,
+        readOnly: Bool = false
     ) {
         self.title = title
         self.helperText = helperText
@@ -36,6 +38,7 @@ public struct SingleChoiceCheckListItem: View {
         self.initialSelectedIndex = initialSelectedIndex
         self.onSelectionChange = onSelectionChange
         self.isRequired = isRequired
+        self.readOnly = readOnly
         self._selectedIndex = State(initialValue: initialSelectedIndex)
     }
 
@@ -53,6 +56,7 @@ public struct SingleChoiceCheckListItem: View {
             SingleChoiceView(
                 options: options,
                 selectedIndex: selectedIndex,
+                readOnly: readOnly,
                 onCheckedChange: { index, checked in
                     // Radio semantics: a selection is final. Tapping the already-
                     // selected option does NOT clear it — select-type fields have
