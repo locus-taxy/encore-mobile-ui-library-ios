@@ -81,6 +81,7 @@ public struct DropdownChoiceCheckListItem: View {
                     mode: mode,
                     selectedIndices: selection,
                     onCommit: { newSelection in
+                        guard !readOnly else { return }
                         selection = newSelection
                         onCommit(newSelection)
                     }
