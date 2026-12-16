@@ -57,8 +57,12 @@ final class V2NavConfig: ObservableObject {
     /// The point the driver navigated to, saved against the stop (DP-11232). A record for the
     /// platform, not a preselect: the drop-down still opens on every tap.
     @Published var savedPick: [Int: V2NavTarget] = [:]
-    var parkingLabel = "Parking"
-    var homeLabel = "Home address"
+    /// Defaults. Clients rename them; a renamed label is shown exactly as the client wrote it.
+    static let defaultParkingLabel = "Parking"
+    /// Neutral on purpose: "Home address" read wrong at partner, hub and pickup stops.
+    static let defaultHomeLabel = "Stop address"
+    var parkingLabel = V2NavConfig.defaultParkingLabel
+    var homeLabel = V2NavConfig.defaultHomeLabel
     var mapsApp = "Google Maps"
 
     private init() {
@@ -79,8 +83,16 @@ final class V2NavConfig: ObservableObject {
         }
     }
 
+    /// Default labels read as part of the sentence ("stop address"); a client's own label keeps
+    /// its casing ("Main Gate"), since lowercasing a proper name would break it.
+    private func toastName(_ t: V2NavTarget) -> String {
+        let l = label(t)
+        let isDefault = l == (t == .parking ? Self.defaultParkingLabel : Self.defaultHomeLabel)
+        return isDefault ? l.lowercased() : l
+    }
+
     func toast(for t: V2NavTarget) -> String {
-        "Navigating to \(label(t).lowercased())"
+        "Navigating to \(toastName(t))"
     }
 }
 
