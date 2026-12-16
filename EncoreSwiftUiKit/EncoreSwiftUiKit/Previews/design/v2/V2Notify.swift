@@ -667,9 +667,10 @@ struct V2PushPanel: View {
                    ("inbox-paging", "Loading more")]),
         ("Acting on one", [("notif-pair", "Two important at once → summary"), ("notif-trio", "One, then two more join → summary"), ("notif-viewall", "Summary → Open notifications"), ("notif-banners", "Two medium → summary banner"), ("notif-notice", "Cancelled, dismissed, then open stop 3"), ("notif-inbox-medium", "Inbox open, medium arrives → row only"), ("notif-cascade", "Last task cancelled → stop Skipped"), ("notif-skip", "Stop skipped → its tasks Cancelled"), ("notif-viewtask", "Takeover → View task"), ("notif-open", "Inbox row → its stop"),
                            ("notif-gone", "Row whose trip is gone → toast"), ("notif-tray", "Opened from the phone's tray")]),
-        ("DP-11663 Navigate", [("nav-card-a", "Stop card, A label only"), ("nav-card-b", "Stop card, B label + street"), ("nav-card-c", "Stop card, C icon + street + walk"),
-                               ("nav-header-a", "Stop header, A"), ("nav-header-b", "Stop header, B"), ("nav-header-c", "Stop header, C"),
-                               ("nav-trip", "Trip, driver chooses (tap Navigate)"), ("nav-fixedparking", "Always parking (no drop-down)"), ("nav-fixedhome", "Always home address (no drop-down)"), ("nav-noparking", "Stop with no parking point"), ("nav-noname", "Parking with no name (stop 4)")]),
+        ("DP-11663 Navigate", [("nav-card", "Sheet from the stop card"), ("nav-header", "Sheet from the stop header"),
+                               ("nav-card-a", "Old drop-down A, stop card"), ("nav-card-b", "Old drop-down B, stop card"), ("nav-card-c", "Old drop-down C, stop card"),
+                               ("nav-header-a", "Old drop-down A, stop header"), ("nav-header-b", "Old drop-down B, stop header"), ("nav-header-c", "Old drop-down C, stop header"),
+                               ("nav-trip", "Trip, driver chooses (tap Navigate)"), ("nav-fixedparking", "Always parking (no sheet)"), ("nav-fixedhome", "Always home address (no sheet)"), ("nav-noparking", "Stop with no parking point"), ("nav-noname", "Parking with no name (stop 4)")]),
         ("Workflow (for pushes on top)", [("stop", "Stop sheet"), ("scan", "Scan HUs"), ("scanner", "Scanner (camera)")]),
     ]
 
