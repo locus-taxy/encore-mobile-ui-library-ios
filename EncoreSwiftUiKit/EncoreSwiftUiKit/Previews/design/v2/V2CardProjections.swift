@@ -150,7 +150,7 @@ extension V2Stop {
             // Name and address hug their copy. The 228 the old pin used was frame 40's CONTENT
             // (two-line name + two-line address), not a reservation — a one-line stop is 186 (17),
             // a failed one with no actions 126 (73), one in progress 266 (57).
-            address: V2Address(headline: title, subtext: address, verified: verified, parking: parking),
+            address: V2Address(headline: title, subtext: address, verified: verified),
             subtext: window,
             progress: progressSlot,
             actions: actions)

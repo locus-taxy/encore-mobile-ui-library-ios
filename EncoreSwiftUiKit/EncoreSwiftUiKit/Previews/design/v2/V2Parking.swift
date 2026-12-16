@@ -276,28 +276,3 @@ struct V2NavHeldReader<Content: View>: View {
 
     var body: some View { content(key != nil && config.openKey == key) }
 }
-
-// MARK: Stop header — home address on the main line, parking below it (Himadri, 16 Dec)
-
-struct V2ParkingLine: View {
-    let parking: V2ParkingPoint
-
-    var body: some View {
-        HStack(alignment: .top, spacing: Spacing.spacing4) {
-            EncoreIcon(iconName: "LParkingFilled", size: 16)
-                .foregroundColor(HFColor.textSecondary)
-                .frame(width: 16, height: 18)
-            VStack(alignment: .leading, spacing: 0) {
-                if let name = parking.name {
-                    Text(name)
-                        .v2Text(V2Font.body2)
-                        .foregroundColor(HFColor.textSecondary)
-                }
-                Text(parking.name == nil ? "Parking, \(parking.distanceLine)" : parking.distanceLine)
-                    .v2Text(V2Font.body2)
-                    .foregroundColor(HFColor.textSecondary)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-}
