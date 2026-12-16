@@ -85,7 +85,7 @@ public struct V2Flow: View {
         .modifier(V2NavMenuHost(open: navMenu,
                                 stop: navMenu.flatMap { m in engine.trip.stops.first { $0.id == m.stopId } },
                                 config: nav,
-                                onPick: { _, target in navPick(target) },
+                                onPick: { stop, target in navPick(stop, target) },
                                 onDismiss: { withAnimation(V2Motion.standard) { navMenu = nil } }))
         .onChange(of: navMenu) { nav.openKey = $0?.key }
         .environment(\.hfToast, toast)
@@ -928,14 +928,16 @@ public struct V2Flow: View {
     /// DP-11663 — Navigate: straight to a point, or offer both (drop-down on every tap).
     private func navigate(_ stop: V2Stop, from anchor: String) {
         if let target = nav.directTarget(for: stop) {
+            nav.savedPick[stop.id] = target
             toast.show(nav.toast(for: target), icon: "LNavigationFilled")
         } else {
             withAnimation(V2Motion.standard) { navMenu = V2NavMenuOpen(key: anchor, stopId: stop.id) }
         }
     }
 
-    private func navPick(_ target: V2NavTarget) {
+    private func navPick(_ stop: V2Stop, _ target: V2NavTarget) {
         withAnimation(V2Motion.standard) { navMenu = nil }
+        nav.savedPick[stop.id] = target      // saved against the stop (DP-11232); not a preselect
         toast.show(nav.toast(for: target), icon: "LNavigationFilled")
     }
 
@@ -1225,17 +1227,21 @@ public struct V2Flow: View {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
                     if let s = engine.trip.stops.first(where: { $0.id == 2 }) { navigate(s, from: V2NavAnchor.card(2)) }
                 }
-                DispatchQueue.main.asyncAfter(deadline: .now() + 1.8) { navPick(.parking) }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.8) {
+                    if let s = engine.trip.stops.first(where: { $0.id == 2 }) { navPick(s, .parking) }
+                }
             case "pickheader": // pill → drop-down → Home address → toast
                 router.push(.stop(2))
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
                     if let s = engine.trip.stops.first(where: { $0.id == 2 }) { navigate(s, from: V2NavAnchor.header(2)) }
                 }
-                DispatchQueue.main.asyncAfter(deadline: .now() + 1.8) { navPick(.home) }
-            case "fixed", "off", "noparking":
-                if parts[1] == "fixed" { nav.mode = .fixedParking }
-                if parts[1] == "off" { nav.mode = .off }
-                let id = parts[1] == "noparking" ? 3 : 2
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.8) {
+                    if let s = engine.trip.stops.first(where: { $0.id == 2 }) { navPick(s, .home) }
+                }
+            case "fixedparking", "fixedhome", "noparking", "noname":
+                if parts[1] == "fixedparking" { nav.mode = .fixedParking }
+                if parts[1] == "fixedhome" { nav.mode = .fixedHome }
+                let id = parts[1] == "noparking" ? 3 : (parts[1] == "noname" ? 4 : 2)
                 router.push(.stop(id))
                 if parts.count > 2 {   // …-tap: Navigate tapped → straight to maps
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {

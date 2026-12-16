@@ -567,7 +567,7 @@ enum V2Seed {
                     task(22, order: 2, .pickup, contact: "Priya Sharma", sub: "23, Floor 4, Building 2",
                          dependsOn: [21]),
                    ],
-                   parking: V2ParkingPoint(street: "Basement P2, 80 Feet Road, Koramangala", walkMeters: 220)),
+                   parking: V2ParkingPoint(name: "Basement P2, 80 Feet Road, Koramangala", metersFromDoor: 220)),
             V2Stop(id: 3, seq: 3, kind: .customer, config: .customer,
                    title: "Majestic Apartments",
                    address: "A-148, 4th Block, Koramangala, Bengaluru, 560034",
@@ -591,7 +591,7 @@ enum V2Seed {
                          custodyAboard: true),
                    ],
                    dwellSecondsLeft: 503,
-                   parking: V2ParkingPoint(street: "Pay and park, 5th Cross, Koramangala", walkMeters: 140)),
+                   parking: V2ParkingPoint(name: nil, metersFromDoor: 140)),
             // The trip returns to origin, so the hub stop is PLANNED (STOP-INV-3), carrying the
             // return DELIVER of what is collected from customers on the way — order 2, picked up at
             // stop 2 (W-2 §4.1, Story 1.4.10). Hand-backs of failed deliveries join it at runtime as

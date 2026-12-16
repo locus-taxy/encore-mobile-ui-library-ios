@@ -39,6 +39,8 @@ struct V2Address {
     /// sheet header reserves two headline lines (48) and two address lines (36).
     var headlineBlock: CGFloat? = nil
     var subtextBlock: CGFloat? = nil
+    /// DP-11663: the stop's parking point, on its own line under the home address.
+    var parking: V2ParkingPoint? = nil
 }
 
 /// Trip Progress — node 2835:228299. The four Figma variants are just combinations of these three
@@ -358,6 +360,9 @@ struct V2CardView: View {
                         .foregroundColor(HFColor.textSecondary)
                         .frame(maxWidth: .infinity, alignment: .topLeading)
                         .frame(height: address.subtextBlock, alignment: .topLeading)
+                    if let parking = address.parking {
+                        V2ParkingLine(parking: parking)
+                    }
                 }
                 .padding(.top, model.headline.isEmpty ? 0 : g.detailGap)
             }

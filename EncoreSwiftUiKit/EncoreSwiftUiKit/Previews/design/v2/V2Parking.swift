@@ -15,14 +15,21 @@ import SwiftUI
 //   C  B plus a leading glyph and, for parking, the walk to the door.
 
 struct V2ParkingPoint {
-    var street: String
-    var walkMeters: Int
+    /// Place name / street from the parking lookup. Can be missing: the row then reads
+    /// "Parking" + "220 m from the door" (Himadri, DP-11663, 16 Dec).
+    var name: String?
+    /// Straight-line distance from parking to the door, not a walking route.
+    var metersFromDoor: Int
+
+    var distanceLine: String { "\(metersFromDoor) m from the door" }
 }
 
 enum V2NavTarget { case parking, home }
 
+/// Client setting (DP-11232): driver chooses (default), always parking, always home address.
+/// There is no off; fixed modes go to the point the setting names.
 enum V2NavMode: String, CaseIterable {
-    case choose, fixedParking, fixedHome, off
+    case choose, fixedParking, fixedHome
 }
 
 enum V2NavMenuStyle: String, CaseIterable {
@@ -45,7 +52,9 @@ final class V2NavConfig: ObservableObject {
     @Published var style: V2NavMenuStyle
     /// Anchor key of the control whose drop-down is open — that control shows held.
     @Published var openKey: String? = nil
-    /// What `fixed` resolves to is the system's call; the prototype follows `mode`.
+    /// The point the driver navigated to, saved against the stop (DP-11232). A record for the
+    /// platform, not a preselect: the drop-down still opens on every tap.
+    @Published var savedPick: [Int: V2NavTarget] = [:]
     var parkingLabel = "Parking"
     var homeLabel = "Home address"
     var mapsApp = "Google Maps"
@@ -64,7 +73,7 @@ final class V2NavConfig: ObservableObject {
         switch mode {
         case .choose:       return nil
         case .fixedParking: return .parking
-        case .fixedHome, .off: return .home
+        case .fixedHome:    return .home
         }
     }
 
@@ -99,15 +108,15 @@ struct V2NavMenu: View {
         case .b:
             V2PopoverMenu(items: [
                 V2MenuItem(id: "parking", title: config.parkingLabel,
-                           caption: stop.parking?.street) { onPick(.parking) },
+                           caption: stop.parking?.name ?? stop.parking?.distanceLine) { onPick(.parking) },
                 V2MenuItem(id: "home", title: config.homeLabel,
                            caption: stop.shortAddress) { onPick(.home) },
             ], width: style.width)
         case .c:
             VStack(alignment: .leading, spacing: 0) {
                 row(icon: "LOrchestratorParked", title: config.parkingLabel,
-                    caption: stop.parking?.street,
-                    meta: stop.parking.map { "\($0.walkMeters) m walk to the door" }) { onPick(.parking) }
+                    caption: stop.parking?.name,
+                    meta: stop.parking?.distanceLine) { onPick(.parking) }
                 row(icon: "LHomeOutlined", title: config.homeLabel,
                     caption: stop.shortAddress, meta: nil) { onPick(.home) }
             }
@@ -266,4 +275,29 @@ struct V2NavHeldReader<Content: View>: View {
     }
 
     var body: some View { content(key != nil && config.openKey == key) }
+}
+
+// MARK: Stop header — home address on the main line, parking below it (Himadri, 16 Dec)
+
+struct V2ParkingLine: View {
+    let parking: V2ParkingPoint
+
+    var body: some View {
+        HStack(alignment: .top, spacing: Spacing.spacing4) {
+            EncoreIcon(iconName: "LParkingFilled", size: 16)
+                .foregroundColor(HFColor.textSecondary)
+                .frame(width: 16, height: 18)
+            VStack(alignment: .leading, spacing: 0) {
+                if let name = parking.name {
+                    Text(name)
+                        .v2Text(V2Font.body2)
+                        .foregroundColor(HFColor.textSecondary)
+                }
+                Text(parking.name == nil ? "Parking, \(parking.distanceLine)" : parking.distanceLine)
+                    .v2Text(V2Font.body2)
+                    .foregroundColor(HFColor.textSecondary)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
 }
