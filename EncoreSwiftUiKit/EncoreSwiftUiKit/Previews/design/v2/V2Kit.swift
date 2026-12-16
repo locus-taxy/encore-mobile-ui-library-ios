@@ -329,6 +329,7 @@ struct V2MenuItem: Identifiable {
 
 struct V2PopoverMenu: View {
     let items: [V2MenuItem]
+    var width: CGFloat = 160
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -340,7 +341,9 @@ struct V2PopoverMenu: View {
                             .foregroundColor(HFColor.textPrimary)
                         if let caption = item.caption {
                             Text(caption)
-                                .v2Label(V2Font.body2)
+                                .v2Text(V2Font.body2)
+                                .lineLimit(2)
+                                .fixedSize(horizontal: false, vertical: true)
                                 .foregroundColor(item.captionTint)
                         }
                     }
@@ -353,7 +356,7 @@ struct V2PopoverMenu: View {
             }
         }
         .padding(.vertical, Spacing.spacing4)
-        .frame(width: 160)
+        .frame(width: width)
         .background(RoundedRectangle(cornerRadius: 12).fill(HFColor.surface))
         .shadow(color: Color(.sRGB, red: 17/255, green: 19/255, blue: 24/255, opacity: 0.16), radius: 2)
     }

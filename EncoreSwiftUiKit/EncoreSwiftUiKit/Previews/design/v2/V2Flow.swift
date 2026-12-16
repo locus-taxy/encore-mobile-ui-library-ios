@@ -38,6 +38,9 @@ public struct V2Flow: View {
     @State private var showsIdP = false
     /// The stop-sheet kebab menu (frame 21).
     @State private var undoMenuOpen = false
+    /// DP-11663 — the Navigate drop-down, and the client setting / variant it follows.
+    @State private var navMenu: V2NavMenuOpen? = nil
+    @ObservedObject private var nav = V2NavConfig.shared
     /// The page Profile was opened from, so Back returns there (Home or the Delivery tab).
     @State private var profileOrigin: V2Route = .home
     /// "Loading the trip…" interstitial (36, 54, 72, 89, 103) and what lands once it finishes.
@@ -79,6 +82,12 @@ public struct V2Flow: View {
             if session == .signedIn { V2NetworkAlert(center: notes) }
         }
         .environment(\.v2NetworkInset, session == .signedIn && notes.showsNetworkAlert ? V2NetworkAlert.height : 0)
+        .modifier(V2NavMenuHost(open: navMenu,
+                                stop: navMenu.flatMap { m in engine.trip.stops.first { $0.id == m.stopId } },
+                                config: nav,
+                                onPick: { _, target in navPick(target) },
+                                onDismiss: { withAnimation(V2Motion.standard) { navMenu = nil } }))
+        .onChange(of: navMenu) { nav.openKey = $0?.key }
         .environment(\.hfToast, toast)
         // History first, so a demo state can then reshape it.
         .onAppear { notes.seed(V2NotificationCenter.history()) }
@@ -482,7 +491,8 @@ public struct V2Flow: View {
                            onOpenStop: { openStop($0) },
                            onViewDetails: { V2Motion.txSurface { router.push(.tripDetails) } },
                            onStartTrip: { startTrip() },
-                           onEndTrip: { endTrip() })
+                           onEndTrip: { endTrip() },
+                           onNavigate: { navigate($0, from: V2NavAnchor.card($0.id)) })
                     .background(HFColor.screen)
                     .transition(V2Motion.riseFromBottom)
                     // Pinned stacking order. A view LEAVING a ZStack loses its implicit order, so
@@ -527,7 +537,8 @@ public struct V2Flow: View {
                                     withAnimation(V2Motion.standard) { undoMenuOpen = false }
                                     undoArrival(stop)
                                 },
-                                onDismissMenu: { withAnimation(V2Motion.standard) { undoMenuOpen = false } })
+                                onDismissMenu: { withAnimation(V2Motion.standard) { undoMenuOpen = false } },
+                                onNavigate: { navigate(stop, from: V2NavAnchor.header(stop.id)) })
                         .transition(V2Motion.dissolve)
                 }
             }
@@ -914,6 +925,27 @@ public struct V2Flow: View {
         }
     }
 
+    /// DP-11663 — Navigate: straight to a point, or offer both (drop-down on every tap).
+    private func navigate(_ stop: V2Stop, from anchor: String) {
+        if let target = nav.directTarget(for: stop) {
+            toast.show(nav.toast(for: target), icon: "LNavigationFilled")
+        } else {
+            withAnimation(V2Motion.standard) { navMenu = V2NavMenuOpen(key: anchor, stopId: stop.id) }
+        }
+    }
+
+    private func navPick(_ target: V2NavTarget) {
+        withAnimation(V2Motion.standard) { navMenu = nil }
+        toast.show(nav.toast(for: target), icon: "LNavigationFilled")
+    }
+
+    /// Hub done, so stop 2 (which has a parking point) is the active stop with the Navigate disc.
+    private func navDemoTrip() {
+        engine.startTrip()
+        engine.startWork(1); engine.markArrival(1); engine.startAllTasks(1); engine.completeAllTasks(1)
+        router.setPage(.trip)
+    }
+
     private func applyDemo() {
         switch demo {
         // Shell states.
@@ -1172,6 +1204,46 @@ public struct V2Flow: View {
             default: break
             }
         case "trip":     router.setPage(.trip)
+        // DP-11663 Navigate drop-down. Suffix = variant (a | b | c).
+        case let d where d.hasPrefix("nav-"):
+            let parts = d.split(separator: "-").map(String.init)
+            if let s = parts.last.flatMap(V2NavMenuStyle.init(rawValue:)) { nav.style = s }
+            nav.mode = .choose
+            navDemoTrip()
+            switch parts[1] {
+            case "card":
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
+                    withAnimation(V2Motion.standard) { navMenu = V2NavMenuOpen(key: V2NavAnchor.card(2), stopId: 2) }
+                }
+            case "header":
+                router.push(.stop(2))
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
+                    withAnimation(V2Motion.standard) { navMenu = V2NavMenuOpen(key: V2NavAnchor.header(2), stopId: 2) }
+                }
+            case "stop":     router.push(.stop(2))
+            case "pickcard":   // disc → drop-down → Parking → toast
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
+                    if let s = engine.trip.stops.first(where: { $0.id == 2 }) { navigate(s, from: V2NavAnchor.card(2)) }
+                }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.8) { navPick(.parking) }
+            case "pickheader": // pill → drop-down → Home address → toast
+                router.push(.stop(2))
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
+                    if let s = engine.trip.stops.first(where: { $0.id == 2 }) { navigate(s, from: V2NavAnchor.header(2)) }
+                }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.8) { navPick(.home) }
+            case "fixed", "off", "noparking":
+                if parts[1] == "fixed" { nav.mode = .fixedParking }
+                if parts[1] == "off" { nav.mode = .off }
+                let id = parts[1] == "noparking" ? 3 : 2
+                router.push(.stop(id))
+                if parts.count > 2 {   // …-tap: Navigate tapped → straight to maps
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
+                        if let s = engine.trip.stops.first(where: { $0.id == id }) { navigate(s, from: V2NavAnchor.header(id)) }
+                    }
+                }
+            default: break
+            }
         // Stop opened while the trip is still pending dispatch: there must be no way to start work.
         case "gate":     router.setPage(.trip); router.push(.stop(1))
         case "started":  engine.startTrip(); router.setPage(.trip)

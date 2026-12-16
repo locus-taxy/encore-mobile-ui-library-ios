@@ -408,6 +408,9 @@ struct V2Stop: Identifiable {
     /// True for the debrief return leg — planned at trip creation when the trip must return to origin
     /// (`returnToOriginRequired`, IKEA Wave 1), appended at runtime otherwise (DEC-302 3c).
     var isReturnLeg: Bool = false
+    /// DP-11663 / DP-11218: where the vehicle stops when the door can't be driven to. The stop sits
+    /// here; its tasks stay at `address`.
+    var parking: V2ParkingPoint? = nil
 
     var eyebrow: String { "STOP \(seq)" }
     var doneTasks: Int { tasks.filter { $0.status.isTerminal }.count }
@@ -563,7 +566,8 @@ enum V2Seed {
                          instruction: "Call on arrival, don't ring the doorbell.", custodyAboard: true),
                     task(22, order: 2, .pickup, contact: "Priya Sharma", sub: "23, Floor 4, Building 2",
                          dependsOn: [21]),
-                   ]),
+                   ],
+                   parking: V2ParkingPoint(street: "Basement P2, 80 Feet Road, Koramangala", walkMeters: 220)),
             V2Stop(id: 3, seq: 3, kind: .customer, config: .customer,
                    title: "Majestic Apartments",
                    address: "A-148, 4th Block, Koramangala, Bengaluru, 560034",
@@ -586,7 +590,8 @@ enum V2Seed {
                     task(43, order: 7, .delivery, contact: "Rohit Mehta", sub: "Counter 2, Gate 1",
                          custodyAboard: true),
                    ],
-                   dwellSecondsLeft: 503),
+                   dwellSecondsLeft: 503,
+                   parking: V2ParkingPoint(street: "Pay and park, 5th Cross, Koramangala", walkMeters: 140)),
             // The trip returns to origin, so the hub stop is PLANNED (STOP-INV-3), carrying the
             // return DELIVER of what is collected from customers on the way — order 2, picked up at
             // stop 2 (W-2 §4.1, Story 1.4.10). Hand-backs of failed deliveries join it at runtime as

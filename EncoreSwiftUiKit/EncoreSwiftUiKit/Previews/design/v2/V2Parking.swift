@@ -1,0 +1,269 @@
+import SwiftUI
+
+// MARK: - DP-11663 Navigate: parking point or home address
+//
+// A stop can carry a parking point (DP-11218: the stop sits at parking, its tasks stay at the
+// rooftop). Tapping Navigate then depends on the client setting:
+//   • choose      → a drop-down (MenuList, Figma 5429:41939) offers both points; the pick opens maps.
+//   • fixed       → no drop-down, straight to the point the system prefers.
+//   • off / no parking point → straight to the home address, as today.
+// The rider never stores a preference; the drop-down shows on every tap.
+//
+// Three drop-down variants are explored (POC_NAV_MENU=a|b|c, or the Prototype panel):
+//   A  label only — the MenuList as drawn.
+//   B  label + where it is (street) on a caption line.
+//   C  B plus a leading glyph and, for parking, the walk to the door.
+
+struct V2ParkingPoint {
+    var street: String
+    var walkMeters: Int
+}
+
+enum V2NavTarget { case parking, home }
+
+enum V2NavMode: String, CaseIterable {
+    case choose, fixedParking, fixedHome, off
+}
+
+enum V2NavMenuStyle: String, CaseIterable {
+    case a, b, c
+
+    var width: CGFloat {
+        switch self {
+        case .a: return 160
+        case .b: return 248
+        case .c: return 280
+        }
+    }
+}
+
+/// Client setting + labels. Labels are per-client parameters; these are the defaults.
+final class V2NavConfig: ObservableObject {
+    static let shared = V2NavConfig()
+
+    @Published var mode: V2NavMode
+    @Published var style: V2NavMenuStyle
+    /// Anchor key of the control whose drop-down is open — that control shows held.
+    @Published var openKey: String? = nil
+    /// What `fixed` resolves to is the system's call; the prototype follows `mode`.
+    var parkingLabel = "Parking"
+    var homeLabel = "Home address"
+    var mapsApp = "Google Maps"
+
+    private init() {
+        let env = ProcessInfo.processInfo.environment
+        mode = V2NavMode(rawValue: env["POC_NAV_MODE"] ?? "") ?? .choose
+        style = V2NavMenuStyle(rawValue: env["POC_NAV_MENU"] ?? "") ?? .c
+    }
+
+    func label(_ t: V2NavTarget) -> String { t == .parking ? parkingLabel : homeLabel }
+
+    /// nil → offer the choice. Otherwise Navigate goes straight to the returned point.
+    func directTarget(for stop: V2Stop) -> V2NavTarget? {
+        guard stop.parking != nil else { return .home }
+        switch mode {
+        case .choose:       return nil
+        case .fixedParking: return .parking
+        case .fixedHome, .off: return .home
+        }
+    }
+
+    func toast(for t: V2NavTarget) -> String {
+        "Navigating to \(label(t).lowercased())"
+    }
+}
+
+extension V2Stop {
+    /// The address without city and PIN — enough to tell two nearby points apart.
+    var shortAddress: String {
+        let parts = address.components(separatedBy: ", ")
+        return parts.count > 2 ? parts.dropLast(2).joined(separator: ", ") : address
+    }
+}
+
+// MARK: Menu
+
+struct V2NavMenu: View {
+    let stop: V2Stop
+    let style: V2NavMenuStyle
+    let config: V2NavConfig
+    let onPick: (V2NavTarget) -> Void
+
+    var body: some View {
+        switch style {
+        case .a:
+            V2PopoverMenu(items: [
+                V2MenuItem(id: "parking", title: config.parkingLabel) { onPick(.parking) },
+                V2MenuItem(id: "home", title: config.homeLabel) { onPick(.home) },
+            ], width: style.width)
+        case .b:
+            V2PopoverMenu(items: [
+                V2MenuItem(id: "parking", title: config.parkingLabel,
+                           caption: stop.parking?.street) { onPick(.parking) },
+                V2MenuItem(id: "home", title: config.homeLabel,
+                           caption: stop.shortAddress) { onPick(.home) },
+            ], width: style.width)
+        case .c:
+            VStack(alignment: .leading, spacing: 0) {
+                row(icon: "LOrchestratorParked", title: config.parkingLabel,
+                    caption: stop.parking?.street,
+                    meta: stop.parking.map { "\($0.walkMeters) m walk to the door" }) { onPick(.parking) }
+                row(icon: "LHomeOutlined", title: config.homeLabel,
+                    caption: stop.shortAddress, meta: nil) { onPick(.home) }
+            }
+            .padding(.vertical, Spacing.spacing4)
+            .frame(width: style.width)
+            .background(RoundedRectangle(cornerRadius: 12).fill(HFColor.surface))
+            .shadow(color: Color(.sRGB, red: 17/255, green: 19/255, blue: 24/255, opacity: 0.16), radius: 2)
+        }
+    }
+
+    private func row(icon: String, title: String, caption: String?, meta: String?,
+                     action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(alignment: .top, spacing: Spacing.spacing12) {
+                EncoreIcon(iconName: icon, size: 20)
+                    .foregroundColor(HFColor.primary)
+                    .frame(width: 24, height: 24)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(title)
+                        .v2Label(V2Font.menuItem)
+                        .foregroundColor(HFColor.textPrimary)
+                    if let caption {
+                        Text(caption)
+                            .v2Text(V2Font.body2)
+                            .foregroundColor(HFColor.textSecondary)
+                            .lineLimit(2)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    if let meta {
+                        Text(meta)
+                            .v2Label(V2Font.body2)
+                            .foregroundColor(HFColor.primary)
+                    }
+                }
+            }
+            .padding(.horizontal, Spacing.spacing16)
+            .padding(.vertical, Spacing.spacing12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+// MARK: Anchoring
+//
+// Global frames rather than an anchor preference: the trip page and the stop sheet don't share a
+// preference path with the flow root, so each Navigate control records where it is on screen.
+
+final class V2NavAnchors {
+    static let shared = V2NavAnchors()
+    var frames: [String: CGRect] = [:]
+}
+
+extension View {
+    @ViewBuilder func v2NavAnchor(_ key: String?) -> some View {
+        if let key {
+            background(GeometryReader { g in
+                Color.clear
+                    .onAppear { V2NavAnchors.shared.frames[key] = g.frame(in: .global) }
+                    .onChange(of: g.frame(in: .global)) { V2NavAnchors.shared.frames[key] = $0 }
+            })
+        } else {
+            self
+        }
+    }
+}
+
+enum V2NavAnchor {
+    static func card(_ stopId: Int) -> String { "nav-card-\(stopId)" }
+    static func header(_ stopId: Int) -> String { "nav-header-\(stopId)" }
+}
+
+struct V2NavMenuOpen: Equatable {
+    var key: String
+    var stopId: Int
+}
+
+/// Draws the open drop-down over everything, hanging off the control that opened it. Right-aligned
+/// when the control sits in the right half (the card's disc), left-aligned otherwise (the header
+/// pill). Flips above the control when there is no room below.
+struct V2NavMenuHost: ViewModifier {
+    let open: V2NavMenuOpen?
+    let stop: V2Stop?
+    @ObservedObject var config: V2NavConfig
+    let onPick: (V2Stop, V2NavTarget) -> Void
+    let onDismiss: () -> Void
+
+    func body(content: Content) -> some View {
+        content.overlay(
+            GeometryReader { geo in
+                if let open, let stop, let g = V2NavAnchors.shared.frames[open.key] {
+                    let o = geo.frame(in: .global).origin
+                    let r = g.offsetBy(dx: -o.x, dy: -o.y)
+                    let w = config.style.width
+                    let h: CGFloat = config.style == .a ? 104 : (config.style == .b ? 160 : 196)
+                    let x = r.midX > geo.size.width / 2 ? r.maxX - w : r.minX
+                    let below = r.maxY + Spacing.spacing4
+                    let y = below + h > geo.size.height - 24 ? r.minY - Spacing.spacing4 - h : below
+                    ZStack(alignment: .topLeading) {
+                        Color.clear.contentShape(Rectangle()).onTapGesture(perform: onDismiss)
+                        V2NavMenu(stop: stop, style: config.style, config: config) { onPick(stop, $0) }
+                            .fixedSize(horizontal: false, vertical: true)
+                            .offset(x: x, y: y)
+                            .transition(.opacity.combined(with: .scale(scale: 0.95, anchor: .top)))
+                    }
+                }
+            }
+            .ignoresSafeArea()
+        )
+    }
+}
+
+// MARK: Held state
+
+/// How a Navigate control looks while its drop-down is open. Explored: POC_NAV_HELD=
+///   tint   — the resting fill one step deeper (pill 8% → 16% primary; disc grey → 12% primary)
+///   ring   — resting fill, plus a 1.5 pt primary outline
+///   invert — solid primary, white icon/label
+///   none   — no held state; the drop-down alone shows what's open
+enum V2NavHeld: String {
+    case tint, ring, invert, none
+    static var style: V2NavHeld = V2NavHeld(rawValue: ProcessInfo.processInfo.environment["POC_NAV_HELD"] ?? "") ?? .ring
+
+    static func pillFill(_ base: Color, held: Bool) -> Color {
+        guard held else { return base.opacity(0.08) }
+        switch style {
+        case .tint:   return base.opacity(0.16)
+        case .invert: return base
+        default:      return base.opacity(0.08)
+        }
+    }
+    static func discFill(held: Bool) -> Color {
+        guard held else { return HFColor.screen }
+        switch style {
+        case .tint:   return HFColor.primary.opacity(0.12)
+        case .invert: return HFColor.primary
+        default:      return HFColor.screen
+        }
+    }
+    static func content(_ base: Color, held: Bool) -> Color {
+        held && style == .invert ? HFColor.onPrimary : base
+    }
+    static func ring(held: Bool) -> CGFloat { held && style == .ring ? 1.5 : 0 }
+}
+
+/// Hands its content `held = true` while the drop-down this control opened is showing.
+struct V2NavHeldReader<Content: View>: View {
+    let key: String?
+    @ObservedObject private var config = V2NavConfig.shared
+    @ViewBuilder let content: (Bool) -> Content
+
+    init(key: String?, @ViewBuilder content: @escaping (Bool) -> Content) {
+        self.key = key
+        self.content = content
+    }
+
+    var body: some View { content(key != nil && config.openKey == key) }
+}

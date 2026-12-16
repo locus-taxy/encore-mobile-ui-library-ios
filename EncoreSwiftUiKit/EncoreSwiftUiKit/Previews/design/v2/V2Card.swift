@@ -80,6 +80,8 @@ struct V2CardAction: Identifiable {
     /// execution; one that only reads back what happened still belongs there — a completed trip
     /// keeps `View details` and loses `Map` (frames 110/111).
     var isReadOnly: Bool = false
+    /// DP-11663: names this control as a drop-down anchor (`V2NavAnchorKey`).
+    var anchorKey: String? = nil
     var action: () -> Void = {}
 }
 
@@ -95,6 +97,7 @@ struct V2CardIconAction: Identifiable {
     let id: String
     var icon: String
     var enabled: Bool = true
+    var anchorKey: String? = nil
     var action: () -> Void = {}
 }
 
@@ -256,15 +259,19 @@ struct V2CardView: View {
                 } else {
                     HStack(spacing: V2Space.iconActionGap) {
                         ForEach(model.iconActions) { a in
-                            Button(action: a.action) {
-                                EncoreIcon(iconName: a.icon, size: V2Icon.action)
-                                    .foregroundColor(HFColor.primary.opacity(a.enabled ? 1 : 0.4))
-                                    .frame(width: V2Metrics.touchTarget, height: V2Metrics.touchTarget)
-                                    .background(HFColor.screen)
-                                    .clipShape(Circle())
+                            V2NavHeldReader(key: a.anchorKey) { held in
+                                Button(action: a.action) {
+                                    EncoreIcon(iconName: a.icon, size: V2Icon.action)
+                                        .foregroundColor(V2NavHeld.content(HFColor.primary, held: held).opacity(a.enabled ? 1 : 0.4))
+                                        .frame(width: V2Metrics.touchTarget, height: V2Metrics.touchTarget)
+                                        .background(V2NavHeld.discFill(held: held))
+                                        .clipShape(Circle())
+                                        .overlay(Circle().stroke(HFColor.primary, lineWidth: V2NavHeld.ring(held: held)))
+                                }
                             }
                             .buttonStyle(.plain)
                             .allowsHitTesting(a.enabled)
+                            .v2NavAnchor(a.anchorKey)
                         }
                     }
                 }
@@ -279,8 +286,11 @@ struct V2CardView: View {
                 }
                 HStack(spacing: V2Space.chipGap) {
                     ForEach(model.actions) { a in
-                        V2Chip(label: a.label, icon: a.icon, role: a.role,
-                               enabled: a.enabled, action: a.action)
+                        V2NavHeldReader(key: a.anchorKey) { held in
+                            V2Chip(label: a.label, icon: a.icon, role: a.role,
+                                   enabled: a.enabled, held: held, action: a.action)
+                        }
+                        .v2NavAnchor(a.anchorKey)
                     }
                 }
                 .frame(height: V2Metrics.touchTarget)

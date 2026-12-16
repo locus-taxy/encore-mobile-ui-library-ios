@@ -205,6 +205,7 @@ struct V2TripPage: View {
     var onViewDetails: () -> Void = {}
     var onStartTrip: () -> Void = {}
     var onEndTrip: () -> Void = {}
+    var onNavigate: (V2Stop) -> Void = { _ in }
 
     /// Collapsed once the list has been scrolled: the header keeps only the eyebrow + headline and
     /// gains a drop shadow, and the section label scrolls away with the content (frames 63 → 64).
@@ -241,6 +242,7 @@ struct V2TripPage: View {
                                    showNavigate: stop.id == activeStopId
                                        && trip.status != .pendingDispatch,
                                    dispatched: trip.status != .pendingDispatch,
+                                   onNavigate: { onNavigate(stop) },
                                    onTap: { onOpenStop(stop) })
                             .padding(.horizontal, V2Space.pageMargin)
                     }
@@ -345,6 +347,7 @@ struct V2StopSheet: View {
     var menuOpen: Bool = false
     var onUndoArrival: () -> Void = {}
     var onDismissMenu: () -> Void = {}
+    var onNavigate: () -> Void = {}
     @Environment(\.v2Help) private var help
 
     var body: some View {
@@ -395,7 +398,7 @@ struct V2StopSheet: View {
 
     private var header: some View {
         V2CardView(model: stop.headerCard(dispatched: tripStarted || stop.status != .pending,
-                                          onNavigate: {},
+                                          onNavigate: onNavigate,
                                           exceptionLabel: exceptionLabel,
                                           onException: onExceptionAction))
             .background(HFColor.surface)

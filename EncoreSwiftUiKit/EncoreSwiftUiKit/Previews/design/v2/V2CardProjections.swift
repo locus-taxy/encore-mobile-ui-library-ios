@@ -105,7 +105,8 @@ extension V2Stop {
                 V2ChipSlot("identifier") { V2StopIdentifierChip(kind: kind) }
             ],
             iconActions: (status.isTerminal || !showNavigate) ? [] : [
-                V2CardIconAction(id: "navigate", icon: "LNavigationOutlined", action: onNavigate)
+                V2CardIconAction(id: "navigate", icon: "LNavigationOutlined",
+                                 anchorKey: V2NavAnchor.card(id), action: onNavigate)
             ],
             reservesGutter: true,
             onTap: onTap)
@@ -132,7 +133,8 @@ extension V2Stop {
         var actions: [V2CardAction] = []
         if !status.isTerminal {
             actions.append(V2CardAction(id: "navigate", label: "Navigate",
-                                        icon: "LNavigationOutlined", action: onNavigate))
+                                        icon: "LNavigationOutlined",
+                                        anchorKey: V2NavAnchor.header(id), action: onNavigate))
             if let exceptionLabel {
                 actions.append(V2CardAction(id: "exception", label: exceptionLabel,
                                             role: .danger, action: onException))

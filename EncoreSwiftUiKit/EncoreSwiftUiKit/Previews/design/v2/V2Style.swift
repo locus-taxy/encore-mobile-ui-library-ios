@@ -341,6 +341,8 @@ struct V2Chip: View {
     var icon: String? = nil
     var role: Role = .primary
     var enabled: Bool = true
+    /// Held pressed while the drop-down it opened is showing (DP-11663), like the ⋮ behind its menu.
+    var held: Bool = false
     var action: () -> Void = {}
 
     private var tint: Color {
@@ -362,11 +364,11 @@ struct V2Chip: View {
             HStack(spacing: Spacing.spacing4) {
                 if let icon {
                     EncoreIcon(iconName: icon, size: V2Icon.chip)
-                        .foregroundColor(tint)
+                        .foregroundColor(V2NavHeld.content(tint, held: held))
                 }
                 Text(label)
                     .v2Label(V2Font.buttonSmall)
-                    .foregroundColor(tint)
+                    .foregroundColor(V2NavHeld.content(tint, held: held))
             }
             // Figma pads the pill 12 and the label's own box 4 either side — so 12 before the icon
             // and 16 after the label.
@@ -377,9 +379,10 @@ struct V2Chip: View {
             .frame(minWidth: V2Metrics.pillMinWidth)
             .frame(height: V2Metrics.pill)
             .opacity(enabled ? 1 : 0.5)          // disabled dims the content only; the fill stays
-            .background(tint.opacity(0.08))
+            .background(V2NavHeld.pillFill(tint, held: held))
             .clipShape(Capsule())
             .overlay(Capsule().stroke(border, lineWidth: V2Space.hairline))
+            .overlay(Capsule().stroke(HFColor.primary, lineWidth: V2NavHeld.ring(held: held)))
             .frame(height: V2Metrics.touchTarget)   // the pill, centred in its touch target
         }
         .buttonStyle(.plain)

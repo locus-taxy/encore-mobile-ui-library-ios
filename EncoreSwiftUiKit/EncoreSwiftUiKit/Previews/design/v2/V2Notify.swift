@@ -667,6 +667,9 @@ struct V2PushPanel: View {
                    ("inbox-paging", "Loading more")]),
         ("Acting on one", [("notif-pair", "Two important at once → summary"), ("notif-trio", "One, then two more join → summary"), ("notif-viewall", "Summary → Open notifications"), ("notif-banners", "Two medium → summary banner"), ("notif-notice", "Cancelled, dismissed, then open stop 3"), ("notif-inbox-medium", "Inbox open, medium arrives → row only"), ("notif-cascade", "Last task cancelled → stop Skipped"), ("notif-skip", "Stop skipped → its tasks Cancelled"), ("notif-viewtask", "Takeover → View task"), ("notif-open", "Inbox row → its stop"),
                            ("notif-gone", "Row whose trip is gone → toast"), ("notif-tray", "Opened from the phone's tray")]),
+        ("DP-11663 Navigate", [("nav-card-a", "Stop card, A label only"), ("nav-card-b", "Stop card, B label + street"), ("nav-card-c", "Stop card, C icon + street + walk"),
+                               ("nav-header-a", "Stop header, A"), ("nav-header-b", "Stop header, B"), ("nav-header-c", "Stop header, C"),
+                               ("nav-trip", "Trip, choice on (tap Navigate)"), ("nav-fixed", "Fixed to parking (no drop-down)"), ("nav-off", "Setting off"), ("nav-noparking", "Stop with no parking point")]),
         ("Workflow (for pushes on top)", [("stop", "Stop sheet"), ("scan", "Scan HUs"), ("scanner", "Scanner (camera)")]),
     ]
 
