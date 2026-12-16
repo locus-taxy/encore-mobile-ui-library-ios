@@ -65,6 +65,8 @@ All components are in `EncoreSwiftUiKit/EncoreSwiftUiKit/`:
 
 ## Design Tokens
 
+**Colours come from disco-ui.** Kit colours listed in `tools/disco-tokens/mapping.json` are generated from disco-ui's `tokens.css` by `tools/disco-tokens/gen_disco_tokens.py`. Never hand-edit them: change the mapping or run `--update-from <disco-ui checkout>`, regenerate, and keep the script and mapping identical in the Android and iOS kits. `DiscoTokensFreshnessTest` fails when they drift. See `tools/disco-tokens/README.md`.
+
 Colours, typography, and spacing values are documented in [`docs/design-tokens.md`](docs/design-tokens.md).
 
 Component structure, state management, and test patterns: [`docs/architecture.md`](docs/architecture.md).

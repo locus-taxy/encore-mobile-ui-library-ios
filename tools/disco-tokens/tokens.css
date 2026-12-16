@@ -1,0 +1,341 @@
+/* disco-ui — design tokens, theme, base layer.
+ *
+ * Consumers import this AFTER `@import "tailwindcss"`, `tw-animate-css`,
+ * and `shadcn/tailwind.css`, so that Tailwind 4's `@theme inline` block
+ * here is picked up by the consumer's PostCSS build.
+ *
+ * Font variables (`--font-sans`, `--font-heading`, `--font-mono`) are
+ * referenced but NOT declared — the consumer is responsible for wiring
+ * fonts (next/font, @font-face, etc.) onto <html>. */
+
+@custom-variant dark (&:is(.dark *));
+
+/* Map disco-ui's `data-{state}:` shorthand onto Radix's `data-state="…"`
+ * and `data-orientation="…"` attributes so utility classes like
+ * `data-checked:bg-primary` or `data-open:rotate-180` actually
+ * match the DOM Radix produces. Without these, the shorthand resolves
+ * to `[data-checked]` / `[data-open]` (presence selectors) which
+ * Radix never sets, so the styles silently no-op.
+ *
+ * Note: `data-active` is intentionally NOT mapped here — sidebar.tsx
+ * renders it as a raw boolean attribute (`data-active={isActive}` →
+ * `data-active="true"`), so Tailwind v4's built-in `data-*:` boolean
+ * variant handles it. Components that style on Radix's
+ * `data-state="active"` (e.g. tabs.tsx) use `data-[state=active]:`. */
+@custom-variant data-checked (&[data-state="checked"]);
+@custom-variant data-unchecked (&[data-state="unchecked"]);
+@custom-variant data-indeterminate (&[data-state="indeterminate"]);
+@custom-variant data-open (&[data-state="open"]);
+@custom-variant data-closed (&[data-state="closed"]);
+@custom-variant data-horizontal (&[data-orientation="horizontal"]);
+@custom-variant data-vertical (&[data-orientation="vertical"]);
+
+:root {
+    --background: oklch(1 0 0);
+    --foreground: oklch(0.141 0.005 285.823);
+    --card: oklch(1 0 0);
+    --card-foreground: oklch(0.141 0.005 285.823);
+    --popover: oklch(1 0 0);
+    --popover-foreground: oklch(0.141 0.005 285.823);
+    --primary: oklch(0.457 0.24 277.023);
+    --primary-foreground: oklch(0.962 0.018 272.314);
+    --secondary: oklch(0.967 0.001 286.375);
+    --secondary-foreground: oklch(0.21 0.006 285.885);
+    --muted: oklch(0.967 0.001 286.375);
+    --muted-foreground: oklch(0.552 0.016 285.938);
+    --accent: oklch(0.967 0.001 286.375);
+    --accent-foreground: oklch(0.21 0.006 285.885);
+    --destructive: oklch(0.577 0.245 27.325);
+    --warning: oklch(0.769 0.188 70.08);
+    --warning-foreground: oklch(0.295 0.082 47.65);
+    /* DLS status-chip palette (Figma "Derived Chips", node 17776:352768).
+       A dedicated, exact-hex palette for status chips — deliberately separate
+       from the general semantic tokens (--primary, --warning, …) so status
+       chips stay faithful to the DLS regardless of theme drift. Each colour has
+       a -bold (solid fill) and -subtle (light tint) shade plus the foreground
+       text used on each. Dark-mode shades intentionally reuse these values for
+       now (the DLS only specifies a single set) — revisit if a dark palette is
+       defined. */
+    --status-grey-bold: #757575;
+    --status-grey-subtle: #e0e0e0;
+    --status-grey-on-bold: #ffffff;
+    --status-grey-on-subtle: #323232;
+    --status-blue-bold: #266ef1;
+    --status-blue-subtle: #c8dcff;
+    --status-blue-on-bold: #ffffff;
+    --status-blue-on-subtle: #00266e;
+    --status-cyan-bold: #0188cc;
+    --status-cyan-subtle: #bde2ff;
+    --status-cyan-on-bold: #ffffff;
+    --status-cyan-on-subtle: #00557f;
+    --status-green-bold: #0e8345;
+    --status-green-subtle: #a9efca;
+    --status-green-on-bold: #ffffff;
+    --status-green-on-subtle: #003619;
+    --status-amber-bold: #f6bc2e;
+    --status-amber-subtle: #ffe9be;
+    --status-amber-on-bold: #3a2c00;
+    --status-amber-on-subtle: #7a5a00;
+    --status-orange-bold: #e65301;
+    --status-orange-subtle: #ffd4c5;
+    --status-orange-on-bold: #ffffff;
+    --status-orange-on-subtle: #8a2e00;
+    --status-red-bold: #b50000;
+    --status-red-subtle: #ffb6ab;
+    --status-red-on-bold: #ffffff;
+    --status-red-on-subtle: #3a0000;
+    /* Muted status marks: a quieter tier for marks that repeat on every row
+       of a list (row status disc, exception tag), where -subtle reads too loud.
+       Unlike -subtle, every -muted fill shares one lightness (1.2:1 on white)
+       and every -on-muted shares another (4.6:1 on its fill), so only the hue
+       changes from state to state. PROVISIONAL: picked on desktop; final values
+       wait on testing on a phone in daylight. */
+    --status-grey-muted: #e8eaef;
+    --status-grey-on-muted: #656970;
+    --status-green-muted: #dbefe0;
+    --status-green-on-muted: #297745;
+    --status-amber-muted: #f5e9d5;
+    --status-amber-on-muted: #8b6100;
+    --status-red-muted: #ffe5e1;
+    --status-red-on-muted: #a25149;
+    --border: oklch(0.92 0.004 286.32);
+    --input: oklch(0.92 0.004 286.32);
+    --ring: oklch(0.705 0.015 286.067);
+    --chart-1: oklch(0.871 0.006 286.286);
+    --chart-2: oklch(0.552 0.016 285.938);
+    --chart-3: oklch(0.442 0.017 285.786);
+    --chart-4: oklch(0.37 0.013 285.805);
+    --chart-5: oklch(0.274 0.006 286.033);
+    --radius: 0.625rem;
+    --sidebar: oklch(0.985 0 0);
+    --sidebar-foreground: oklch(0.141 0.005 285.823);
+    --sidebar-primary: oklch(0.511 0.262 276.966);
+    --sidebar-primary-foreground: oklch(0.962 0.018 272.314);
+    --sidebar-accent: oklch(0.967 0.001 286.375);
+    --sidebar-accent-foreground: oklch(0.21 0.006 285.885);
+    --sidebar-border: oklch(0.92 0.004 286.32);
+    --sidebar-ring: oklch(0.705 0.015 286.067);
+    --link: oklch(0.457 0.24 277.023);
+    --link-hover: oklch(0.398 0.195 277.366);
+    --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);
+    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+    /* Closing a panel. Near-linear, so the motion carries all the way to the
+       end instead of piling up at the start. A strong ease-out is right for
+       opening, where a fast start reads as responsive and the long settle
+       lands the content; reversed onto a close it spends 44% of the duration
+       covering the last 2% of the distance, which reads as the panel pausing
+       before it shuts (DP-5607). */
+    --ease-collapse: cubic-bezier(0.25, 0.15, 0.7, 0.85);
+    --row-hover: oklch(0.984 0.0005 286.375);
+}
+
+.dark {
+    --background: oklch(0.141 0.005 285.823);
+    --foreground: oklch(0.985 0 0);
+    --card: oklch(0.21 0.006 285.885);
+    --card-foreground: oklch(0.985 0 0);
+    --popover: oklch(0.21 0.006 285.885);
+    --popover-foreground: oklch(0.985 0 0);
+    --primary: oklch(0.398 0.195 277.366);
+    --primary-foreground: oklch(0.962 0.018 272.314);
+    --secondary: oklch(0.274 0.006 286.033);
+    --secondary-foreground: oklch(0.985 0 0);
+    --muted: oklch(0.274 0.006 286.033);
+    --muted-foreground: oklch(0.705 0.015 286.067);
+    --accent: oklch(0.274 0.006 286.033);
+    --accent-foreground: oklch(0.985 0 0);
+    --destructive: oklch(0.704 0.191 22.216);
+    --warning: oklch(0.828 0.189 84.43);
+    --warning-foreground: oklch(0.262 0.063 47.65);
+    /* DLS status-chip palette — dark mode. The bold fills (-bold) read fine on
+       a dark surface, so they cascade from :root unchanged. The light pastel
+       -subtle fills would glare on dark, so dark mode swaps to a dark
+       translucent tint of the bold colour with light text — derived via
+       color-mix so it tracks the bold tokens. (No explicit DLS dark spec was
+       available; revisit if one is published.) */
+    --status-grey-subtle: color-mix(in oklab, var(--status-grey-bold) 24%, var(--background));
+    --status-grey-on-subtle: color-mix(in oklab, var(--status-grey-bold) 55%, white);
+    --status-blue-subtle: color-mix(in oklab, var(--status-blue-bold) 24%, var(--background));
+    --status-blue-on-subtle: color-mix(in oklab, var(--status-blue-bold) 60%, white);
+    --status-cyan-subtle: color-mix(in oklab, var(--status-cyan-bold) 24%, var(--background));
+    --status-cyan-on-subtle: color-mix(in oklab, var(--status-cyan-bold) 60%, white);
+    --status-green-subtle: color-mix(in oklab, var(--status-green-bold) 24%, var(--background));
+    --status-green-on-subtle: color-mix(in oklab, var(--status-green-bold) 60%, white);
+    --status-amber-subtle: color-mix(in oklab, var(--status-amber-bold) 24%, var(--background));
+    --status-amber-on-subtle: color-mix(in oklab, var(--status-amber-bold) 70%, white);
+    --status-orange-subtle: color-mix(in oklab, var(--status-orange-bold) 24%, var(--background));
+    --status-orange-on-subtle: color-mix(in oklab, var(--status-orange-bold) 65%, white);
+    --status-red-subtle: color-mix(in oklab, var(--status-red-bold) 24%, var(--background));
+    --status-red-on-subtle: color-mix(in oklab, var(--status-red-bold) 65%, white);
+    /* Muted marks, dark mode: the same derivation as -subtle, at a lower
+       strength so the repeating marks stay quieter than chips. */
+    --status-grey-muted: color-mix(in oklab, var(--status-grey-bold) 16%, var(--background));
+    --status-grey-on-muted: color-mix(in oklab, var(--status-grey-bold) 55%, white);
+    --status-green-muted: color-mix(in oklab, var(--status-green-bold) 16%, var(--background));
+    --status-green-on-muted: color-mix(in oklab, var(--status-green-bold) 55%, white);
+    --status-amber-muted: color-mix(in oklab, var(--status-amber-bold) 16%, var(--background));
+    --status-amber-on-muted: color-mix(in oklab, var(--status-amber-bold) 65%, white);
+    --status-red-muted: color-mix(in oklab, var(--status-red-bold) 16%, var(--background));
+    --status-red-on-muted: color-mix(in oklab, var(--status-red-bold) 55%, white);
+    --border: oklch(1 0 0 / 10%);
+    --input: oklch(1 0 0 / 15%);
+    --ring: oklch(0.552 0.016 285.938);
+    --chart-1: oklch(0.871 0.006 286.286);
+    --chart-2: oklch(0.552 0.016 285.938);
+    --chart-3: oklch(0.442 0.017 285.786);
+    --chart-4: oklch(0.37 0.013 285.805);
+    --chart-5: oklch(0.274 0.006 286.033);
+    --sidebar: oklch(0.21 0.006 285.885);
+    --sidebar-foreground: oklch(0.985 0 0);
+    --sidebar-primary: oklch(0.585 0.233 277.117);
+    --sidebar-primary-foreground: oklch(0.962 0.018 272.314);
+    --sidebar-accent: oklch(0.274 0.006 286.033);
+    --sidebar-accent-foreground: oklch(0.985 0 0);
+    --sidebar-border: oklch(1 0 0 / 10%);
+    --sidebar-ring: oklch(0.552 0.016 285.938);
+    --link: oklch(0.673 0.182 276.935);
+    --link-hover: oklch(0.785 0.115 274.713);
+    --row-hover: oklch(0.208 0.0055 286);
+}
+
+@theme inline {
+    --font-sans: var(--font-sans);
+    --font-heading: var(--font-heading);
+    --color-sidebar-ring: var(--sidebar-ring);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-primary: var(--sidebar-primary);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar: var(--sidebar);
+    --color-chart-5: var(--chart-5);
+    --color-chart-4: var(--chart-4);
+    --color-chart-3: var(--chart-3);
+    --color-chart-2: var(--chart-2);
+    --color-chart-1: var(--chart-1);
+    --color-ring: var(--ring);
+    --color-input: var(--input);
+    --color-border: var(--border);
+    --color-destructive: var(--destructive);
+    --color-warning: var(--warning);
+    --color-warning-foreground: var(--warning-foreground);
+    /* DLS status-chip palette → Tailwind utilities (bg-status-*, text-status-*). */
+    --color-status-grey-bold: var(--status-grey-bold);
+    --color-status-grey-subtle: var(--status-grey-subtle);
+    --color-status-grey-on-bold: var(--status-grey-on-bold);
+    --color-status-grey-on-subtle: var(--status-grey-on-subtle);
+    --color-status-blue-bold: var(--status-blue-bold);
+    --color-status-blue-subtle: var(--status-blue-subtle);
+    --color-status-blue-on-bold: var(--status-blue-on-bold);
+    --color-status-blue-on-subtle: var(--status-blue-on-subtle);
+    --color-status-cyan-bold: var(--status-cyan-bold);
+    --color-status-cyan-subtle: var(--status-cyan-subtle);
+    --color-status-cyan-on-bold: var(--status-cyan-on-bold);
+    --color-status-cyan-on-subtle: var(--status-cyan-on-subtle);
+    --color-status-green-bold: var(--status-green-bold);
+    --color-status-green-subtle: var(--status-green-subtle);
+    --color-status-green-on-bold: var(--status-green-on-bold);
+    --color-status-green-on-subtle: var(--status-green-on-subtle);
+    --color-status-amber-bold: var(--status-amber-bold);
+    --color-status-amber-subtle: var(--status-amber-subtle);
+    --color-status-amber-on-bold: var(--status-amber-on-bold);
+    --color-status-amber-on-subtle: var(--status-amber-on-subtle);
+    --color-status-orange-bold: var(--status-orange-bold);
+    --color-status-orange-subtle: var(--status-orange-subtle);
+    --color-status-orange-on-bold: var(--status-orange-on-bold);
+    --color-status-orange-on-subtle: var(--status-orange-on-subtle);
+    --color-status-red-bold: var(--status-red-bold);
+    --color-status-red-subtle: var(--status-red-subtle);
+    --color-status-red-on-bold: var(--status-red-on-bold);
+    --color-status-red-on-subtle: var(--status-red-on-subtle);
+    --color-status-grey-muted: var(--status-grey-muted);
+    --color-status-grey-on-muted: var(--status-grey-on-muted);
+    --color-status-green-muted: var(--status-green-muted);
+    --color-status-green-on-muted: var(--status-green-on-muted);
+    --color-status-amber-muted: var(--status-amber-muted);
+    --color-status-amber-on-muted: var(--status-amber-on-muted);
+    --color-status-red-muted: var(--status-red-muted);
+    --color-status-red-on-muted: var(--status-red-on-muted);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-accent: var(--accent);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-muted: var(--muted);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-secondary: var(--secondary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-primary: var(--primary);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-popover: var(--popover);
+    --color-card-foreground: var(--card-foreground);
+    --color-card: var(--card);
+    --color-foreground: var(--foreground);
+    --color-background: var(--background);
+    --color-link: var(--link);
+    --color-link-hover: var(--link-hover);
+    --radius-sm: calc(var(--radius) * 0.6);
+    --radius-md: calc(var(--radius) * 0.8);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) * 1.4);
+    --radius-2xl: calc(var(--radius) * 1.8);
+    --radius-3xl: calc(var(--radius) * 2.2);
+    --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+    }
+  body {
+    @apply bg-background text-foreground;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    }
+  html {
+    @apply font-sans;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    }
+  /* h1: x-large, regular weight. Global so every page heading inherits
+     without repeating utilities inline. */
+  h1 {
+    font-size: x-large;
+    font-weight: 400;
+    }
+  /* Pointer cursor on every interactive surface */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"]:not([aria-disabled="true"]),
+  [role="option"],
+  [role="menuitem"],
+  [role="combobox"]:not([disabled]),
+  [role="switch"]:not([disabled]),
+  a[href],
+  label[for],
+  summary,
+  [data-slot="select-trigger"]:not([disabled]),
+  [data-slot="select-item"],
+  [data-slot="checkbox"]:not([disabled]),
+  [data-slot="sidebar-menu-button"],
+  [data-slot="sidebar-menu-sub-button"],
+  [data-slot="sidebar-trigger"],
+  [data-slot="collapsible-trigger"] {
+    cursor: pointer;
+  }
+  [disabled],
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+}
+
+/* Reduced motion: keep opacity/color, strip movement */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

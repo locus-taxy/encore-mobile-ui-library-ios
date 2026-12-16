@@ -1,0 +1,62 @@
+{
+  "about": "Which kit colour takes which disco-ui token. Keys are the kit's semantic colour names (iOS asset path; Android uses the snake_case form, e.g. Primary/ContrastText -> primary_contrast_text). 'direct' = same meaning in both systems. 'proposed' = nearest disco-ui token, needs design sign-off. Names not listed keep their current value. Keep this file identical in encore-mobile-ui-library-android and encore-mobile-ui-library-ios.",
+  "semantic": {
+    "Text/Primary": {"token": "foreground", "status": "direct"},
+    "Text/Secondary": {"token": "muted-foreground", "status": "direct"},
+    "Divider": {"token": "border", "status": "direct"},
+    "Elevation/Outlined": {"token": "border", "status": "direct"},
+    "Background/Default": {"token": "background", "status": "direct"},
+
+    "Primary/Main": {"token": "primary", "status": "direct"},
+    "Primary/Hover": {"token": "primary", "status": "direct"},
+    "Primary/Selected": {"token": "primary", "status": "direct"},
+    "Primary/Focus": {"token": "primary", "status": "direct"},
+    "Primary/OutlinedBorder": {"token": "primary", "status": "direct"},
+    "Primary/ContrastText": {"token": "primary-foreground", "status": "direct"},
+
+    "Error/Main": {"token": "destructive", "status": "direct"},
+    "Error/Hover": {"token": "destructive", "status": "direct"},
+    "Error/Selected": {"token": "destructive", "status": "direct"},
+    "Error/OutlinedBorder": {"token": "destructive", "status": "direct"},
+
+    "Warning/Main": {"token": "warning", "status": "direct"},
+    "Warning/Hover": {"token": "warning", "status": "direct"},
+    "Warning/Selected": {"token": "warning", "status": "direct"},
+    "Warning/OutlinedBorder": {"token": "warning", "status": "direct"},
+    "Warning/ContrastText": {"token": "warning-foreground", "status": "direct"},
+
+    "Input/OutlinedEnabledBorder": {"token": "input", "status": "direct"},
+    "Action/Hover": {"token": "accent", "status": "direct"},
+
+    "Action/Active": {"token": "muted-foreground", "status": "proposed", "why": "Resting icon colour; disco-ui draws resting icons in muted-foreground."},
+    "Action/Selected": {"token": "accent", "status": "proposed", "why": "disco-ui uses accent for both hover and selected rows."},
+    "Action/DisabledBackground": {"token": "muted", "status": "proposed", "why": "disco-ui has no disabled fill; muted is its subdued fill."},
+    "Background/ColumnHeading": {"token": "muted", "status": "proposed", "why": "Subdued header band; muted is the nearest fill."},
+    "Input/OutlinedReadOnlyFill": {"token": "muted", "status": "proposed", "why": "disco-ui has no read-only fill; muted is its subdued fill."},
+
+    "Success/Main": {"token": "status-green-bold", "status": "proposed", "why": "disco-ui has no success colour; the DLS green status fill is the nearest."},
+    "Success/Hover": {"token": "status-green-bold", "status": "proposed", "why": "Same as Success/Main."},
+    "Success/Selected": {"token": "status-green-bold", "status": "proposed", "why": "Same as Success/Main."},
+    "Success/OutlinedBorder": {"token": "status-green-bold", "status": "proposed", "why": "Same as Success/Main."},
+    "Success/ContrastText": {"token": "status-green-on-bold", "status": "proposed", "why": "Text on the green status fill."},
+
+    "Info/Main": {"token": "status-blue-bold", "status": "proposed", "why": "disco-ui has no info colour; the DLS blue status fill is the nearest."},
+    "Info/Hover": {"token": "status-blue-bold", "status": "proposed", "why": "Same as Info/Main."},
+    "Info/Selected": {"token": "status-blue-bold", "status": "proposed", "why": "Same as Info/Main."},
+    "Info/OutlinedBorder": {"token": "status-blue-bold", "status": "proposed", "why": "Same as Info/Main."},
+    "Info/ContrastText": {"token": "status-blue-on-bold", "status": "proposed", "why": "Text on the blue status fill."}
+  },
+  "contrast_checks": [
+    ["Text/Primary", "Background/Default", 4.5],
+    ["Text/Secondary", "Background/Default", 4.5],
+    ["Primary/Main", "Background/Default", 4.5],
+    ["Primary/ContrastText", "Primary/Main", 4.5],
+    ["Error/Main", "Background/Default", 4.5],
+    ["Error/ContrastText", "Error/Main", 4.5],
+    ["Warning/ContrastText", "Warning/Main", 4.5],
+    ["Success/Main", "Background/Default", 4.5],
+    ["Success/ContrastText", "Success/Main", 4.5],
+    ["Info/ContrastText", "Info/Main", 4.5],
+    ["Input/OutlinedEnabledBorder", "Background/Default", 3.0]
+  ]
+}

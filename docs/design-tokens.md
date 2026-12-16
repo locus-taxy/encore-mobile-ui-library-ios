@@ -148,37 +148,39 @@ Each hue has steps 50–900 plus accent variants A100/A200/A400/A700/A900 and B1
 
 ### Semantic Colours
 
+Colours marked **disco-ui** come from disco-ui's tokens (`tools/disco-tokens/`) and are generated, so never edit them here or in the kit's colour files: change `tools/disco-tokens/mapping.json` and rerun the generator. *Proposed* ones are the nearest disco-ui token and need design sign-off.
+
 Semantic colours map the palette to roles. They are applied directly in components.
 
 #### Text
 
 | Token | Hex |
 |-------|-----|
-| `text/primary` | `#141414` |
-| `text/secondary` | `#666666` |
+| `text/primary` | `foreground` (disco-ui) |
+| `text/secondary` | `muted-foreground` (disco-ui) |
 | `text/disabled` | `#C2C2C2` |
 
 #### Action
 
 | Token | Hex |
 |-------|-----|
-| `action/active` | `#666666` |
-| `action/hover` | `#F5F5F5` |
-| `action/selected` | `#E0E0E0` |
+| `action/active` | `muted-foreground` (disco-ui, *proposed*) |
+| `action/hover` | `accent` (disco-ui) |
+| `action/selected` | `accent` (disco-ui, *proposed*) |
 | `action/focus` | `#757575` |
 | `action/disabled` | `#C2C2C2` |
-| `action/disabled_background` | `#E0E0E0` |
+| `action/disabled_background` | `muted` (disco-ui, *proposed*) |
 
-#### Primary (Blue)
+#### Primary
 
 | Token | Hex |
 |-------|-----|
-| `primary/main` | `#266EF1` |
+| `primary/main` | `primary` (disco-ui) |
 | `primary/dark` | `#0054DD` |
 | `primary/light` | `#9FC2FF` |
-| `primary/contrast_text` | `#FFFFFF` |
+| `primary/contrast_text` | `primary-foreground` (disco-ui) |
 | `primary/focus_visible` | `#C8DCFF` |
-| `primary/outlined_border` | `#266EF1` |
+| `primary/outlined_border` | `primary` (disco-ui) |
 
 #### Secondary (Purple)
 
@@ -207,8 +209,8 @@ All semantic states have `contrast_text: #FFFFFF`.
 
 | Token | Hex |
 |-------|-----|
-| `background/default` | `#FFFFFF` |
-| `background/column_heading` | `#F5F5F5` |
+| `background/default` | `background` (disco-ui) |
+| `background/column_heading` | `muted` (disco-ui, *proposed*) |
 
 #### Component Colours
 
@@ -234,9 +236,9 @@ All semantic states have `contrast_text: #FFFFFF`.
 | `input/standard_hover_border` | `#000000` |
 | `input/filled_enabled_fill` | `#E0E0E0` |
 | `input/filled_hover_fill` | `#C2C2C2` |
-| `input/outlined_enabled_border` | `#8F8F8F` |
+| `input/outlined_enabled_border` | `input` (disco-ui) |
 | `input/outlined_hover_border` | `#141414` |
-| `input/outlined_read_only_fill` | `#F5F5F5` |
+| `input/outlined_read_only_fill` | `muted` (disco-ui, *proposed*) |
 
 #### Chip
 

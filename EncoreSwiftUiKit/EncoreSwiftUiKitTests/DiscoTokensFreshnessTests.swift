@@ -1,0 +1,53 @@
+@testable import EncoreSwiftUiKit
+import CryptoKit
+import UIKit
+import XCTest
+
+/// Fails when the generated disco-ui colours are stale or were edited by hand.
+/// Fix: run `python3 -I tools/disco-tokens/gen_disco_tokens.py` from the repo root.
+@MainActor
+final class DiscoTokensFreshnessTests: XCTestCase {
+
+    /// EncoreSwiftUiKit/EncoreSwiftUiKitTests/<this file> -> repo root.
+    private let repoRoot = URL(fileURLWithPath: #filePath)
+        .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+
+    private func sha256(_ data: Data) -> String {
+        SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+    }
+
+    func testGeneratedSwiftMatchesItsInputs() throws {
+        let tools = repoRoot.appendingPathComponent("tools/disco-tokens")
+        var inputs = Data()
+        for name in ["tokens.css", "mapping.json", "gen_disco_tokens.py"] {
+            inputs.append(try Data(contentsOf: tools.appendingPathComponent(name)))
+            inputs.append(0)
+        }
+        let path = "EncoreSwiftUiKit/EncoreSwiftUiKit/Common/DiscoTokens.swift"
+        let text = try String(contentsOf: repoRoot.appendingPathComponent(path), encoding: .utf8)
+        let header = try XCTUnwrap(text.split(separator: "\n", maxSplits: 1).first.map(String.init))
+        let body = String(text.dropFirst(header.count + 1))
+
+        func hash(after label: String) -> String? {
+            guard let range = header.range(of: "\(label): ") else { return nil }
+            return String(header[range.upperBound...].prefix(64))
+        }
+        XCTAssertEqual(hash(after: "inputs-sha256"), sha256(inputs),
+                       "\(path) is stale: tokens.css, mapping.json or the generator changed. Rerun the generator.")
+        XCTAssertEqual(hash(after: "body-sha256"), sha256(Data(body.utf8)),
+                       "\(path) was edited by hand. Change mapping.json or tokens.css and rerun the generator.")
+    }
+
+    func testMappedColourSetsHoldTheirDiscoValues() throws {
+        XCTAssertFalse(DiscoTokens.semanticAliases.isEmpty)
+        for (name, argb) in DiscoTokens.semanticAliases.sorted(by: { $0.key < $1.key }) {
+            let colour = try XCTUnwrap(UIColor(named: name, in: BundleToken.bundle, compatibleWith: nil),
+                                       "no colour set named \(name)")
+            var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+            XCTAssertTrue(colour.getRed(&r, green: &g, blue: &b, alpha: &a))
+            let got = (UInt32((a * 255).rounded()) << 24) | (UInt32((r * 255).rounded()) << 16)
+                | (UInt32((g * 255).rounded()) << 8) | UInt32((b * 255).rounded())
+            XCTAssertEqual(got, argb, String(format: "%@ holds %08X, mapping.json says %08X", name, got, argb))
+        }
+    }
+}
