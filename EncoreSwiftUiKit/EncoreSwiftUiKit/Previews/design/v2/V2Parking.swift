@@ -294,11 +294,11 @@ struct V2NavSheet: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            HFSheetTitle(title: "Navigate", onClose: onClose)
+            HFSheetTitle(title: "Navigate to stop", onClose: onClose)
             HFSeam()
-            row(title: config.homeLabel, lines: [stop.address], accent: nil) { onPick(.home) }
+            row(icon: "LHomeOutlined", title: config.homeLabel, lines: [stop.address], accent: nil) { onPick(.home) }
             HFSeam()
-            row(title: config.parkingLabel,
+            row(icon: "LOrchestratorParked", title: config.parkingLabel,
                 lines: stop.parking?.name.map { [$0] } ?? [],
                 accent: stop.parking?.distanceLine) { onPick(.parking) }
             HFSheetBottomInset()
@@ -306,10 +306,14 @@ struct V2NavSheet: View {
         .background(HFColor.surface)
     }
 
-    private func row(title: String, lines: [String], accent: String?,
+    /// Leading glyph is stroked: the row is tappable.
+    private func row(icon: String, title: String, lines: [String], accent: String?,
                      action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(alignment: .center, spacing: Spacing.spacing16) {
+                EncoreIcon(iconName: icon, size: 24)
+                    .foregroundColor(HFColor.primary)
+                    .frame(width: 24, height: 24)
                 VStack(alignment: .leading, spacing: Spacing.spacing2) {
                     Text(title)
                         .v2Label(V2Font.label1)
