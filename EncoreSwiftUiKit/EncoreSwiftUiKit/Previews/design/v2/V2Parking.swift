@@ -33,11 +33,13 @@ enum V2NavMode: String, CaseIterable {
 }
 
 enum V2NavMenuStyle: String, CaseIterable {
-    case a, b, c
+    /// `sheet` (default): bottom sheet, the "Facing issues?" pattern (Figma 4421:235264). Long or
+    /// titled addresses fit, and it matches the two-numbers call sheet (Santhosh, 16 Dec).
+    case sheet, a, b, c
 
     var width: CGFloat {
         switch self {
-        case .a: return 160
+        case .sheet, .a: return 160
         case .b: return 248
         case .c: return 280
         }
@@ -62,7 +64,7 @@ final class V2NavConfig: ObservableObject {
     private init() {
         let env = ProcessInfo.processInfo.environment
         mode = V2NavMode(rawValue: env["POC_NAV_MODE"] ?? "") ?? .choose
-        style = V2NavMenuStyle(rawValue: env["POC_NAV_MENU"] ?? "") ?? .c
+        style = V2NavMenuStyle(rawValue: env["POC_NAV_MENU"] ?? "") ?? .sheet
     }
 
     func label(_ t: V2NavTarget) -> String { t == .parking ? parkingLabel : homeLabel }
@@ -100,6 +102,8 @@ struct V2NavMenu: View {
 
     var body: some View {
         switch style {
+        case .sheet:
+            EmptyView()
         case .a:
             V2PopoverMenu(items: [
                 V2MenuItem(id: "home", title: config.homeLabel) { onPick(.home) },
@@ -209,7 +213,7 @@ struct V2NavMenuHost: ViewModifier {
     func body(content: Content) -> some View {
         content.overlay(
             GeometryReader { geo in
-                if let open, let stop, let g = V2NavAnchors.shared.frames[open.key] {
+                if config.style != .sheet, let open, let stop, let g = V2NavAnchors.shared.frames[open.key] {
                     let o = geo.frame(in: .global).origin
                     let r = g.offsetBy(dx: -o.x, dy: -o.y)
                     let w = config.style.width
@@ -276,4 +280,62 @@ struct V2NavHeldReader<Content: View>: View {
     }
 
     var body: some View { content(key != nil && config.openKey == key) }
+}
+
+// MARK: Bottom sheet — "Facing issues?" pattern (Figma 4421:235264)
+
+/// Title = the CTA that opened it. Rows: label1 title over body1 lines, chevron in a 48 target,
+/// hairline between. Home address first (default, primary), parking second.
+struct V2NavSheet: View {
+    let stop: V2Stop
+    let config: V2NavConfig
+    var onClose: () -> Void = {}
+    let onPick: (V2NavTarget) -> Void
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HFSheetTitle(title: "Navigate", onClose: onClose)
+            HFSeam()
+            row(title: config.homeLabel, lines: [stop.address], accent: nil) { onPick(.home) }
+            HFSeam()
+            row(title: config.parkingLabel,
+                lines: stop.parking?.name.map { [$0] } ?? [],
+                accent: stop.parking?.distanceLine) { onPick(.parking) }
+            HFSheetBottomInset()
+        }
+        .background(HFColor.surface)
+    }
+
+    private func row(title: String, lines: [String], accent: String?,
+                     action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(alignment: .center, spacing: Spacing.spacing16) {
+                VStack(alignment: .leading, spacing: Spacing.spacing2) {
+                    Text(title)
+                        .v2Label(V2Font.label1)
+                        .foregroundColor(HFColor.textPrimary)
+                    ForEach(lines, id: \.self) { line in
+                        Text(line)
+                            .v2Text(V2Font.body1)
+                            .foregroundColor(HFColor.textSecondary)
+                            .multilineTextAlignment(.leading)
+                    }
+                    if let accent {
+                        Text(accent)
+                            .v2Text(V2Font.body1)
+                            .foregroundColor(HFColor.primary)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                EncoreIcon(iconName: "LChevronRight", size: V2Icon.chevron)
+                    .foregroundColor(V2Token.actionActive)
+                    .frame(width: V2Metrics.touchTarget, height: V2Metrics.touchTarget)
+            }
+            .padding(.leading, Spacing.spacing16)
+            .padding(.trailing, Spacing.spacing4)
+            .padding(.vertical, Spacing.spacing8)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
 }

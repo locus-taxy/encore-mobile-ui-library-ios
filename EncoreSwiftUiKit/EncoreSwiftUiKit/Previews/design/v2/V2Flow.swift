@@ -87,7 +87,18 @@ public struct V2Flow: View {
                                 config: nav,
                                 onPick: { stop, target in navPick(stop, target) },
                                 onDismiss: { withAnimation(V2Motion.standard) { navMenu = nil } }))
-        .onChange(of: navMenu) { nav.openKey = $0?.key }
+        // The drop-down variants hold their control; a sheet covers it, so nothing is held.
+        .onChange(of: navMenu) { nav.openKey = nav.style == .sheet ? nil : $0?.key }
+        .overlay {
+            HFBottomSheet(isPresented: navMenu != nil && nav.style == .sheet,
+                          onDismiss: { V2Motion.txSurface { navMenu = nil } }) {
+                if let stop = navMenu.flatMap({ m in engine.trip.stops.first { $0.id == m.stopId } }) {
+                    V2NavSheet(stop: stop, config: nav,
+                               onClose: { V2Motion.txSurface { navMenu = nil } },
+                               onPick: { navPick(stop, $0) })
+                }
+            }
+        }
         .environment(\.hfToast, toast)
         // History first, so a demo state can then reshape it.
         .onAppear { notes.seed(V2NotificationCenter.history()) }
