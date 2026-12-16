@@ -102,23 +102,24 @@ struct V2NavMenu: View {
         switch style {
         case .a:
             V2PopoverMenu(items: [
-                V2MenuItem(id: "parking", title: config.parkingLabel) { onPick(.parking) },
                 V2MenuItem(id: "home", title: config.homeLabel) { onPick(.home) },
+                V2MenuItem(id: "parking", title: config.parkingLabel) { onPick(.parking) },
             ], width: style.width)
         case .b:
             V2PopoverMenu(items: [
-                V2MenuItem(id: "parking", title: config.parkingLabel,
-                           caption: stop.parking?.name ?? stop.parking?.distanceLine) { onPick(.parking) },
                 V2MenuItem(id: "home", title: config.homeLabel,
                            caption: stop.shortAddress) { onPick(.home) },
+                V2MenuItem(id: "parking", title: config.parkingLabel,
+                           caption: stop.parking?.name ?? stop.parking?.distanceLine) { onPick(.parking) },
             ], width: style.width)
         case .c:
             VStack(alignment: .leading, spacing: 0) {
+                // Home address is the default point, so it leads; parking is the secondary option.
+                row(icon: "LHomeOutlined", title: config.homeLabel,
+                    caption: stop.shortAddress, meta: nil) { onPick(.home) }
                 row(icon: "LOrchestratorParked", title: config.parkingLabel,
                     caption: stop.parking?.name,
                     meta: stop.parking?.distanceLine) { onPick(.parking) }
-                row(icon: "LHomeOutlined", title: config.homeLabel,
-                    caption: stop.shortAddress, meta: nil) { onPick(.home) }
             }
             .padding(.vertical, Spacing.spacing4)
             .frame(width: style.width)
