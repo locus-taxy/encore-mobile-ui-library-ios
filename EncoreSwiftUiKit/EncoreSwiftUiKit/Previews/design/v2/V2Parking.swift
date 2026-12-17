@@ -91,6 +91,12 @@ final class V2NavConfig: ObservableObject {
         return isDefault ? l.lowercased() : l
     }
 
+    /// Several customers at one parking stop: the toast names the customer picked.
+    func toast(for t: V2NavTarget, customer: String?) -> String {
+        if t == .home, let customer { return "Navigating to \(customer)" }
+        return toast(for: t)
+    }
+
     func toast(for t: V2NavTarget) -> String {
         "Navigating to \(toastName(t))"
     }
@@ -302,17 +308,36 @@ struct V2NavSheet: View {
     let stop: V2Stop
     let config: V2NavConfig
     var onClose: () -> Void = {}
-    let onPick: (V2NavTarget) -> Void
+    /// Target, plus the customer's name when the stop serves several customers.
+    let onPick: (V2NavTarget, String?) -> Void
+
+    /// DP-11218 (closed 17 Dec): one parking stop, a visit task per customer. Each customer's
+    /// address gets its own row, named by the customer; parking shows once, last.
+    private var customers: [(name: String, address: String)] {
+        var out: [(name: String, address: String)] = []
+        for t in stop.tasks {
+            guard let name = t.contactName, !out.contains(where: { $0.name == name }) else { continue }
+            out.append((name, [t.contactSub, stop.address].compactMap { $0 }.joined(separator: ", ")))
+        }
+        return out
+    }
 
     var body: some View {
         VStack(spacing: 0) {
             HFSheetTitle(title: "Navigate to stop", onClose: onClose)
             HFSeam()
-            row(icon: "LHomeOutlined", title: config.homeLabel, lines: [stop.address], accent: nil) { onPick(.home) }
-            HFSeam()
+            if stop.parking != nil, customers.count > 1 {
+                ForEach(customers, id: \.name) { c in
+                    row(icon: "LHomeOutlined", title: c.name, lines: [c.address], accent: nil) { onPick(.home, c.name) }
+                    HFSeam()
+                }
+            } else {
+                row(icon: "LHomeOutlined", title: config.homeLabel, lines: [stop.address], accent: nil) { onPick(.home, nil) }
+                HFSeam()
+            }
             row(icon: "LOrchestratorParked", title: config.parkingLabel,
                 lines: stop.parking?.name.map { [$0] } ?? [],
-                accent: stop.parking?.distanceLine) { onPick(.parking) }
+                accent: stop.parking?.distanceLine) { onPick(.parking, nil) }
             HFSheetBottomInset()
         }
         .background(HFColor.surface)

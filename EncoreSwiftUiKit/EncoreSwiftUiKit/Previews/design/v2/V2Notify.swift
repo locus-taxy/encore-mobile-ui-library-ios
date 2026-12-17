@@ -670,7 +670,7 @@ struct V2PushPanel: View {
         ("DP-11663 Navigate", [("nav-card", "Sheet from the stop card"), ("nav-header", "Sheet from the stop header"),
                                ("nav-card-a", "Old drop-down A, stop card"), ("nav-card-b", "Old drop-down B, stop card"), ("nav-card-c", "Old drop-down C, stop card"),
                                ("nav-header-a", "Old drop-down A, stop header"), ("nav-header-b", "Old drop-down B, stop header"), ("nav-header-c", "Old drop-down C, stop header"),
-                               ("nav-trip", "Trip, driver chooses (tap Navigate)"), ("nav-fixedparking", "Always parking (no sheet)"), ("nav-fixedhome", "Always stop address (no sheet)"), ("nav-noparking", "Stop with no parking point"), ("nav-noname", "Parking with no name (stop 4)")]),
+                               ("nav-trip", "Trip, driver chooses (tap Navigate)"), ("nav-fixedparking", "Always parking (no sheet)"), ("nav-fixedhome", "Always stop address (no sheet)"), ("nav-noparking", "Stop with no parking point"), ("nav-noname", "Parking with no name (stop 4)"), ("nav-multi", "Two customers, one parking stop (stop 3)")]),
         ("Workflow (for pushes on top)", [("stop", "Stop sheet"), ("scan", "Scan HUs"), ("scanner", "Scanner (camera)")]),
     ]
 

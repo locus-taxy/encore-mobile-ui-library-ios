@@ -95,7 +95,7 @@ public struct V2Flow: View {
                 if let stop = navMenu.flatMap({ m in engine.trip.stops.first { $0.id == m.stopId } }) {
                     V2NavSheet(stop: stop, config: nav,
                                onClose: { V2Motion.txSurface { navMenu = nil } },
-                               onPick: { navPick(stop, $0) })
+                               onPick: { navPick(stop, $0, customer: $1) })
                 }
             }
         }
@@ -946,10 +946,10 @@ public struct V2Flow: View {
         }
     }
 
-    private func navPick(_ stop: V2Stop, _ target: V2NavTarget) {
+    private func navPick(_ stop: V2Stop, _ target: V2NavTarget, customer: String? = nil) {
         withAnimation(V2Motion.standard) { navMenu = nil }
         nav.savedPick[stop.id] = target      // saved against the stop (DP-11232); not a preselect
-        toast.show(nav.toast(for: target), icon: "LNavigationFilled")
+        toast.show(nav.toast(for: target, customer: customer), icon: "LNavigationFilled")
     }
 
     /// Hub done, so stop 2 (which has a parking point) is the active stop with the Navigate disc.
@@ -1249,10 +1249,11 @@ public struct V2Flow: View {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 1.8) {
                     if let s = engine.trip.stops.first(where: { $0.id == 2 }) { navPick(s, .home) }
                 }
-            case "fixedparking", "fixedhome", "noparking", "noname":
+            case "fixedparking", "fixedhome", "noparking", "noname", "multi":
                 if parts[1] == "fixedparking" { nav.mode = .fixedParking }
                 if parts[1] == "fixedhome" { nav.mode = .fixedHome }
-                let id = parts[1] == "noparking" ? 3 : (parts[1] == "noname" ? 4 : 2)
+                // 99 = return hub (no parking); 4 = parking with no name; 3 = two customers.
+                let id = ["noparking": 99, "noname": 4, "multi": 3][parts[1]] ?? 2
                 router.push(.stop(id))
                 if parts.count > 2 {   // …-tap: Navigate tapped → straight to maps
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
