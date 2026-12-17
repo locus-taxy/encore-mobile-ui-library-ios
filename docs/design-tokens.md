@@ -26,16 +26,16 @@ Colours are defined as named color assets in `Assets.xcassets/Color/`. Each asse
 |-------|-----|
 | `white` | `#FFFFFF` |
 | `black` | `#000000` |
-| `grey/50` | `#F5F5F5` |
-| `grey/100` | `#E0E0E0` |
-| `grey/200` | `#C2C2C2` |
-| `grey/300` | `#A3A3A3` |
-| `grey/400` | `#8F8F8F` |
-| `grey/500` | `#757575` |
-| `grey/600` | `#666666` |
-| `grey/700` | `#525252` |
-| `grey/800` | `#323232` |
-| `grey/900` | `#141414` |
+| `grey/50` | `#F4F4F5` (Tailwind `zinc-100`, *needs sign-off*) |
+| `grey/100` | `#E0E0E0` (disco-ui `status-grey-subtle`) |
+| `grey/200` | `#C1C1C8` (generated, *needs sign-off*) |
+| `grey/300` | `#9F9FA9` (Tailwind `zinc-400`, *needs sign-off*) |
+| `grey/400` | `#8E8E98` (generated, *needs sign-off*) |
+| `grey/500` | `#757575` (disco-ui `status-grey-bold`) |
+| `grey/600` | `#65656F` (generated, *needs sign-off*) |
+| `grey/700` | `#52525C` (Tailwind `zinc-600`, *needs sign-off*) |
+| `grey/800` | `#323232` (disco-ui `status-grey-on-subtle`) |
+| `grey/900` | `#18181B` (Tailwind `zinc-900`, *needs sign-off*) |
 
 ### Colour Palette
 
@@ -45,110 +45,110 @@ Each hue has steps 50–900 plus accent variants A100/A200/A400/A700/A900 and B1
 
 | Step | Hex |
 |------|-----|
-| 50 | `#F7F3FF` |
-| 100 | `#E2D3FF` |
-| 200 | `#CEB2FF` |
-| 300 | `#BC90FF` |
-| 400 | `#AB69FF` |
-| 500 | `#944DE7` |
-| 600 | `#8122D9` |
-| 700 | `#6100A9` |
-| 800 | `#3F0070` |
-| 900 | `#220042` |
+| 50 | `#FAF5FF` (Tailwind `purple-50`, *needs sign-off*) |
+| 100 | `#E9D4FF` (Tailwind `purple-200`, *needs sign-off*) |
+| 200 | `#DAB2FF` (Tailwind `purple-300`, *needs sign-off*) |
+| 300 | `#C58BFF` (generated, *needs sign-off*) |
+| 400 | `#B363FF` (generated, *needs sign-off*) |
+| 500 | `#A02BFF` (generated, *needs sign-off*) |
+| 600 | `#8200DB` (Tailwind `purple-700`, *needs sign-off*) |
+| 700 | `#63149C` (generated, *needs sign-off*) |
+| 800 | `#3C0366` (Tailwind `purple-950`, *needs sign-off*) |
+| 900 | `#23013F` (generated, *needs sign-off*) |
 
 #### Blue
 
 | Step | Hex |
 |------|-----|
-| 50 | `#F0F5FF` |
-| 100 | `#C8DCFF` |
-| 200 | `#9FC2FF` |
-| 300 | `#76A7FF` |
-| 400 | `#4B8BFF` |
-| 500 | `#266EF1` |
-| 600 | `#0054DD` |
-| 700 | `#003DA5` |
-| 800 | `#00266E` |
-| 900 | `#001341` |
+| 50 | `#EFF6FF` (Tailwind `blue-50`, *needs sign-off*) |
+| 100 | `#C8DCFF` (disco-ui `status-blue-subtle`) |
+| 200 | `#8EC5FF` (Tailwind `blue-300`, *needs sign-off*) |
+| 300 | `#65ABFF` (generated, *needs sign-off*) |
+| 400 | `#3E8DFF` (generated, *needs sign-off*) |
+| 500 | `#266EF1` (disco-ui `status-blue-bold`) |
+| 600 | `#1447E6` (Tailwind `blue-700`, *needs sign-off*) |
+| 700 | `#1A3BA4` (generated, *needs sign-off*) |
+| 800 | `#00266E` (disco-ui `status-blue-on-subtle`) |
+| 900 | `#0B1536` (generated, *needs sign-off*) |
 
 #### Light Blue
 
 | Step | Hex |
 |------|-----|
-| 50 | `#ECF7FF` |
-| 100 | `#BDE2FF` |
-| 200 | `#8ACDFF` |
-| 300 | `#51B7FC` |
-| 400 | `#359FE3` |
-| 500 | `#0188CC` |
-| 600 | `#0070A9` |
-| 700 | `#00517C` |
-| 800 | `#003351` |
-| 900 | `#001A2D` |
+| 50 | `#F0F9FF` (Tailwind `sky-50`, *needs sign-off*) |
+| 100 | `#BDE2FF` (disco-ui `status-cyan-subtle`) |
+| 200 | `#74D4FF` (Tailwind `sky-300`, *needs sign-off*) |
+| 300 | `#00BCFF` (Tailwind `sky-400`, *needs sign-off*) |
+| 400 | `#00A6F4` (Tailwind `sky-500`, *needs sign-off*) |
+| 500 | `#0188CC` (disco-ui `status-cyan-bold`) |
+| 600 | `#0070AB` (generated, *needs sign-off*) |
+| 700 | `#00517B` (generated, *needs sign-off*) |
+| 800 | `#052F4A` (Tailwind `sky-950`, *needs sign-off*) |
+| 900 | `#021A2C` (generated, *needs sign-off*) |
 
 #### Green
 
 | Step | Hex |
 |------|-----|
-| 50 | `#DEFFED` |
-| 100 | `#A9EFCA` |
-| 200 | `#82D9AA` |
-| 300 | `#61BD8C` |
-| 400 | `#3B9D69` |
-| 500 | `#0E8345` |
-| 600 | `#006E33` |
-| 700 | `#005226` |
-| 800 | `#003619` |
-| 900 | `#001F0E` |
+| 50 | `#DCFCE7` (Tailwind `green-100`, *needs sign-off*) |
+| 100 | `#A9EFCA` (disco-ui `status-green-subtle`) |
+| 200 | `#42E584` (generated, *needs sign-off*) |
+| 300 | `#00C950` (Tailwind `green-500`, *needs sign-off*) |
+| 400 | `#00A63E` (Tailwind `green-600`, *needs sign-off*) |
+| 500 | `#0E8345` (disco-ui `status-green-bold`) |
+| 600 | `#006E33` (generated, *needs sign-off*) |
+| 700 | `#0D542B` (Tailwind `green-900`, *needs sign-off*) |
+| 800 | `#003619` (disco-ui `status-green-on-subtle`) |
+| 900 | `#021F0C` (generated, *needs sign-off*) |
 
 #### Yellow
 
 | Step | Hex |
 |------|-----|
-| 50 | `#FFF4DE` |
-| 100 | `#FFE9BE` |
-| 200 | `#FFDE9B` |
-| 300 | `#FFD275` |
-| 400 | `#FFC643` |
-| 500 | `#F6BC2E` |
-| 600 | `#C99600` |
-| 700 | `#8C6700` |
-| 800 | `#513A00` |
-| 900 | `#221600` |
+| 50 | `#FEF9C2` (Tailwind `yellow-100`, *needs sign-off*) |
+| 100 | `#FFE9BE` (disco-ui `status-amber-subtle`) |
+| 200 | `#FFDF20` (Tailwind `yellow-300`, *needs sign-off*) |
+| 300 | `#FDD600` (generated, *needs sign-off*) |
+| 400 | `#FDC700` (Tailwind `yellow-400`, *needs sign-off*) |
+| 500 | `#F6BC2E` (disco-ui `status-amber-bold`) |
+| 600 | `#D19100` (generated, *needs sign-off*) |
+| 700 | `#A65F00` (Tailwind `yellow-700`, *needs sign-off*) |
+| 800 | `#5E3108` (generated, *needs sign-off*) |
+| 900 | `#291102` (generated, *needs sign-off*) |
 
 #### Orange
 
 | Step | Hex |
 |------|-----|
-| 50 | `#FFF2ED` |
-| 100 | `#FFD4C5` |
-| 200 | `#FFB599` |
-| 300 | `#FF926A` |
-| 400 | `#FC6B2F` |
-| 500 | `#E65301` |
-| 600 | `#BE4300` |
-| 700 | `#8A2F00` |
-| 800 | `#581B00` |
-| 900 | `#2F0A00` |
+| 50 | `#FFF7ED` (Tailwind `orange-50`, *needs sign-off*) |
+| 100 | `#FFD4C5` (disco-ui `status-orange-subtle`) |
+| 200 | `#FFB86A` (Tailwind `orange-300`, *needs sign-off*) |
+| 300 | `#FF8904` (Tailwind `orange-400`, *needs sign-off*) |
+| 400 | `#FF6900` (Tailwind `orange-500`, *needs sign-off*) |
+| 500 | `#E65301` (disco-ui `status-orange-bold`) |
+| 600 | `#CA3500` (Tailwind `orange-700`, *needs sign-off*) |
+| 700 | `#8C2C07` (generated, *needs sign-off*) |
+| 800 | `#581B08` (generated, *needs sign-off*) |
+| 900 | `#2E0A03` (generated, *needs sign-off*) |
 
 #### Red
 
 | Step | Hex |
 |------|-----|
-| 50 | `#FFE0DB` |
-| 100 | `#FFB6AB` |
-| 200 | `#FF8776` |
-| 300 | `#FF4637` |
-| 400 | `#E30000` |
-| 500 | `#B50000` |
-| 600 | `#8A0000` |
-| 700 | `#610000` |
-| 800 | `#3A0000` |
-| 900 | `#180000` |
+| 50 | `#FFE2E2` (Tailwind `red-100`, *needs sign-off*) |
+| 100 | `#FFB6AB` (disco-ui `status-red-subtle`) |
+| 200 | `#FF8585` (generated, *needs sign-off*) |
+| 300 | `#FD474C` (generated, *needs sign-off*) |
+| 400 | `#E7000B` (Tailwind `red-600`, *needs sign-off*) |
+| 500 | `#B50000` (disco-ui `status-red-bold`) |
+| 600 | `#82181A` (Tailwind `red-900`, *needs sign-off*) |
+| 700 | `#5C0E0F` (generated, *needs sign-off*) |
+| 800 | `#3A0000` (disco-ui `status-red-on-subtle`) |
+| 900 | `#160101` (generated, *needs sign-off*) |
 
 ### Semantic Colours
 
-Colours marked **disco-ui** come from disco-ui's tokens (`tools/disco-tokens/`) and are generated, so never edit them here or in the kit's colour files: change `tools/disco-tokens/mapping.json` and rerun the generator. *Proposed* ones are the nearest disco-ui token and need design sign-off.
+Every colour below except White, Black and Brand is generated from disco-ui by `tools/disco-tokens/` (its README says how each value was chosen). Never edit them here or in the kit's colour files: change `tools/disco-tokens/mapping.json` and rerun the generator. *Needs sign-off* marks values design has not approved yet.
 
 Semantic colours map the palette to roles. They are applied directly in components.
 
@@ -156,52 +156,52 @@ Semantic colours map the palette to roles. They are applied directly in componen
 
 | Token | Hex |
 |-------|-----|
-| `text/primary` | `foreground` (disco-ui) |
-| `text/secondary` | `muted-foreground` (disco-ui) |
-| `text/disabled` | `#C2C2C2` |
+| `text/primary` | `#09090B` (disco-ui `foreground`) |
+| `text/secondary` | `#71717B` (disco-ui `muted-foreground`) |
+| `text/disabled` | `#C1C1C8` (follows Grey/200) |
 
 #### Action
 
 | Token | Hex |
 |-------|-----|
-| `action/active` | `muted-foreground` (disco-ui, *proposed*) |
-| `action/hover` | `accent` (disco-ui) |
-| `action/selected` | `accent` (disco-ui, *proposed*) |
-| `action/focus` | `#757575` |
-| `action/disabled` | `#C2C2C2` |
-| `action/disabled_background` | `muted` (disco-ui, *proposed*) |
+| `action/active` | `#71717B` (disco-ui `muted-foreground`, *needs sign-off*) |
+| `action/hover` | `#F4F4F5` (disco-ui `accent`) |
+| `action/selected` | `#F4F4F5` (disco-ui `accent`, *needs sign-off*) |
+| `action/focus` | `#757575` (follows Grey/500) |
+| `action/disabled` | `#C1C1C8` (follows Grey/200) |
+| `action/disabled_background` | `#F4F4F5` (disco-ui `muted`, *needs sign-off*) |
 
 #### Primary
 
 | Token | Hex |
 |-------|-----|
-| `primary/main` | `primary` (disco-ui) |
-| `primary/dark` | `#0054DD` |
-| `primary/light` | `#9FC2FF` |
-| `primary/contrast_text` | `primary-foreground` (disco-ui) |
-| `primary/focus_visible` | `#C8DCFF` |
-| `primary/outlined_border` | `primary` (disco-ui) |
+| `primary/main` | `#432DD7` (disco-ui `primary`) |
+| `primary/dark` | `#372AAC` (disco-ui `link-hover`, *needs sign-off*) |
+| `primary/light` | `#A3B3FF` (Tailwind `indigo-300`, *needs sign-off*) |
+| `primary/contrast_text` | `#EEF2FF` (disco-ui `primary-foreground`) |
+| `primary/focus_visible` | `#C6D2FF` (Tailwind `indigo-200`, *needs sign-off*) |
+| `primary/outlined_border` | `#432DD7` (disco-ui `primary`) |
 
 #### Secondary (Purple)
 
 | Token | Hex |
 |-------|-----|
-| `secondary/main` | `#944DE7` |
-| `secondary/dark` | `#8122D9` |
-| `secondary/light` | `#CEB2FF` |
+| `secondary/main` | `#A02BFF` (follows Purple/500) |
+| `secondary/dark` | `#8200DB` (follows Purple/600) |
+| `secondary/light` | `#DAB2FF` (follows Purple/200) |
 | `secondary/contrast_text` | `#FFFFFF` |
-| `secondary/focus_visible` | `#E2D3FF` |
-| `secondary/outlined_border` | `#944DE7` |
+| `secondary/focus_visible` | `#E9D4FF` (follows Purple/100) |
+| `secondary/outlined_border` | `#A02BFF` (follows Purple/500) |
 
 #### Semantic States
 
 | Role | main | dark | light | focus_visible |
 |------|------|------|-------|---------------|
-| Error | `#B50000` | `#8A0000` | `#FF8776` | `#FFB6AB` |
-| Warning | `#E65301` | `#BE4300` | `#FFB599` | `#FFD4C5` |
-| Highlight | `#F6BC2E` | `#C99600` | `#FFDE9B` | `#FFE9BE` |
-| Info | `#0188CC` | `#0070A9` | `#8ACDFF` | `#BDE2FF` |
-| Success | `#0E8345` | `#006E33` | `#82D9AA` | `#A9EFCA` |
+| Error | `#E7000B` (disco-ui `destructive`) | `#82181A` (follows Red/600) | `#FF8585` (follows Red/200) | `#FFB6AB` (follows Red/100) |
+| Warning | `#FE9A00` (disco-ui `warning`) | `#BB4D00` (Tailwind `amber-700`, *needs sign-off*) | `#FFB900` (Tailwind `amber-400`, *needs sign-off*) | `#FEE685` (Tailwind `amber-200`, *needs sign-off*) |
+| Highlight | `#F6BC2E` (follows Yellow/500) | `#D19100` (follows Yellow/600) | `#FFDF20` (follows Yellow/200) | `#FFE9BE` (follows Yellow/100) |
+| Info | `#0188CC` (disco-ui `status-cyan-bold`) | `#0070AB` (follows LightBlue/600) | `#74D4FF` (follows LightBlue/200) | `#BDE2FF` (follows LightBlue/100) |
+| Success | `#0E8345` (disco-ui `status-green-bold`, *needs sign-off*) | `#006E33` (follows Green/600) | `#42E584` (follows Green/200) | `#A9EFCA` (follows Green/100) |
 
 All semantic states have `contrast_text: #FFFFFF`.
 
@@ -209,67 +209,67 @@ All semantic states have `contrast_text: #FFFFFF`.
 
 | Token | Hex |
 |-------|-----|
-| `background/default` | `background` (disco-ui) |
-| `background/column_heading` | `muted` (disco-ui, *proposed*) |
+| `background/default` | `#FFFFFF` (disco-ui `background`) |
+| `background/column_heading` | `#F4F4F5` (disco-ui `muted`, *needs sign-off*) |
 
 #### Component Colours
 
 | Token | Hex | Usage |
 |-------|-----|-------|
-| `divider` | `#C2C2C2` | Divider lines |
-| `elevation/outlined` | `#C2C2C2` | Outlined elevation |
-| `avatar/fill` | `#A3A3A3` | Avatar background |
-| `snackbar/fill` | `#323232` | Snackbar background |
-| `tooltip/fill` | `#323232` | Tooltip background |
+| `divider` | `#E4E4E7` (disco-ui `border`) | Divider lines |
+| `elevation/outlined` | `#E4E4E7` (disco-ui `border`) | Outlined elevation |
+| `avatar/fill` | `#9F9FA9` (follows Grey/300) | Avatar background |
+| `snackbar/fill` | `#323232` (follows Grey/800) | Snackbar background |
+| `tooltip/fill` | `#323232` (follows Grey/800) | Tooltip background |
 | `backdrop/fill` | `#000000` | Backdrop overlay |
-| `app_bar/default_fill` | `#E0E0E0` | App bar |
-| `rating/enabled_border` | `#8F8F8F` | Star border |
-| `rating/active_fill` | `#F6BC2E` | Active star fill |
-| `switch/knob_fill_enabled` | `#F5F5F5` | Switch knob |
+| `app_bar/default_fill` | `#E0E0E0` (follows Grey/100) | App bar |
+| `rating/enabled_border` | `#8E8E98` (follows Grey/400) | Star border |
+| `rating/active_fill` | `#F6BC2E` (follows Yellow/500) | Active star fill |
+| `switch/knob_fill_enabled` | `#F4F4F5` (follows Grey/50) | Switch knob |
 | `switch/slide_fill` | `#000000` | Switch track |
 
 #### Input
 
 | Token | Hex |
 |-------|-----|
-| `input/standard_enabled_border` | `#757575` |
+| `input/standard_enabled_border` | `#757575` (follows Grey/500) |
 | `input/standard_hover_border` | `#000000` |
-| `input/filled_enabled_fill` | `#E0E0E0` |
-| `input/filled_hover_fill` | `#C2C2C2` |
-| `input/outlined_enabled_border` | `input` (disco-ui) |
-| `input/outlined_hover_border` | `#141414` |
-| `input/outlined_read_only_fill` | `muted` (disco-ui, *proposed*) |
+| `input/filled_enabled_fill` | `#E0E0E0` (follows Grey/100) |
+| `input/filled_hover_fill` | `#C1C1C8` (follows Grey/200) |
+| `input/outlined_enabled_border` | `#E4E4E7` (disco-ui `input`) |
+| `input/outlined_hover_border` | `#18181B` (follows Grey/900) |
+| `input/outlined_read_only_fill` | `#F4F4F5` (disco-ui `muted`, *needs sign-off*) |
 
 #### Chip
 
 | Token | Hex |
 |-------|-----|
 | `chip/default_close_fill` | `#000000` |
-| `chip/default_hover_fill` | `#C2C2C2` |
-| `chip/default_enabled_border` | `#A3A3A3` |
-| `chip/default_focus_fill` | `#C2C2C2` |
+| `chip/default_hover_fill` | `#C1C1C8` (follows Grey/200) |
+| `chip/default_enabled_border` | `#9F9FA9` (follows Grey/300) |
+| `chip/default_focus_fill` | `#C1C1C8` (follows Grey/200) |
 
 #### Alert Colours
 
 | Variant | Color | Background |
 |---------|-------|------------|
-| Error | `#180000` | `#B50000` |
-| Warning | `#2F0A00` | `#E65301` |
-| Info | `#001A2D` | `#0188CC` |
-| Success | `#001F0E` | `#0E8345` |
+| Error | `#160101` (follows Red/900) | `#B50000` (disco-ui `status-red-bold`) |
+| Warning | `#2E0A03` (follows Orange/900) | `#E65301` (disco-ui `status-orange-bold`) |
+| Info | `#021A2C` (follows LightBlue/900) | `#0188CC` (disco-ui `status-cyan-bold`) |
+| Success | `#021F0C` (follows Green/900) | `#0E8345` (disco-ui `status-green-bold`) |
 
 #### Status Chip Colours
 
 | Variant | Background | Bold/Text |
 |---------|------------|-----------|
-| Grey | `#E0E0E0` | `#757575` |
-| Purple | `#E2D3FF` | `#944DE7` |
-| Blue | `#C8DCFF` | `#266EF1` |
-| Light Blue | `#BDE2FF` | `#0188CC` |
-| Green | `#A9EFCA` | `#0E8345` |
-| Yellow | `#FFE9BE` | `#F6BC2E` |
-| Orange | `#FFD4C5` | `#E65301` |
-| Red | `#FFB6AB` | `#B50000` |
+| Grey | `#E0E0E0` (disco-ui `status-grey-subtle`) | `#757575` (disco-ui `status-grey-bold`) |
+| Purple | `#E9D4FF` (follows Purple/100) | `#A02BFF` (follows Purple/500) |
+| Blue | `#C8DCFF` (disco-ui `status-blue-subtle`) | `#266EF1` (disco-ui `status-blue-bold`) |
+| Light Blue | `#BDE2FF` (disco-ui `status-cyan-subtle`) | `#0188CC` (disco-ui `status-cyan-bold`) |
+| Green | `#A9EFCA` (disco-ui `status-green-subtle`) | `#0E8345` (disco-ui `status-green-bold`) |
+| Yellow | `#FFE9BE` (disco-ui `status-amber-subtle`) | `#F6BC2E` (disco-ui `status-amber-bold`) |
+| Orange | `#FFD4C5` (disco-ui `status-orange-subtle`) | `#E65301` (disco-ui `status-orange-bold`) |
+| Red | `#FFB6AB` (disco-ui `status-red-subtle`) | `#B50000` (disco-ui `status-red-bold`) |
 
 ---
 

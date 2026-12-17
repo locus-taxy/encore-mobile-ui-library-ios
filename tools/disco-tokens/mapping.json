@@ -1,62 +1,1655 @@
 {
-  "about": "Which kit colour takes which disco-ui token. Keys are the kit's semantic colour names (iOS asset path; Android uses the snake_case form, e.g. Primary/ContrastText -> primary_contrast_text). 'direct' = same meaning in both systems. 'proposed' = nearest disco-ui token, needs design sign-off. Names not listed keep their current value. Keep this file identical in encore-mobile-ui-library-android and encore-mobile-ui-library-ios.",
+  "about": "Which kit colour takes which value. Keys are the kit's colour names (iOS asset path; Android uses the snake_case form, e.g. Primary/ContrastText -> primary_contrast_text, LightBlue/500 -> light_blue_500). Each entry names exactly one source: 'token' (a disco-ui token in tokens.css), 'tw' (a Tailwind palette step in tailwind-colors.css, the palette disco-ui builds on), 'oklch' ([L, C, H], generated where no Tailwind step fits) or 'kit' (another colour in this file), plus an optional 'alpha'. status: 'direct' = same value or same meaning as disco-ui; 'follows' = tied to another entry; 'proposed' and 'generated' = need design sign-off. Sections: 'semantic' = kit roles mapped to disco-ui roles; 'palette' = the kit's colour ramps; 'follows' = the remaining kit roles, tied to the palette or to disco-ui status tokens. White, Black and Brand colours keep their values. Keep this file identical in encore-mobile-ui-library-android and encore-mobile-ui-library-ios.",
   "semantic": {
-    "Text/Primary": {"token": "foreground", "status": "direct"},
-    "Text/Secondary": {"token": "muted-foreground", "status": "direct"},
-    "Divider": {"token": "border", "status": "direct"},
-    "Elevation/Outlined": {"token": "border", "status": "direct"},
-    "Background/Default": {"token": "background", "status": "direct"},
-
-    "Primary/Main": {"token": "primary", "status": "direct"},
-    "Primary/Hover": {"token": "primary", "status": "direct"},
-    "Primary/Selected": {"token": "primary", "status": "direct"},
-    "Primary/Focus": {"token": "primary", "status": "direct"},
-    "Primary/OutlinedBorder": {"token": "primary", "status": "direct"},
-    "Primary/ContrastText": {"token": "primary-foreground", "status": "direct"},
-
-    "Error/Main": {"token": "destructive", "status": "direct"},
-    "Error/Hover": {"token": "destructive", "status": "direct"},
-    "Error/Selected": {"token": "destructive", "status": "direct"},
-    "Error/OutlinedBorder": {"token": "destructive", "status": "direct"},
-
-    "Warning/Main": {"token": "warning", "status": "direct"},
-    "Warning/Hover": {"token": "warning", "status": "direct"},
-    "Warning/Selected": {"token": "warning", "status": "direct"},
-    "Warning/OutlinedBorder": {"token": "warning", "status": "direct"},
-    "Warning/ContrastText": {"token": "warning-foreground", "status": "direct"},
-
-    "Input/OutlinedEnabledBorder": {"token": "input", "status": "direct"},
-    "Action/Hover": {"token": "accent", "status": "direct"},
-
-    "Action/Active": {"token": "muted-foreground", "status": "proposed", "why": "Resting icon colour; disco-ui draws resting icons in muted-foreground."},
-    "Action/Selected": {"token": "accent", "status": "proposed", "why": "disco-ui uses accent for both hover and selected rows."},
-    "Action/DisabledBackground": {"token": "muted", "status": "proposed", "why": "disco-ui has no disabled fill; muted is its subdued fill."},
-    "Background/ColumnHeading": {"token": "muted", "status": "proposed", "why": "Subdued header band; muted is the nearest fill."},
-    "Input/OutlinedReadOnlyFill": {"token": "muted", "status": "proposed", "why": "disco-ui has no read-only fill; muted is its subdued fill."},
-
-    "Success/Main": {"token": "status-green-bold", "status": "proposed", "why": "disco-ui has no success colour; the DLS green status fill is the nearest."},
-    "Success/Hover": {"token": "status-green-bold", "status": "proposed", "why": "Same as Success/Main."},
-    "Success/Selected": {"token": "status-green-bold", "status": "proposed", "why": "Same as Success/Main."},
-    "Success/OutlinedBorder": {"token": "status-green-bold", "status": "proposed", "why": "Same as Success/Main."},
-    "Success/ContrastText": {"token": "status-green-on-bold", "status": "proposed", "why": "Text on the green status fill."},
-
-    "Info/Main": {"token": "status-blue-bold", "status": "proposed", "why": "disco-ui has no info colour; the DLS blue status fill is the nearest."},
-    "Info/Hover": {"token": "status-blue-bold", "status": "proposed", "why": "Same as Info/Main."},
-    "Info/Selected": {"token": "status-blue-bold", "status": "proposed", "why": "Same as Info/Main."},
-    "Info/OutlinedBorder": {"token": "status-blue-bold", "status": "proposed", "why": "Same as Info/Main."},
-    "Info/ContrastText": {"token": "status-blue-on-bold", "status": "proposed", "why": "Text on the blue status fill."}
+    "Text/Primary": {
+      "token": "foreground",
+      "status": "direct"
+    },
+    "Text/Secondary": {
+      "token": "muted-foreground",
+      "status": "direct"
+    },
+    "Divider": {
+      "token": "border",
+      "status": "direct"
+    },
+    "Elevation/Outlined": {
+      "token": "border",
+      "status": "direct"
+    },
+    "Background/Default": {
+      "token": "background",
+      "status": "direct"
+    },
+    "Primary/Main": {
+      "token": "primary",
+      "status": "direct"
+    },
+    "Primary/Hover": {
+      "token": "primary",
+      "status": "direct"
+    },
+    "Primary/Selected": {
+      "token": "primary",
+      "status": "direct"
+    },
+    "Primary/Focus": {
+      "token": "primary",
+      "status": "direct"
+    },
+    "Primary/OutlinedBorder": {
+      "token": "primary",
+      "status": "direct"
+    },
+    "Primary/ContrastText": {
+      "token": "primary-foreground",
+      "status": "direct"
+    },
+    "Error/Main": {
+      "token": "destructive",
+      "status": "direct"
+    },
+    "Error/Hover": {
+      "token": "destructive",
+      "status": "direct"
+    },
+    "Error/Selected": {
+      "token": "destructive",
+      "status": "direct"
+    },
+    "Error/OutlinedBorder": {
+      "token": "destructive",
+      "status": "direct"
+    },
+    "Warning/Main": {
+      "token": "warning",
+      "status": "direct"
+    },
+    "Warning/Hover": {
+      "token": "warning",
+      "status": "direct"
+    },
+    "Warning/Selected": {
+      "token": "warning",
+      "status": "direct"
+    },
+    "Warning/OutlinedBorder": {
+      "token": "warning",
+      "status": "direct"
+    },
+    "Warning/ContrastText": {
+      "token": "warning-foreground",
+      "status": "direct"
+    },
+    "Input/OutlinedEnabledBorder": {
+      "token": "input",
+      "status": "direct"
+    },
+    "Action/Hover": {
+      "token": "accent",
+      "status": "direct"
+    },
+    "Action/Active": {
+      "token": "muted-foreground",
+      "status": "proposed",
+      "why": "Resting icon colour; disco-ui draws resting icons in muted-foreground."
+    },
+    "Action/Selected": {
+      "token": "accent",
+      "status": "proposed",
+      "why": "disco-ui uses accent for both hover and selected rows."
+    },
+    "Action/DisabledBackground": {
+      "token": "muted",
+      "status": "proposed",
+      "why": "disco-ui has no disabled fill; muted is its subdued fill."
+    },
+    "Background/ColumnHeading": {
+      "token": "muted",
+      "status": "proposed",
+      "why": "Subdued header band; muted is the nearest fill."
+    },
+    "Input/OutlinedReadOnlyFill": {
+      "token": "muted",
+      "status": "proposed",
+      "why": "disco-ui has no read-only fill; muted is its subdued fill."
+    },
+    "Success/Main": {
+      "token": "status-green-bold",
+      "status": "proposed",
+      "why": "disco-ui has no success colour; the DLS green status fill is the nearest."
+    },
+    "Success/Hover": {
+      "token": "status-green-bold",
+      "status": "proposed",
+      "why": "Same as Success/Main."
+    },
+    "Success/Selected": {
+      "token": "status-green-bold",
+      "status": "proposed",
+      "why": "Same as Success/Main."
+    },
+    "Success/OutlinedBorder": {
+      "token": "status-green-bold",
+      "status": "proposed",
+      "why": "Same as Success/Main."
+    },
+    "Success/ContrastText": {
+      "token": "status-green-on-bold",
+      "status": "proposed",
+      "why": "Text on the green status fill."
+    },
+    "Info/Main": {
+      "token": "status-cyan-bold",
+      "status": "direct",
+      "why": "The kit's info colour is exactly disco-ui's status-cyan-bold."
+    },
+    "Info/Hover": {
+      "token": "status-cyan-bold",
+      "status": "direct",
+      "why": "The kit's info colour is exactly disco-ui's status-cyan-bold."
+    },
+    "Info/Selected": {
+      "token": "status-cyan-bold",
+      "status": "direct",
+      "why": "The kit's info colour is exactly disco-ui's status-cyan-bold."
+    },
+    "Info/OutlinedBorder": {
+      "token": "status-cyan-bold",
+      "status": "direct",
+      "why": "The kit's info colour is exactly disco-ui's status-cyan-bold."
+    },
+    "Info/ContrastText": {
+      "token": "status-cyan-on-bold",
+      "status": "direct",
+      "why": "Text on status-cyan-bold."
+    }
   },
   "contrast_checks": [
-    ["Text/Primary", "Background/Default", 4.5],
-    ["Text/Secondary", "Background/Default", 4.5],
-    ["Primary/Main", "Background/Default", 4.5],
-    ["Primary/ContrastText", "Primary/Main", 4.5],
-    ["Error/Main", "Background/Default", 4.5],
-    ["Error/ContrastText", "Error/Main", 4.5],
-    ["Warning/ContrastText", "Warning/Main", 4.5],
-    ["Success/Main", "Background/Default", 4.5],
-    ["Success/ContrastText", "Success/Main", 4.5],
-    ["Info/ContrastText", "Info/Main", 4.5],
-    ["Input/OutlinedEnabledBorder", "Background/Default", 3.0]
-  ]
+    [
+      "Text/Primary",
+      "Background/Default",
+      4.5
+    ],
+    [
+      "Text/Secondary",
+      "Background/Default",
+      4.5
+    ],
+    [
+      "Primary/Main",
+      "Background/Default",
+      4.5
+    ],
+    [
+      "Primary/ContrastText",
+      "Primary/Main",
+      4.5
+    ],
+    [
+      "Error/Main",
+      "Background/Default",
+      4.5
+    ],
+    [
+      "Error/ContrastText",
+      "Error/Main",
+      4.5
+    ],
+    [
+      "Warning/ContrastText",
+      "Warning/Main",
+      4.5
+    ],
+    [
+      "Success/Main",
+      "Background/Default",
+      4.5
+    ],
+    [
+      "Success/ContrastText",
+      "Success/Main",
+      4.5
+    ],
+    [
+      "Info/ContrastText",
+      "Info/Main",
+      4.5
+    ],
+    [
+      "Input/OutlinedEnabledBorder",
+      "Background/Default",
+      3.0
+    ],
+    [
+      "Secondary/ContrastText",
+      "Secondary/Main",
+      4.5
+    ],
+    [
+      "Alert/InfoColor",
+      "Alert/InfoBackground",
+      4.5
+    ],
+    [
+      "Grey/900",
+      "Grey/50",
+      4.5
+    ],
+    [
+      "Purple/800",
+      "Purple/100",
+      4.5
+    ],
+    [
+      "Green/800",
+      "Green/100",
+      4.5
+    ],
+    [
+      "Yellow/800",
+      "Yellow/100",
+      4.5
+    ]
+  ],
+  "palette": {
+    "Grey/50": {
+      "tw": "zinc-100",
+      "status": "generated",
+      "why": "Tailwind zinc-100 (the palette disco-ui builds on) sits at this step's lightness."
+    },
+    "Grey/100": {
+      "token": "status-grey-subtle",
+      "status": "direct",
+      "why": "Same value as disco-ui status-grey-subtle."
+    },
+    "Grey/200": {
+      "oklch": [
+        0.8141,
+        0.0091,
+        286.21
+      ],
+      "status": "generated",
+      "why": "No Tailwind step at this lightness: Tailwind zinc hue and chroma at the kit's lightness."
+    },
+    "Grey/300": {
+      "tw": "zinc-400",
+      "status": "generated",
+      "why": "Tailwind zinc-400 (the palette disco-ui builds on) sits at this step's lightness."
+    },
+    "Grey/400": {
+      "oklch": [
+        0.65,
+        0.0154,
+        286.02
+      ],
+      "status": "generated",
+      "why": "No Tailwind step at this lightness: Tailwind zinc hue and chroma at the kit's lightness."
+    },
+    "Grey/500": {
+      "token": "status-grey-bold",
+      "status": "direct",
+      "why": "Same value as disco-ui status-grey-bold."
+    },
+    "Grey/600": {
+      "oklch": [
+        0.5103,
+        0.0164,
+        285.88
+      ],
+      "status": "generated",
+      "why": "No Tailwind step at this lightness: Tailwind zinc hue and chroma at the kit's lightness."
+    },
+    "Grey/700": {
+      "tw": "zinc-600",
+      "status": "generated",
+      "why": "Tailwind zinc-600 (the palette disco-ui builds on) sits at this step's lightness."
+    },
+    "Grey/800": {
+      "token": "status-grey-on-subtle",
+      "status": "direct",
+      "why": "Same value as disco-ui status-grey-on-subtle."
+    },
+    "Grey/900": {
+      "tw": "zinc-900",
+      "status": "generated",
+      "why": "Tailwind zinc-900 (the palette disco-ui builds on) sits at this step's lightness."
+    },
+    "Purple/50": {
+      "tw": "purple-50",
+      "status": "generated",
+      "why": "Tailwind purple-50 (the palette disco-ui builds on) sits at this step's lightness."
+    },
+    "Purple/100": {
+      "tw": "purple-200",
+      "status": "generated",
+      "why": "Tailwind purple-200 (the palette disco-ui builds on) sits at this step's lightness."
+    },
+    "Purple/200": {
+      "tw": "purple-300",
+      "status": "generated",
+      "why": "Tailwind purple-300 (the palette disco-ui builds on) sits at this step's lightness."
+    },
+    "Purple/300": {
+      "oklch": [
+        0.739,
+        0.1709,
+        305.7
+      ],
+      "status": "generated",
+      "why": "No Tailwind step at this lightness: Tailwind purple hue and chroma at the kit's lightness."
+    },
+    "Purple/400": {
+      "oklch": [
+        0.6617,
+        0.2253,
+        304.54
+      ],
+      "status": "generated",
+      "why": "No Tailwind step at this lightness: Tailwind purple hue and chroma at the kit's lightness."
+    },
+    "Purple/500": {
+      "oklch": [
+        0.5838,
+        0.2794,
+        302.91
+      ],
+      "status": "generated",
+      "why": "No Tailwind step at this lightness: Tailwind purple hue and chroma at the kit's lightness."
+    },
+    "Purple/600": {
+      "tw": "purple-700",
+      "status": "generated",
+      "why": "Tailwind purple-700 (the palette disco-ui builds on) sits at this step's lightness."
+    },
+    "Purple/700": {
+      "oklch": [
+        0.4078,
+        0.1958,
+        304.39
+      ],
+      "status": "generated",
+      "why": "No Tailwind step at this lightness: Tailwind purple hue and chroma at the kit's lightness."
+    },
+    "Purple/800": {
+      "tw": "purple-950",
+      "status": "generated",
+      "why": "Tailwind purple-950 (the palette disco-ui builds on) sits at this step's lightness."
+    },
+    "Purple/900": {
+      "oklch": [
+        0.2096,
+        0.1073,
+        302.72
+      ],
+      "status": "generated",
+      "why": "No Tailwind step at this lightness: Tailwind purple hue and chroma at the kit's lightness."
+    },
+    "Blue/50": {
+      "tw": "blue-50",
+      "status": "generated",
+      "why": "Tailwind blue-50 (the palette disco-ui builds on) sits at this step's lightness."
+    },
+    "Blue/100": {
+      "token": "status-blue-subtle",
+      "status": "direct",
+      "why": "Same value as disco-ui status-blue-subtle."
+    },
+    "Blue/200": {
+      "tw": "blue-300",
+      "status": "generated",
+      "why": "Tailwind blue-300 (the palette disco-ui builds on) sits at this step's lightness."
+    },
+    "Blue/300": {
+      "oklch": [
+        0.7312,
+        0.142,
+        253.96
+      ],
+      "status": "generated",
+      "why": "No Tailwind step at this lightness: Tailwind blue hue and chroma at the kit's lightness."
+    },
+    "Blue/400": {
+      "oklch": [
+        0.6533,
+        0.1862,
+        257.94
+      ],
+      "status": "generated",
+      "why": "No Tailwind step at this lightness: Tailwind blue hue and chroma at the kit's lightness."
+    },
+    "Blue/500": {
+      "token": "status-blue-bold",
+      "status": "direct",
+      "why": "Same value as disco-ui status-blue-bold."
+    },
+    "Blue/600": {
+      "tw": "blue-700",
+      "status": "generated",
+      "why": "Tailwind blue-700 (the palette disco-ui builds on) sits at this step's lightness."
+    },
+    "Blue/700": {
+      "oklch": [
+        0.4024,
+        0.1735,
+        265.58
+      ],
+      "status": "generated",
+      "why": "No Tailwind step at this lightness: Tailwind blue hue and chroma at the kit's lightness."
+    },
+    "Blue/800": {
+      "token": "status-blue-on-subtle",
+      "status": "direct",
+      "why": "Same value as disco-ui status-blue-on-subtle."
+    },
+    "Blue/900": {
+      "oklch": [
+        0.209,
+        0.0674,
+        267.94
+      ],
+      "status": "generated",
+      "why": "No Tailwind step at this lightness: Tailwind blue hue and chroma at the kit's lightness."
+    },
+    "LightBlue/50": {
+      "tw": "sky-50",
+      "status": "generated",
+      "why": "Tailwind sky-50 (the palette disco-ui builds on) sits at this step's lightness."
+    },
+    "LightBlue/100": {
+      "token": "status-cyan-subtle",
+      "status": "direct",
+      "why": "Same value as disco-ui status-cyan-subtle."
+    },
+    "LightBlue/200": {
+      "tw": "sky-300",
+      "status": "generated",
+      "why": "Tailwind sky-300 (the palette disco-ui builds on) sits at this step's lightness."
+    },
+    "LightBlue/300": {
+      "tw": "sky-400",
+      "status": "generated",
+      "why": "Tailwind sky-400 (the palette disco-ui builds on) sits at this step's lightness."
+    },
+    "LightBlue/400": {
+      "tw": "sky-500",
+      "status": "generated",
+      "why": "Tailwind sky-500 (the palette disco-ui builds on) sits at this step's lightness."
+    },
+    "LightBlue/500": {
+      "token": "status-cyan-bold",
+      "status": "direct",
+      "why": "Same value as disco-ui status-cyan-bold."
+    },
+    "LightBlue/600": {
+      "oklch": [
+        0.5217,
+        0.1252,
+        242.56
+      ],
+      "status": "generated",
+      "why": "No Tailwind step at this lightness: Tailwind sky hue and chroma at the kit's lightness."
+    },
+    "LightBlue/700": {
+      "oklch": [
+        0.4162,
+        0.0969,
+        240.83
+      ],
+      "status": "generated",
+      "why": "No Tailwind step at this lightness: Tailwind sky hue and chroma at the kit's lightness."
+    },
+    "LightBlue/800": {
+      "tw": "sky-950",
+      "status": "generated",
+      "why": "Tailwind sky-950 (the palette disco-ui builds on) sits at this step's lightness."
+    },
+    "LightBlue/900": {
+      "oklch": [
+        0.2091,
+        0.0471,
+        243.16
+      ],
+      "status": "generated",
+      "why": "No Tailwind step at this lightness: Tailwind sky hue and chroma at the kit's lightness."
+    },
+    "Green/50": {
+      "tw": "green-100",
+      "status": "generated",
+      "why": "Tailwind green-100 (the palette disco-ui builds on) sits at this step's lightness."
+    },
+    "Green/100": {
+      "token": "status-green-subtle",
+      "status": "direct",
+      "why": "Same value as disco-ui status-green-subtle."
+    },
+    "Green/200": {
+      "oklch": [
+        0.8174,
+        0.19,
+        152.59
+      ],
+      "status": "generated",
+      "why": "No Tailwind step at this lightness: Tailwind green hue and chroma at the kit's lightness."
+    },
+    "Green/300": {
+      "tw": "green-500",
+      "status": "generated",
+      "why": "Tailwind green-500 (the palette disco-ui builds on) sits at this step's lightness."
+    },
+    "Green/400": {
+      "tw": "green-600",
+      "status": "generated",
+      "why": "Tailwind green-600 (the palette disco-ui builds on) sits at this step's lightness."
+    },
+    "Green/500": {
+      "token": "status-green-bold",
+      "status": "direct",
+      "why": "Same value as disco-ui status-green-bold."
+    },
+    "Green/600": {
+      "oklch": [
+        0.4709,
+        0.1269,
+        150.96
+      ],
+      "status": "generated",
+      "why": "No Tailwind step at this lightness: Tailwind green hue and chroma at the kit's lightness."
+    },
+    "Green/700": {
+      "tw": "green-900",
+      "status": "generated",
+      "why": "Tailwind green-900 (the palette disco-ui builds on) sits at this step's lightness."
+    },
+    "Green/800": {
+      "token": "status-green-on-subtle",
+      "status": "direct",
+      "why": "Same value as disco-ui status-green-on-subtle."
+    },
+    "Green/900": {
+      "oklch": [
+        0.2104,
+        0.0514,
+        152.93
+      ],
+      "status": "generated",
+      "why": "No Tailwind step at this lightness: Tailwind green hue and chroma at the kit's lightness."
+    },
+    "Yellow/50": {
+      "tw": "yellow-100",
+      "status": "generated",
+      "why": "Tailwind yellow-100 (the palette disco-ui builds on) sits at this step's lightness."
+    },
+    "Yellow/100": {
+      "token": "status-amber-subtle",
+      "status": "direct",
+      "why": "Same value as disco-ui status-amber-subtle."
+    },
+    "Yellow/200": {
+      "tw": "yellow-300",
+      "status": "generated",
+      "why": "Tailwind yellow-300 (the palette disco-ui builds on) sits at this step's lightness."
+    },
+    "Yellow/300": {
+      "oklch": [
+        0.884,
+        0.1818,
+        95.67
+      ],
+      "status": "generated",
+      "why": "No Tailwind step at this lightness: Tailwind yellow hue and chroma at the kit's lightness."
+    },
+    "Yellow/400": {
+      "tw": "yellow-400",
+      "status": "generated",
+      "why": "Tailwind yellow-400 (the palette disco-ui builds on) sits at this step's lightness."
+    },
+    "Yellow/500": {
+      "token": "status-amber-bold",
+      "status": "direct",
+      "why": "Same value as disco-ui status-amber-bold."
+    },
+    "Yellow/600": {
+      "oklch": [
+        0.7027,
+        0.1467,
+        77.78
+      ],
+      "status": "generated",
+      "why": "No Tailwind step at this lightness: Tailwind yellow hue and chroma at the kit's lightness."
+    },
+    "Yellow/700": {
+      "tw": "yellow-700",
+      "status": "generated",
+      "why": "Tailwind yellow-700 (the palette disco-ui builds on) sits at this step's lightness."
+    },
+    "Yellow/800": {
+      "oklch": [
+        0.3646,
+        0.0829,
+        56.08
+      ],
+      "status": "generated",
+      "why": "No Tailwind step at this lightness: Tailwind yellow hue and chroma at the kit's lightness."
+    },
+    "Yellow/900": {
+      "oklch": [
+        0.2102,
+        0.0485,
+        53.81
+      ],
+      "status": "generated",
+      "why": "No Tailwind step at this lightness: Tailwind yellow hue and chroma at the kit's lightness."
+    },
+    "Orange/50": {
+      "tw": "orange-50",
+      "status": "generated",
+      "why": "Tailwind orange-50 (the palette disco-ui builds on) sits at this step's lightness."
+    },
+    "Orange/100": {
+      "token": "status-orange-subtle",
+      "status": "direct",
+      "why": "Same value as disco-ui status-orange-subtle."
+    },
+    "Orange/200": {
+      "tw": "orange-300",
+      "status": "generated",
+      "why": "Tailwind orange-300 (the palette disco-ui builds on) sits at this step's lightness."
+    },
+    "Orange/300": {
+      "tw": "orange-400",
+      "status": "generated",
+      "why": "Tailwind orange-400 (the palette disco-ui builds on) sits at this step's lightness."
+    },
+    "Orange/400": {
+      "tw": "orange-500",
+      "status": "generated",
+      "why": "Tailwind orange-500 (the palette disco-ui builds on) sits at this step's lightness."
+    },
+    "Orange/500": {
+      "token": "status-orange-bold",
+      "status": "direct",
+      "why": "Same value as disco-ui status-orange-bold."
+    },
+    "Orange/600": {
+      "tw": "orange-700",
+      "status": "generated",
+      "why": "Tailwind orange-700 (the palette disco-ui builds on) sits at this step's lightness."
+    },
+    "Orange/700": {
+      "oklch": [
+        0.4345,
+        0.1375,
+        37.8
+      ],
+      "status": "generated",
+      "why": "No Tailwind step at this lightness: Tailwind orange hue and chroma at the kit's lightness."
+    },
+    "Orange/800": {
+      "oklch": [
+        0.3159,
+        0.0945,
+        36.93
+      ],
+      "status": "generated",
+      "why": "No Tailwind step at this lightness: Tailwind orange hue and chroma at the kit's lightness."
+    },
+    "Orange/900": {
+      "oklch": [
+        0.2086,
+        0.062,
+        36.26
+      ],
+      "status": "generated",
+      "why": "No Tailwind step at this lightness: Tailwind orange hue and chroma at the kit's lightness."
+    },
+    "Red/50": {
+      "tw": "red-100",
+      "status": "generated",
+      "why": "Tailwind red-100 (the palette disco-ui builds on) sits at this step's lightness."
+    },
+    "Red/100": {
+      "token": "status-red-subtle",
+      "status": "direct",
+      "why": "Same value as disco-ui status-red-subtle."
+    },
+    "Red/200": {
+      "oklch": [
+        0.7529,
+        0.1486,
+        20.97
+      ],
+      "status": "generated",
+      "why": "No Tailwind step at this lightness: Tailwind red hue and chroma at the kit's lightness."
+    },
+    "Red/300": {
+      "oklch": [
+        0.6639,
+        0.2185,
+        24.08
+      ],
+      "status": "generated",
+      "why": "No Tailwind step at this lightness: Tailwind red hue and chroma at the kit's lightness."
+    },
+    "Red/400": {
+      "tw": "red-600",
+      "status": "generated",
+      "why": "Tailwind red-600 (the palette disco-ui builds on) sits at this step's lightness."
+    },
+    "Red/500": {
+      "token": "status-red-bold",
+      "status": "direct",
+      "why": "Same value as disco-ui status-red-bold."
+    },
+    "Red/600": {
+      "tw": "red-900",
+      "status": "generated",
+      "why": "Tailwind red-900 (the palette disco-ui builds on) sits at this step's lightness."
+    },
+    "Red/700": {
+      "oklch": [
+        0.3093,
+        0.1102,
+        25.92
+      ],
+      "status": "generated",
+      "why": "No Tailwind step at this lightness: Tailwind red hue and chroma at the kit's lightness."
+    },
+    "Red/800": {
+      "token": "status-red-on-subtle",
+      "status": "direct",
+      "why": "Same value as disco-ui status-red-on-subtle."
+    },
+    "Red/900": {
+      "oklch": [
+        0.1313,
+        0.0468,
+        26.04
+      ],
+      "status": "generated",
+      "why": "No Tailwind step at this lightness: Tailwind red hue and chroma at the kit's lightness."
+    },
+    "Grey/A100": {
+      "kit": "Grey/500",
+      "alpha": 0.0392,
+      "status": "follows",
+      "why": "Grey/500 at the kit's 4% alpha."
+    },
+    "Grey/A200": {
+      "kit": "Grey/500",
+      "alpha": 0.0784,
+      "status": "follows",
+      "why": "Grey/500 at the kit's 8% alpha."
+    },
+    "Grey/A400": {
+      "kit": "Grey/500",
+      "alpha": 0.1216,
+      "status": "follows",
+      "why": "Grey/500 at the kit's 12% alpha."
+    },
+    "Grey/A700": {
+      "kit": "Grey/500",
+      "alpha": 0.302,
+      "status": "follows",
+      "why": "Grey/500 at the kit's 30% alpha."
+    },
+    "Grey/A900": {
+      "kit": "Grey/500",
+      "alpha": 0.502,
+      "status": "follows",
+      "why": "Grey/500 at the kit's 50% alpha."
+    },
+    "Grey/B100": {
+      "kit": "Grey/200",
+      "alpha": 0.0784,
+      "status": "follows",
+      "why": "Grey/200 at the kit's 8% alpha."
+    },
+    "Grey/B200": {
+      "kit": "Grey/200",
+      "alpha": 0.1608,
+      "status": "follows",
+      "why": "Grey/200 at the kit's 16% alpha."
+    },
+    "Grey/B400": {
+      "kit": "Grey/200",
+      "alpha": 0.1216,
+      "status": "follows",
+      "why": "Grey/200 at the kit's 12% alpha."
+    },
+    "Grey/B700": {
+      "kit": "Grey/200",
+      "alpha": 0.302,
+      "status": "follows",
+      "why": "Grey/200 at the kit's 30% alpha."
+    },
+    "Grey/B900": {
+      "kit": "Grey/200",
+      "alpha": 0.502,
+      "status": "follows",
+      "why": "Grey/200 at the kit's 50% alpha."
+    },
+    "Purple/A100": {
+      "kit": "Purple/500",
+      "alpha": 0.0392,
+      "status": "follows",
+      "why": "Purple/500 at the kit's 4% alpha."
+    },
+    "Purple/A200": {
+      "kit": "Purple/500",
+      "alpha": 0.0784,
+      "status": "follows",
+      "why": "Purple/500 at the kit's 8% alpha."
+    },
+    "Purple/A400": {
+      "kit": "Purple/500",
+      "alpha": 0.1216,
+      "status": "follows",
+      "why": "Purple/500 at the kit's 12% alpha."
+    },
+    "Purple/A700": {
+      "kit": "Purple/500",
+      "alpha": 0.302,
+      "status": "follows",
+      "why": "Purple/500 at the kit's 30% alpha."
+    },
+    "Purple/A900": {
+      "kit": "Purple/500",
+      "alpha": 0.502,
+      "status": "follows",
+      "why": "Purple/500 at the kit's 50% alpha."
+    },
+    "Purple/B100": {
+      "kit": "Purple/200",
+      "alpha": 0.0784,
+      "status": "follows",
+      "why": "Purple/200 at the kit's 8% alpha."
+    },
+    "Purple/B200": {
+      "kit": "Purple/200",
+      "alpha": 0.1608,
+      "status": "follows",
+      "why": "Purple/200 at the kit's 16% alpha."
+    },
+    "Purple/B400": {
+      "kit": "Purple/200",
+      "alpha": 0.1216,
+      "status": "follows",
+      "why": "Purple/200 at the kit's 12% alpha."
+    },
+    "Purple/B700": {
+      "kit": "Purple/200",
+      "alpha": 0.302,
+      "status": "follows",
+      "why": "Purple/200 at the kit's 30% alpha."
+    },
+    "Purple/B900": {
+      "kit": "Purple/200",
+      "alpha": 0.502,
+      "status": "follows",
+      "why": "Purple/200 at the kit's 50% alpha."
+    },
+    "Blue/A100": {
+      "kit": "Blue/500",
+      "alpha": 0.0392,
+      "status": "follows",
+      "why": "Blue/500 at the kit's 4% alpha."
+    },
+    "Blue/A200": {
+      "kit": "Blue/500",
+      "alpha": 0.0784,
+      "status": "follows",
+      "why": "Blue/500 at the kit's 8% alpha."
+    },
+    "Blue/A400": {
+      "kit": "Blue/500",
+      "alpha": 0.1216,
+      "status": "follows",
+      "why": "Blue/500 at the kit's 12% alpha."
+    },
+    "Blue/A700": {
+      "kit": "Blue/500",
+      "alpha": 0.302,
+      "status": "follows",
+      "why": "Blue/500 at the kit's 30% alpha."
+    },
+    "Blue/A900": {
+      "kit": "Blue/500",
+      "alpha": 0.502,
+      "status": "follows",
+      "why": "Blue/500 at the kit's 50% alpha."
+    },
+    "Blue/B100": {
+      "kit": "Blue/200",
+      "alpha": 0.0784,
+      "status": "follows",
+      "why": "Blue/200 at the kit's 8% alpha."
+    },
+    "Blue/B200": {
+      "kit": "Blue/200",
+      "alpha": 0.1608,
+      "status": "follows",
+      "why": "Blue/200 at the kit's 16% alpha."
+    },
+    "Blue/B400": {
+      "kit": "Blue/200",
+      "alpha": 0.1216,
+      "status": "follows",
+      "why": "Blue/200 at the kit's 12% alpha."
+    },
+    "Blue/B700": {
+      "kit": "Blue/200",
+      "alpha": 0.302,
+      "status": "follows",
+      "why": "Blue/200 at the kit's 30% alpha."
+    },
+    "Blue/B900": {
+      "kit": "Blue/200",
+      "alpha": 0.502,
+      "status": "follows",
+      "why": "Blue/200 at the kit's 50% alpha."
+    },
+    "LightBlue/A100": {
+      "kit": "LightBlue/500",
+      "alpha": 0.0392,
+      "status": "follows",
+      "why": "LightBlue/500 at the kit's 4% alpha."
+    },
+    "LightBlue/A200": {
+      "kit": "LightBlue/500",
+      "alpha": 0.0784,
+      "status": "follows",
+      "why": "LightBlue/500 at the kit's 8% alpha."
+    },
+    "LightBlue/A400": {
+      "kit": "LightBlue/500",
+      "alpha": 0.1216,
+      "status": "follows",
+      "why": "LightBlue/500 at the kit's 12% alpha."
+    },
+    "LightBlue/A700": {
+      "kit": "LightBlue/500",
+      "alpha": 0.302,
+      "status": "follows",
+      "why": "LightBlue/500 at the kit's 30% alpha."
+    },
+    "LightBlue/A900": {
+      "kit": "LightBlue/500",
+      "alpha": 0.502,
+      "status": "follows",
+      "why": "LightBlue/500 at the kit's 50% alpha."
+    },
+    "LightBlue/B100": {
+      "kit": "LightBlue/200",
+      "alpha": 0.0784,
+      "status": "follows",
+      "why": "LightBlue/200 at the kit's 8% alpha."
+    },
+    "LightBlue/B200": {
+      "kit": "LightBlue/200",
+      "alpha": 0.1608,
+      "status": "follows",
+      "why": "LightBlue/200 at the kit's 16% alpha."
+    },
+    "LightBlue/B400": {
+      "kit": "LightBlue/200",
+      "alpha": 0.1216,
+      "status": "follows",
+      "why": "LightBlue/200 at the kit's 12% alpha."
+    },
+    "LightBlue/B700": {
+      "kit": "LightBlue/200",
+      "alpha": 0.302,
+      "status": "follows",
+      "why": "LightBlue/200 at the kit's 30% alpha."
+    },
+    "LightBlue/B900": {
+      "kit": "LightBlue/200",
+      "alpha": 0.502,
+      "status": "follows",
+      "why": "LightBlue/200 at the kit's 50% alpha."
+    },
+    "Green/A100": {
+      "kit": "Green/500",
+      "alpha": 0.0392,
+      "status": "follows",
+      "why": "Green/500 at the kit's 4% alpha."
+    },
+    "Green/A200": {
+      "kit": "Green/500",
+      "alpha": 0.0784,
+      "status": "follows",
+      "why": "Green/500 at the kit's 8% alpha."
+    },
+    "Green/A400": {
+      "kit": "Green/500",
+      "alpha": 0.1216,
+      "status": "follows",
+      "why": "Green/500 at the kit's 12% alpha."
+    },
+    "Green/A700": {
+      "kit": "Green/500",
+      "alpha": 0.302,
+      "status": "follows",
+      "why": "Green/500 at the kit's 30% alpha."
+    },
+    "Green/A900": {
+      "kit": "Green/500",
+      "alpha": 0.502,
+      "status": "follows",
+      "why": "Green/500 at the kit's 50% alpha."
+    },
+    "Green/B100": {
+      "kit": "Green/200",
+      "alpha": 0.0784,
+      "status": "follows",
+      "why": "Green/200 at the kit's 8% alpha."
+    },
+    "Green/B200": {
+      "kit": "Green/200",
+      "alpha": 0.1608,
+      "status": "follows",
+      "why": "Green/200 at the kit's 16% alpha."
+    },
+    "Green/B400": {
+      "kit": "Green/200",
+      "alpha": 0.1216,
+      "status": "follows",
+      "why": "Green/200 at the kit's 12% alpha."
+    },
+    "Green/B700": {
+      "kit": "Green/200",
+      "alpha": 0.302,
+      "status": "follows",
+      "why": "Green/200 at the kit's 30% alpha."
+    },
+    "Green/B900": {
+      "kit": "Green/200",
+      "alpha": 0.502,
+      "status": "follows",
+      "why": "Green/200 at the kit's 50% alpha."
+    },
+    "Yellow/A100": {
+      "kit": "Yellow/500",
+      "alpha": 0.0392,
+      "status": "follows",
+      "why": "Yellow/500 at the kit's 4% alpha."
+    },
+    "Yellow/A200": {
+      "kit": "Yellow/500",
+      "alpha": 0.0784,
+      "status": "follows",
+      "why": "Yellow/500 at the kit's 8% alpha."
+    },
+    "Yellow/A400": {
+      "kit": "Yellow/500",
+      "alpha": 0.1216,
+      "status": "follows",
+      "why": "Yellow/500 at the kit's 12% alpha."
+    },
+    "Yellow/A700": {
+      "kit": "Yellow/500",
+      "alpha": 0.302,
+      "status": "follows",
+      "why": "Yellow/500 at the kit's 30% alpha."
+    },
+    "Yellow/A900": {
+      "kit": "Yellow/500",
+      "alpha": 0.502,
+      "status": "follows",
+      "why": "Yellow/500 at the kit's 50% alpha."
+    },
+    "Yellow/B100": {
+      "kit": "Yellow/200",
+      "alpha": 0.0784,
+      "status": "follows",
+      "why": "Yellow/200 at the kit's 8% alpha."
+    },
+    "Yellow/B200": {
+      "kit": "Yellow/200",
+      "alpha": 0.1608,
+      "status": "follows",
+      "why": "Yellow/200 at the kit's 16% alpha."
+    },
+    "Yellow/B400": {
+      "kit": "Yellow/200",
+      "alpha": 0.1216,
+      "status": "follows",
+      "why": "Yellow/200 at the kit's 12% alpha."
+    },
+    "Yellow/B700": {
+      "kit": "Yellow/200",
+      "alpha": 0.302,
+      "status": "follows",
+      "why": "Yellow/200 at the kit's 30% alpha."
+    },
+    "Yellow/B900": {
+      "kit": "Yellow/200",
+      "alpha": 0.502,
+      "status": "follows",
+      "why": "Yellow/200 at the kit's 50% alpha."
+    },
+    "Orange/A100": {
+      "kit": "Orange/500",
+      "alpha": 0.0392,
+      "status": "follows",
+      "why": "Orange/500 at the kit's 4% alpha."
+    },
+    "Orange/A200": {
+      "kit": "Orange/500",
+      "alpha": 0.0784,
+      "status": "follows",
+      "why": "Orange/500 at the kit's 8% alpha."
+    },
+    "Orange/A400": {
+      "kit": "Orange/500",
+      "alpha": 0.1216,
+      "status": "follows",
+      "why": "Orange/500 at the kit's 12% alpha."
+    },
+    "Orange/A700": {
+      "kit": "Orange/500",
+      "alpha": 0.302,
+      "status": "follows",
+      "why": "Orange/500 at the kit's 30% alpha."
+    },
+    "Orange/A900": {
+      "kit": "Orange/500",
+      "alpha": 0.502,
+      "status": "follows",
+      "why": "Orange/500 at the kit's 50% alpha."
+    },
+    "Orange/B100": {
+      "kit": "Orange/200",
+      "alpha": 0.0784,
+      "status": "follows",
+      "why": "Orange/200 at the kit's 8% alpha."
+    },
+    "Orange/B200": {
+      "kit": "Orange/200",
+      "alpha": 0.1608,
+      "status": "follows",
+      "why": "Orange/200 at the kit's 16% alpha."
+    },
+    "Orange/B400": {
+      "kit": "Orange/200",
+      "alpha": 0.1216,
+      "status": "follows",
+      "why": "Orange/200 at the kit's 12% alpha."
+    },
+    "Orange/B700": {
+      "kit": "Orange/200",
+      "alpha": 0.302,
+      "status": "follows",
+      "why": "Orange/200 at the kit's 30% alpha."
+    },
+    "Orange/B900": {
+      "kit": "Orange/200",
+      "alpha": 0.502,
+      "status": "follows",
+      "why": "Orange/200 at the kit's 50% alpha."
+    },
+    "Red/A100": {
+      "kit": "Red/500",
+      "alpha": 0.0392,
+      "status": "follows",
+      "why": "Red/500 at the kit's 4% alpha."
+    },
+    "Red/A200": {
+      "kit": "Red/500",
+      "alpha": 0.0784,
+      "status": "follows",
+      "why": "Red/500 at the kit's 8% alpha."
+    },
+    "Red/A400": {
+      "kit": "Red/500",
+      "alpha": 0.1216,
+      "status": "follows",
+      "why": "Red/500 at the kit's 12% alpha."
+    },
+    "Red/A700": {
+      "kit": "Red/500",
+      "alpha": 0.302,
+      "status": "follows",
+      "why": "Red/500 at the kit's 30% alpha."
+    },
+    "Red/A900": {
+      "kit": "Red/500",
+      "alpha": 0.502,
+      "status": "follows",
+      "why": "Red/500 at the kit's 50% alpha."
+    },
+    "Red/B100": {
+      "kit": "Red/200",
+      "alpha": 0.0784,
+      "status": "follows",
+      "why": "Red/200 at the kit's 8% alpha."
+    },
+    "Red/B200": {
+      "kit": "Red/200",
+      "alpha": 0.1608,
+      "status": "follows",
+      "why": "Red/200 at the kit's 16% alpha."
+    },
+    "Red/B400": {
+      "kit": "Red/200",
+      "alpha": 0.1216,
+      "status": "follows",
+      "why": "Red/200 at the kit's 12% alpha."
+    },
+    "Red/B700": {
+      "kit": "Red/200",
+      "alpha": 0.302,
+      "status": "follows",
+      "why": "Red/200 at the kit's 30% alpha."
+    },
+    "Red/B900": {
+      "kit": "Red/200",
+      "alpha": 0.502,
+      "status": "follows",
+      "why": "Red/200 at the kit's 50% alpha."
+    }
+  },
+  "follows": {
+    "Action/Disabled": {
+      "kit": "Grey/200",
+      "status": "follows",
+      "why": "Was the same value as Grey/200; now follows it."
+    },
+    "Action/Focus": {
+      "kit": "Grey/500",
+      "status": "follows",
+      "why": "Was the same value as Grey/500; now follows it."
+    },
+    "Alert/ErrorBackground": {
+      "token": "status-red-bold",
+      "status": "direct",
+      "why": "Same value as disco-ui status-red-bold."
+    },
+    "Alert/ErrorColor": {
+      "kit": "Red/900",
+      "status": "follows",
+      "why": "Was the same value as Red/900; now follows it."
+    },
+    "Alert/InfoBackground": {
+      "token": "status-cyan-bold",
+      "status": "direct",
+      "why": "Same value as disco-ui status-cyan-bold."
+    },
+    "Alert/InfoColor": {
+      "kit": "LightBlue/900",
+      "status": "follows",
+      "why": "Was the same value as LightBlue/900; now follows it."
+    },
+    "Alert/SuccessBackground": {
+      "token": "status-green-bold",
+      "status": "direct",
+      "why": "Same value as disco-ui status-green-bold."
+    },
+    "Alert/SuccessColor": {
+      "kit": "Green/900",
+      "status": "follows",
+      "why": "Was the same value as Green/900; now follows it."
+    },
+    "Alert/WarningBackground": {
+      "token": "status-orange-bold",
+      "status": "direct",
+      "why": "Same value as disco-ui status-orange-bold."
+    },
+    "Alert/WarningColor": {
+      "kit": "Orange/900",
+      "status": "follows",
+      "why": "Was the same value as Orange/900; now follows it."
+    },
+    "AppBar/DefaultFill": {
+      "kit": "Grey/100",
+      "status": "follows",
+      "why": "Was the same value as Grey/100; now follows it."
+    },
+    "Avatar/Fill": {
+      "kit": "Grey/300",
+      "status": "follows",
+      "why": "Was the same value as Grey/300; now follows it."
+    },
+    "Breadcrumbs/CollapseFill": {
+      "kit": "Grey/100",
+      "status": "follows",
+      "why": "Was the same value as Grey/100; now follows it."
+    },
+    "Buttons/InheritHover": {
+      "kit": "Grey/50",
+      "status": "follows",
+      "why": "Was the same value as Grey/50; now follows it."
+    },
+    "Chip/DefaultEnabledBorder": {
+      "kit": "Grey/300",
+      "status": "follows",
+      "why": "Was the same value as Grey/300; now follows it."
+    },
+    "Chip/DefaultFocusFill": {
+      "kit": "Grey/200",
+      "status": "follows",
+      "why": "Was the same value as Grey/200; now follows it."
+    },
+    "Chip/DefaultHoverFill": {
+      "kit": "Grey/200",
+      "status": "follows",
+      "why": "Was the same value as Grey/200; now follows it."
+    },
+    "Error/Dark": {
+      "kit": "Red/600",
+      "status": "follows",
+      "why": "Was the same value as Red/600; now follows it."
+    },
+    "Error/FocusVisible": {
+      "kit": "Red/100",
+      "status": "follows",
+      "why": "Was the same value as Red/100; now follows it."
+    },
+    "Error/Light": {
+      "kit": "Red/200",
+      "status": "follows",
+      "why": "Was the same value as Red/200; now follows it."
+    },
+    "Highlight/Dark": {
+      "kit": "Yellow/600",
+      "status": "follows",
+      "why": "Was the same value as Yellow/600; now follows it."
+    },
+    "Highlight/FocusVisible": {
+      "kit": "Yellow/100",
+      "status": "follows",
+      "why": "Was the same value as Yellow/100; now follows it."
+    },
+    "Highlight/Hover": {
+      "kit": "Yellow/500",
+      "status": "follows",
+      "why": "Was the same value as Yellow/500; now follows it."
+    },
+    "Highlight/Light": {
+      "kit": "Yellow/200",
+      "status": "follows",
+      "why": "Was the same value as Yellow/200; now follows it."
+    },
+    "Highlight/Main": {
+      "kit": "Yellow/500",
+      "status": "follows",
+      "why": "Was the same value as Yellow/500; now follows it."
+    },
+    "Highlight/OutlinedBorder": {
+      "kit": "Yellow/500",
+      "status": "follows",
+      "why": "Was the same value as Yellow/500; now follows it."
+    },
+    "Highlight/Selected": {
+      "kit": "Yellow/500",
+      "status": "follows",
+      "why": "Was the same value as Yellow/500; now follows it."
+    },
+    "Info/Dark": {
+      "kit": "LightBlue/600",
+      "status": "follows",
+      "why": "Was the same value as LightBlue/600; now follows it."
+    },
+    "Info/FocusVisible": {
+      "kit": "LightBlue/100",
+      "status": "follows",
+      "why": "Was the same value as LightBlue/100; now follows it."
+    },
+    "Info/Light": {
+      "kit": "LightBlue/200",
+      "status": "follows",
+      "why": "Was the same value as LightBlue/200; now follows it."
+    },
+    "Input/FilledEnabledFill": {
+      "kit": "Grey/100",
+      "status": "follows",
+      "why": "Was the same value as Grey/100; now follows it."
+    },
+    "Input/FilledHoverFill": {
+      "kit": "Grey/200",
+      "status": "follows",
+      "why": "Was the same value as Grey/200; now follows it."
+    },
+    "Input/OutlinedHoverBorder": {
+      "kit": "Grey/900",
+      "status": "follows",
+      "why": "Was the same value as Grey/900; now follows it."
+    },
+    "Input/StandardEnabledBorder": {
+      "kit": "Grey/500",
+      "status": "follows",
+      "why": "Was the same value as Grey/500; now follows it."
+    },
+    "Primary/Dark": {
+      "token": "link-hover",
+      "status": "proposed",
+      "why": "disco-ui's darker primary (indigo-800, used for link hover); Primary/Main is disco primary."
+    },
+    "Primary/FocusVisible": {
+      "tw": "indigo-200",
+      "status": "proposed",
+      "why": "Primary/Main is disco indigo, so its tints come from Tailwind indigo at the old step's lightness."
+    },
+    "Primary/Light": {
+      "tw": "indigo-300",
+      "status": "proposed",
+      "why": "Primary/Main is disco indigo, so its tints come from Tailwind indigo at the old step's lightness."
+    },
+    "Rating/ActiveFill": {
+      "kit": "Yellow/500",
+      "status": "follows",
+      "why": "Was the same value as Yellow/500; now follows it."
+    },
+    "Rating/EnabledBorder": {
+      "kit": "Grey/400",
+      "status": "follows",
+      "why": "Was the same value as Grey/400; now follows it."
+    },
+    "Scrollbar/Bg": {
+      "kit": "Grey/200",
+      "status": "follows",
+      "why": "Was the same value as Grey/200; now follows it."
+    },
+    "Secondary/Dark": {
+      "kit": "Purple/600",
+      "status": "follows",
+      "why": "Was the same value as Purple/600; now follows it."
+    },
+    "Secondary/Focus": {
+      "kit": "Purple/500",
+      "status": "follows",
+      "why": "Was the same value as Purple/500; now follows it."
+    },
+    "Secondary/FocusVisible": {
+      "kit": "Purple/100",
+      "status": "follows",
+      "why": "Was the same value as Purple/100; now follows it."
+    },
+    "Secondary/Hover": {
+      "kit": "Purple/500",
+      "status": "follows",
+      "why": "Was the same value as Purple/500; now follows it."
+    },
+    "Secondary/Light": {
+      "kit": "Purple/200",
+      "status": "follows",
+      "why": "Was the same value as Purple/200; now follows it."
+    },
+    "Secondary/Main": {
+      "kit": "Purple/500",
+      "status": "follows",
+      "why": "Was the same value as Purple/500; now follows it."
+    },
+    "Secondary/OutlinedBorder": {
+      "kit": "Purple/500",
+      "status": "follows",
+      "why": "Was the same value as Purple/500; now follows it."
+    },
+    "Secondary/Selected": {
+      "kit": "Purple/500",
+      "status": "follows",
+      "why": "Was the same value as Purple/500; now follows it."
+    },
+    "Snackbar/Fill": {
+      "kit": "Grey/800",
+      "status": "follows",
+      "why": "Was the same value as Grey/800; now follows it."
+    },
+    "Status/Blue": {
+      "token": "status-blue-subtle",
+      "status": "direct",
+      "why": "Same value as disco-ui status-blue-subtle."
+    },
+    "Status/BlueBold": {
+      "token": "status-blue-bold",
+      "status": "direct",
+      "why": "Same value as disco-ui status-blue-bold."
+    },
+    "Status/Green": {
+      "token": "status-green-subtle",
+      "status": "direct",
+      "why": "Same value as disco-ui status-green-subtle."
+    },
+    "Status/GreenBold": {
+      "token": "status-green-bold",
+      "status": "direct",
+      "why": "Same value as disco-ui status-green-bold."
+    },
+    "Status/Grey": {
+      "token": "status-grey-subtle",
+      "status": "direct",
+      "why": "Same value as disco-ui status-grey-subtle."
+    },
+    "Status/GreyBold": {
+      "token": "status-grey-bold",
+      "status": "direct",
+      "why": "Same value as disco-ui status-grey-bold."
+    },
+    "Status/LightBlue": {
+      "token": "status-cyan-subtle",
+      "status": "direct",
+      "why": "Same value as disco-ui status-cyan-subtle."
+    },
+    "Status/LightBlueBold": {
+      "token": "status-cyan-bold",
+      "status": "direct",
+      "why": "Same value as disco-ui status-cyan-bold."
+    },
+    "Status/Orange": {
+      "token": "status-orange-subtle",
+      "status": "direct",
+      "why": "Same value as disco-ui status-orange-subtle."
+    },
+    "Status/OrangeBold": {
+      "token": "status-orange-bold",
+      "status": "direct",
+      "why": "Same value as disco-ui status-orange-bold."
+    },
+    "Status/Purple": {
+      "kit": "Purple/100",
+      "status": "follows",
+      "why": "Was the same value as Purple/100; now follows it."
+    },
+    "Status/PurpleBold": {
+      "kit": "Purple/500",
+      "status": "follows",
+      "why": "Was the same value as Purple/500; now follows it."
+    },
+    "Status/Red": {
+      "token": "status-red-subtle",
+      "status": "direct",
+      "why": "Same value as disco-ui status-red-subtle."
+    },
+    "Status/RedBold": {
+      "token": "status-red-bold",
+      "status": "direct",
+      "why": "Same value as disco-ui status-red-bold."
+    },
+    "Status/Yellow": {
+      "token": "status-amber-subtle",
+      "status": "direct",
+      "why": "Same value as disco-ui status-amber-subtle."
+    },
+    "Status/YellowBold": {
+      "token": "status-amber-bold",
+      "status": "direct",
+      "why": "Same value as disco-ui status-amber-bold."
+    },
+    "Stepper/Connector": {
+      "kit": "Grey/300",
+      "status": "follows",
+      "why": "Was the same value as Grey/300; now follows it."
+    },
+    "Success/Dark": {
+      "kit": "Green/600",
+      "status": "follows",
+      "why": "Was the same value as Green/600; now follows it."
+    },
+    "Success/FocusVisible": {
+      "kit": "Green/100",
+      "status": "follows",
+      "why": "Was the same value as Green/100; now follows it."
+    },
+    "Success/Light": {
+      "kit": "Green/200",
+      "status": "follows",
+      "why": "Was the same value as Green/200; now follows it."
+    },
+    "Switch/KnobFillEnabled": {
+      "kit": "Grey/50",
+      "status": "follows",
+      "why": "Was the same value as Grey/50; now follows it."
+    },
+    "Switch/KnowFillDisabled": {
+      "kit": "Grey/100",
+      "status": "follows",
+      "why": "Was the same value as Grey/100; now follows it."
+    },
+    "Text/Disabled": {
+      "kit": "Grey/200",
+      "status": "follows",
+      "why": "Was the same value as Grey/200; now follows it."
+    },
+    "Text/Focus": {
+      "kit": "Grey/300",
+      "status": "follows",
+      "why": "Was the same value as Grey/300; now follows it."
+    },
+    "Text/FocusVisible": {
+      "kit": "Grey/400",
+      "status": "follows",
+      "why": "Was the same value as Grey/400; now follows it."
+    },
+    "Text/Hover": {
+      "kit": "Grey/100",
+      "status": "follows",
+      "why": "Was the same value as Grey/100; now follows it."
+    },
+    "Text/Selected": {
+      "kit": "Grey/200",
+      "status": "follows",
+      "why": "Was the same value as Grey/200; now follows it."
+    },
+    "Tooltip/Fill": {
+      "kit": "Grey/800",
+      "status": "follows",
+      "why": "Was the same value as Grey/800; now follows it."
+    },
+    "Warning/Dark": {
+      "tw": "amber-700",
+      "status": "proposed",
+      "why": "Warning/Main is disco warning (amber-500), so its shades come from Tailwind amber at the old step's lightness."
+    },
+    "Warning/FocusVisible": {
+      "tw": "amber-200",
+      "status": "proposed",
+      "why": "Warning/Main is disco warning (amber-500), so its shades come from Tailwind amber at the old step's lightness."
+    },
+    "Warning/Light": {
+      "tw": "amber-400",
+      "status": "proposed",
+      "why": "Warning/Main is disco warning (amber-500), so its shades come from Tailwind amber at the old step's lightness."
+    }
+  }
 }

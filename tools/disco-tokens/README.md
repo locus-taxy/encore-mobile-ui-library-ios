@@ -8,7 +8,8 @@ hand-tuned: change the source or `mapping.json`, then regenerate.
 |---|---|
 | `tokens.css` | Pinned copy of disco-ui's tokens. Never edit it here. |
 | `SOURCE` | The disco-ui commit `tokens.css` was copied from. |
-| `mapping.json` | Which of the kit's colour names (`Primary/Main`, `Text/Secondary`, …) take which disco-ui token. `direct` means the same meaning in both systems; `proposed` is the nearest token and needs design sign-off. Unlisted names keep their current value. |
+| `tailwind-colors.css` | Pinned copy of the Tailwind v4 palette steps the kit uses, from the `tailwindcss` version disco-ui locks. disco-ui's own tokens are steps of this palette (zinc, indigo, red, amber), so it is the primitive layer under them. Never edit it here. |
+| `mapping.json` | Which value each kit colour takes, in three sections: `semantic` (kit roles such as `Primary/Main` mapped to disco-ui roles), `palette` (the kit's ramps: `Purple/500`, `Grey/200`, …) and `follows` (every other kit role, tied to a ramp step or a disco-ui status token). Each entry names one source: `token` (disco-ui), `tw` (a Tailwind step), `oklch` (a generated value) or `kit` (another mapped colour), plus an optional `alpha`. White, Black and Brand keep their values. |
 | `gen_disco_tokens.py` | The generator. Standard library only. |
 
 The script and `mapping.json` are identical in `encore-mobile-ui-library-android` and
@@ -20,15 +21,39 @@ The script and `mapping.json` are identical in `encore-mobile-ui-library-android
 python3 -I tools/disco-tokens/gen_disco_tokens.py                          # regenerate
 python3 -I tools/disco-tokens/gen_disco_tokens.py --check                  # exit 1 if stale
 python3 -I tools/disco-tokens/gen_disco_tokens.py --update-from ../disco-ui  # take disco-ui's current tokens
+python3 -I tools/disco-tokens/gen_disco_tokens.py --update-tailwind-from ../disco-ui/node_modules/tailwindcss/theme.css
 ```
 
 Each run prints the contrast of the key text/background pairs.
 
+## How the palette was chosen
+
+Each step of the kit's ramps (`Grey`, `Purple`, `Blue`, `LightBlue`, `Green`, `Yellow`,
+`Orange`, `Red`, steps 50–900) took the first of these that fits:
+
+1. **A disco-ui token with the same value** (`status: direct`). disco-ui's status tokens are
+   the kit's old 100, 500 and 800 steps (`Blue/500` is `status-blue-bold`), so these steps do
+   not change.
+2. **A Tailwind step at the same lightness** (`tw`, `status: generated`), from the Tailwind
+   family nearest the kit's hue: zinc, purple, blue, sky, green, yellow, orange and red, all
+   within 7° of hue. Same lightness, within 0.02 OKLCH L, keeps every text-on-tint contrast
+   as it was.
+3. **Otherwise, a generated value** (`oklch`, `status: generated`): that Tailwind family's hue
+   and chroma, read off its ramp at the kit step's own lightness and clipped to sRGB. Tailwind
+   ramps stop at L≈0.26, so the kit's darker 800–900 steps and its bunched light yellows
+   are generated.
+
+The `A*` and `B*` variants are the 500 and 200 steps at the kit's own alpha.
+`Primary/*` follows disco-ui indigo and `Warning/*` follows amber, because their `Main`
+colours already do.
+
 ## What it writes
 
-- **Android:** `res/values/colors_disco.xml` holds every disco token as `disco_*` and points
-  each mapped kit colour at one (`<color name="primary_main">@color/disco_primary</color>`).
-  The mapped names are removed from `colors_semantic.xml`. `theme/DiscoTokens.kt` holds
+- **Android:** `res/values/colors_disco.xml` holds every disco token as `disco_*`, the Tailwind
+  steps in use as `tw_*`, and every mapped kit colour, as an alias where it can be
+  (`<color name="primary_main">@color/disco_primary</color>`) and a value where it can't
+  (generated and alpha colours). The mapped names are removed from `colors_semantic.xml` and
+  `colors.xml`. `theme/DiscoTokens.kt` holds
   light and dark values, the status palette and radii for Compose theming (`DiscoTheme`).
 - **iOS:** asset catalogs cannot alias, so the generator writes the token's value into each
   mapped colour set's `Contents.json`. `Common/DiscoTokens.swift` holds light and dark values,
@@ -40,5 +65,5 @@ mode yet.
 ## The guard
 
 A unit test in each kit (`DiscoTokensFreshnessTest`) fails when the generated files no longer
-match `tokens.css`, `mapping.json` and the script, or when someone edits a generated file by
+match `tokens.css`, `tailwind-colors.css`, `mapping.json` and the script, or when someone edits a generated file by
 hand. Neither kit has CI, so run the tests before merging.

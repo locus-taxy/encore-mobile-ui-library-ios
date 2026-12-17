@@ -19,7 +19,7 @@ final class DiscoTokensFreshnessTests: XCTestCase {
     func testGeneratedSwiftMatchesItsInputs() throws {
         let tools = repoRoot.appendingPathComponent("tools/disco-tokens")
         var inputs = Data()
-        for name in ["tokens.css", "mapping.json", "gen_disco_tokens.py"] {
+        for name in ["tokens.css", "tailwind-colors.css", "mapping.json", "gen_disco_tokens.py"] {
             inputs.append(try Data(contentsOf: tools.appendingPathComponent(name)))
             inputs.append(0)
         }
@@ -33,7 +33,7 @@ final class DiscoTokensFreshnessTests: XCTestCase {
             return String(header[range.upperBound...].prefix(64))
         }
         XCTAssertEqual(hash(after: "inputs-sha256"), sha256(inputs),
-                       "\(path) is stale: tokens.css, mapping.json or the generator changed. Rerun the generator.")
+                       "\(path) is stale: tokens.css, tailwind-colors.css, mapping.json or the generator changed. Rerun the generator.")
         XCTAssertEqual(hash(after: "body-sha256"), sha256(Data(body.utf8)),
                        "\(path) was edited by hand. Change mapping.json or tokens.css and rerun the generator.")
     }
