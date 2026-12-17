@@ -1,3 +1,5 @@
-<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M1 20V18.5H3.525V17.45C3.125 17.45 2.775 17.3 2.475 17C2.175 16.7 2.025 16.35 2.025 15.95V4.5C2.025 4.1 2.175 3.75 2.475 3.45C2.775 3.15 3.125 3 3.525 3H20.475C20.875 3 21.225 3.15 21.525 3.45C21.825 3.75 21.975 4.1 21.975 4.5V15.95C21.975 16.35 21.825 16.7 21.525 17C21.225 17.3 20.875 17.45 20.475 17.45V18.5H23V20H1ZM3.525 15.95H20.475V4.5H3.525V15.95Z" fill="#67718E"/>
+<!-- Generated from Lucide 1.14.0: laptop. Edit tools/lucide-icons, not this file. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#67718E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M18 5a2 2 0 0 1 2 2v8.526a2 2 0 0 0 .212.897l1.068 2.127a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45l1.068-2.127A2 2 0 0 0 4 15.526V7a2 2 0 0 1 2-2z" fill="none"/>
+  <path d="M20.054 15.987H3.946" fill="none"/>
 </svg>

@@ -1,5 +1,5 @@
-<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g id="arrow / up">
-<path id="Path" d="M13.125 21V7.30875L19.4137 13.5975L21 12L12 3L3 12L4.58625 13.5863L10.875 7.30875V21H13.125Z" fill="black"/>
-</g>
+<!-- Generated from Lucide 1.14.0: arrow-up. Edit tools/lucide-icons, not this file. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="m5 12 7-7 7 7" fill="none"/>
+  <path d="M12 19V5" fill="none"/>
 </svg>

@@ -1,3 +1,6 @@
-<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M8.01111 14.1222L10.8889 11.2556V22H13.1111V11.2556L15.9889 14.1222L17.5556 12.5556L12 7L6.44444 12.5556L8.01111 14.1222ZM4.22222 4.22222V12H2L2 4.22222C2 3 3 2 4.22222 2H19.7778C21 2 22 3 22 4.22222V12H19.7778V4.22222H4.22222Z" fill="#67718E"/>
+<!-- Generated from Lucide 1.14.0: upload. Edit tools/lucide-icons, not this file. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#67718E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M12 3v12" fill="none"/>
+  <path d="m17 8-5-5-5 5" fill="none"/>
+  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" fill="none"/>
 </svg>

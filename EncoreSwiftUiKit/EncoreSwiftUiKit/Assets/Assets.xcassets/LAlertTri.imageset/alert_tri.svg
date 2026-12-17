@@ -1,3 +1,6 @@
-<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M22 20.9231L12 4L2 20.9231H22ZM11.2308 18.0891V16.3077H12.7692V18.0891H11.2308ZM11.2308 14.4858V10.9231H12.7692V14.4858H11.2308Z" fill="#67718E"/>
+<!-- Generated from Lucide 1.14.0: triangle-alert. Edit tools/lucide-icons, not this file. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#67718E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" fill="none"/>
+  <path d="M12 9v4" fill="none"/>
+  <path d="M12 17h.01" fill="none"/>
 </svg>

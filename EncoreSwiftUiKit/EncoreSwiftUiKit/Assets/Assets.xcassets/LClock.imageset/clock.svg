@@ -1,3 +1,5 @@
-<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M2 12C2 6.48 6.47 2 11.99 2C17.52 2 22 6.48 22 12C22 17.52 17.52 22 11.99 22C6.47 22 2 17.52 2 12ZM10.7879 6.24242V12.6061L16.3561 15.947L17.1515 14.6424L12.3788 11.8106V6.24242H10.7879Z" fill="#67718E"/>
+<!-- Generated from Lucide 1.14.0: clock. Edit tools/lucide-icons, not this file. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#67718E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M2 12A10 10 0 1 0 22 12A10 10 0 1 0 2 12Z" fill="none"/>
+  <path d="M12 6v6l4 2" fill="none"/>
 </svg>

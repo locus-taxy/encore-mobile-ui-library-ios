@@ -1,15 +1,6 @@
-<svg
-  width="24"
-  height="24"
-  viewBox="0 0 24 24"
-  fill="none"
-  xmlns="http://www.w3.org/2000/svg"
->
-  <g id="document / download">
-    <path
-      id="Vector"
-      d="M21 19.5V22H3.5V19.5H21ZM16 9.5H21L12.25 18.25L3.5 9.5H8.5V2H16V9.5Z"
-      fill="black"
-    />
-  </g>
+<!-- Generated from Lucide 1.14.0: download. Edit tools/lucide-icons, not this file. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M12 15V3" fill="none"/>
+  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" fill="none"/>
+  <path d="m7 10 5 5 5-5" fill="none"/>
 </svg>

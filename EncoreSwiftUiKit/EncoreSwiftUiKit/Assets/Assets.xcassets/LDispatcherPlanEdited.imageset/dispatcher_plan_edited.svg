@@ -1,3 +1,7 @@
-<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M12 2C13.235 2 14.2895 2.7581 14.752 3.82846L14.82 4H19C20.0544 4 20.9182 4.81588 20.9945 5.85074L21 6V10L9 22H5C3.94564 22 3.08183 21.1841 3.00549 20.1493L3 20V6C3 4.94564 3.81588 4.08183 4.85074 4.00549L5 4H9.18C9.6 2.84 10.7 2 12 2ZM21.7 16.35L19.65 14.3L20.65 13.3C20.86 13.08 21.21 13.08 21.42 13.3L22.7 14.58C22.92 14.79 22.92 15.14 22.7 15.35L21.7 16.35ZM19.07 14.88L21.12 16.93L15.06 23H13V20.94L19.07 14.88ZM12 4C11.4477 4 11 4.44772 11 5C11 5.55228 11.4477 6 12 6C12.5523 6 13 5.55228 13 5C13 4.44772 12.5523 4 12 4Z" fill="#67718E"/>
+<!-- Generated from Lucide 1.14.0: clipboard-pen. Edit tools/lucide-icons, not this file. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#67718E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M16 4h2a2 2 0 0 1 2 2v2" fill="none"/>
+  <path d="M21.34 15.664a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z" fill="none"/>
+  <path d="M8 22H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" fill="none"/>
+  <path d="M9 2H15A1 1 0 0 1 16 3V5A1 1 0 0 1 15 6H9A1 1 0 0 1 8 5V3A1 1 0 0 1 9 2Z" fill="none"/>
 </svg>

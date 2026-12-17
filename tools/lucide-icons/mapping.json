@@ -1,0 +1,2230 @@
+{
+  "about": {
+    "what": "Each kit icon (snake_case name; iOS sets are L + PascalCase) mapped to a Lucide icon. swap: true means the kit draws it from lucide/ today.",
+    "status": {
+      "same": "Lucide has the same symbol",
+      "close": "related Lucide symbol; design decides before it swaps",
+      "custom": "no Lucide equivalent; redraw on the Lucide grid (24px, 2px stroke, round caps and joins)",
+      "not-an-icon": "launcher art, logo or illustration; stays"
+    },
+    "held": "same-symbol icons that are one half of a filled/outline pair. Swapping both would draw them identically, losing the state the pair shows, so they wait for a selected-state design.",
+    "source": "Lucide icons copied from lucide-react 1.14.0, the version disco-ui pins (ISC licence in lucide/LICENSE)."
+  },
+  "lucide_version": "1.14.0",
+  "icons": {
+    "add": {
+      "lucide": "plus",
+      "status": "same",
+      "swap": true
+    },
+    "add_box_solid": {
+      "lucide": "square-plus",
+      "status": "same",
+      "swap": true
+    },
+    "alarm_pause": {
+      "lucide": "alarm-clock",
+      "status": "close",
+      "swap": false
+    },
+    "alert_hex": {
+      "lucide": "octagon-alert",
+      "status": "same",
+      "swap": true
+    },
+    "alert_tri": {
+      "lucide": "triangle-alert",
+      "status": "same",
+      "swap": true
+    },
+    "amend": {
+      "lucide": "rotate-ccw",
+      "status": "close",
+      "swap": false
+    },
+    "apply_all": {
+      "lucide": "check-check",
+      "status": "same",
+      "swap": true
+    },
+    "arrow_chevron_down": {
+      "lucide": "chevron-down",
+      "status": "same",
+      "swap": true
+    },
+    "arrow_chevron_right": {
+      "lucide": "chevron-right",
+      "status": "same",
+      "swap": true
+    },
+    "arrow_chevron_up": {
+      "lucide": "chevron-up",
+      "status": "same",
+      "swap": true
+    },
+    "arrow_double_up": {
+      "lucide": "chevrons-up",
+      "status": "same",
+      "swap": true
+    },
+    "arrow_down": {
+      "lucide": "arrow-down",
+      "status": "same",
+      "swap": true
+    },
+    "arrow_down_bold": {
+      "lucide": "arrow-big-down",
+      "status": "same",
+      "swap": true
+    },
+    "arrow_down_thick": {
+      "lucide": "arrow-down",
+      "status": "close",
+      "swap": false
+    },
+    "arrow_drop_down": {
+      "lucide": "chevron-down",
+      "status": "close",
+      "swap": false
+    },
+    "arrow_drop_down_circle": {
+      "lucide": "circle-chevron-down",
+      "status": "same",
+      "swap": false,
+      "held": "filled/outline pair: waits for the selected-state design"
+    },
+    "arrow_drop_down_circle_filled": {
+      "lucide": "circle-chevron-down",
+      "status": "same",
+      "swap": false,
+      "held": "filled/outline pair: waits for the selected-state design"
+    },
+    "arrow_drop_left": {
+      "lucide": "chevron-left",
+      "status": "close",
+      "swap": false
+    },
+    "arrow_drop_right": {
+      "lucide": "chevron-right",
+      "status": "close",
+      "swap": false
+    },
+    "arrow_drop_up": {
+      "lucide": "chevron-up",
+      "status": "close",
+      "swap": false
+    },
+    "arrow_drop_up_circle": {
+      "lucide": "circle-chevron-up",
+      "status": "same",
+      "swap": true
+    },
+    "arrow_forward": {
+      "lucide": "arrow-right",
+      "status": "same",
+      "swap": true
+    },
+    "arrow_left": {
+      "lucide": "arrow-left",
+      "status": "same",
+      "swap": true
+    },
+    "arrow_left_bold": {
+      "lucide": "arrow-big-left",
+      "status": "same",
+      "swap": true
+    },
+    "arrow_right": {
+      "lucide": "arrow-right",
+      "status": "same",
+      "swap": true
+    },
+    "arrow_right_bold": {
+      "lucide": "arrow-big-right",
+      "status": "same",
+      "swap": true
+    },
+    "arrow_right_thick": {
+      "lucide": "arrow-right",
+      "status": "close",
+      "swap": false
+    },
+    "arrow_up": {
+      "lucide": "arrow-up",
+      "status": "same",
+      "swap": true
+    },
+    "arrow_up_bold": {
+      "lucide": "arrow-big-up",
+      "status": "same",
+      "swap": true
+    },
+    "arrow_up_thick": {
+      "lucide": "arrow-up",
+      "status": "close",
+      "swap": false
+    },
+    "avatar": {
+      "lucide": "user",
+      "status": "same",
+      "swap": true
+    },
+    "avatar_circle": {
+      "lucide": "circle-user",
+      "status": "same",
+      "swap": true
+    },
+    "bagging": {
+      "lucide": "shopping-bag",
+      "status": "close",
+      "swap": false
+    },
+    "bell": {
+      "lucide": "bell",
+      "status": "same",
+      "swap": true
+    },
+    "build_circle": {
+      "lucide": "wrench",
+      "status": "close",
+      "swap": false
+    },
+    "calendar_clock": {
+      "lucide": "calendar-clock",
+      "status": "same",
+      "swap": true
+    },
+    "calendar_month": {
+      "lucide": "calendar-days",
+      "status": "same",
+      "swap": true
+    },
+    "calendar_today": {
+      "lucide": "calendar",
+      "status": "same",
+      "swap": true
+    },
+    "call": {
+      "lucide": "phone",
+      "status": "same",
+      "swap": false,
+      "held": "filled/outline pair: waits for the selected-state design"
+    },
+    "call_added": {
+      "lucide": "phone-incoming",
+      "status": "close",
+      "swap": false
+    },
+    "call_failed": {
+      "lucide": "phone-missed",
+      "status": "same",
+      "swap": true
+    },
+    "call_filled": {
+      "lucide": "phone",
+      "status": "same",
+      "swap": false,
+      "held": "filled/outline pair: waits for the selected-state design"
+    },
+    "call_outgoing": {
+      "lucide": "phone-outgoing",
+      "status": "same",
+      "swap": true
+    },
+    "call_outline": {
+      "lucide": "phone",
+      "status": "same",
+      "swap": false,
+      "held": "filled/outline pair: waits for the selected-state design"
+    },
+    "camera": {
+      "lucide": "camera",
+      "status": "same",
+      "swap": true
+    },
+    "camera_alt": {
+      "lucide": "camera",
+      "status": "same",
+      "swap": false,
+      "held": "filled/outline pair: waits for the selected-state design"
+    },
+    "camera_alt_outlined": {
+      "lucide": "camera",
+      "status": "same",
+      "swap": false,
+      "held": "filled/outline pair: waits for the selected-state design"
+    },
+    "cancel": {
+      "lucide": "circle-x",
+      "status": "same",
+      "swap": true
+    },
+    "category": {
+      "lucide": "shapes",
+      "status": "same",
+      "swap": true
+    },
+    "check": {
+      "lucide": "check",
+      "status": "same",
+      "swap": true
+    },
+    "check_circle": {
+      "lucide": "circle-check",
+      "status": "same",
+      "swap": false,
+      "held": "filled/outline pair: waits for the selected-state design"
+    },
+    "check_circle_filled": {
+      "lucide": "circle-check",
+      "status": "same",
+      "swap": false,
+      "held": "filled/outline pair: waits for the selected-state design"
+    },
+    "check_circle_outlined": {
+      "lucide": "circle-check",
+      "status": "same",
+      "swap": false,
+      "held": "filled/outline pair: waits for the selected-state design"
+    },
+    "check_filled": {
+      "lucide": "circle-check",
+      "status": "same",
+      "swap": false,
+      "held": "filled/outline pair: waits for the selected-state design"
+    },
+    "check_outline": {
+      "lucide": "circle-check",
+      "status": "same",
+      "swap": false,
+      "held": "filled/outline pair: waits for the selected-state design"
+    },
+    "checkbox_blank": {
+      "lucide": "square",
+      "status": "same",
+      "swap": true
+    },
+    "checkbox_filled": {
+      "lucide": "square-check",
+      "status": "same",
+      "swap": true
+    },
+    "checkbox_indeterminate": {
+      "lucide": "square-minus",
+      "status": "same",
+      "swap": true
+    },
+    "checkbox_outline": {
+      "lucide": "square",
+      "status": "same",
+      "swap": true
+    },
+    "checklist_unverified": {
+      "lucide": "file-x",
+      "status": "same",
+      "swap": true
+    },
+    "checklist_verification_pending": {
+      "lucide": "file-exclamation-point",
+      "status": "same",
+      "swap": true
+    },
+    "checklist_verified": {
+      "lucide": "file-check",
+      "status": "same",
+      "swap": true
+    },
+    "chevron_left": {
+      "lucide": "chevron-left",
+      "status": "same",
+      "swap": true
+    },
+    "chevron_right": {
+      "lucide": "chevron-right",
+      "status": "same",
+      "swap": true
+    },
+    "circle": {
+      "lucide": "circle",
+      "status": "same",
+      "swap": false,
+      "held": "filled/outline pair: waits for the selected-state design"
+    },
+    "circle_small": {
+      "lucide": "circle-small",
+      "status": "same",
+      "swap": true
+    },
+    "claim": {
+      "lucide": "hand",
+      "status": "same",
+      "swap": true
+    },
+    "clear_user": {
+      "lucide": "user-x",
+      "status": "same",
+      "swap": true
+    },
+    "clock": {
+      "lucide": "clock",
+      "status": "same",
+      "swap": true
+    },
+    "close": {
+      "lucide": "x",
+      "status": "same",
+      "swap": true
+    },
+    "close_medium": {
+      "lucide": "x",
+      "status": "same",
+      "swap": true
+    },
+    "collapse": {
+      "lucide": "minimize-2",
+      "status": "same",
+      "swap": true
+    },
+    "compare": {
+      "lucide": "square-split-horizontal",
+      "status": "close",
+      "swap": false
+    },
+    "complete": {
+      "lucide": "flag",
+      "status": "close",
+      "swap": false
+    },
+    "content_copy": {
+      "lucide": "copy",
+      "status": "same",
+      "swap": true
+    },
+    "cool_temperature": {
+      "lucide": "snowflake",
+      "status": "same",
+      "swap": true
+    },
+    "copy_content": {
+      "lucide": "copy",
+      "status": "same",
+      "swap": true
+    },
+    "crate": {
+      "lucide": "archive",
+      "status": "close",
+      "swap": false
+    },
+    "cross": {
+      "lucide": "x",
+      "status": "same",
+      "swap": true
+    },
+    "cross_circle": {
+      "lucide": "circle-x",
+      "status": "same",
+      "swap": true
+    },
+    "cross_dock": {
+      "lucide": "split",
+      "status": "close",
+      "swap": false
+    },
+    "cross_outline": {
+      "lucide": "circle-x",
+      "status": "same",
+      "swap": true
+    },
+    "customer_detail": {
+      "lucide": "user-round-plus",
+      "status": "close",
+      "swap": false
+    },
+    "dashboard": {
+      "lucide": "layout-dashboard",
+      "status": "same",
+      "swap": true
+    },
+    "dashboard_contract_iq": {
+      "lucide": "file-clock",
+      "status": "same",
+      "swap": true
+    },
+    "dashboard_custom_reports": {
+      "lucide": "clipboard-list",
+      "status": "same",
+      "swap": true
+    },
+    "dashboard_digitaltwin": {
+      "lucide": "chart-no-axes-column",
+      "status": "same",
+      "swap": true
+    },
+    "dashboard_dispatch_iq": {
+      "lucide": "calendar",
+      "status": "close",
+      "swap": false
+    },
+    "dashboard_entities": {
+      "lucide": "database",
+      "status": "same",
+      "swap": true
+    },
+    "dashboard_fieldpro": {
+      "lucide": "house",
+      "status": "same",
+      "swap": true
+    },
+    "dashboard_insight_iq": {
+      "lucide": null,
+      "status": "custom",
+      "swap": false
+    },
+    "dashboard_intellisort": {
+      "lucide": "move",
+      "status": "close",
+      "swap": false
+    },
+    "dashboard_live_view": {
+      "lucide": "navigation",
+      "status": "same",
+      "swap": true
+    },
+    "dashboard_netopt": {
+      "lucide": "wrench",
+      "status": "same",
+      "swap": true
+    },
+    "dashboard_ops_iq": {
+      "lucide": "orbit",
+      "status": "close",
+      "swap": false
+    },
+    "dashboard_orchestration": {
+      "lucide": "truck",
+      "status": "close",
+      "swap": false
+    },
+    "dashboard_orders": {
+      "lucide": "package",
+      "status": "same",
+      "swap": true
+    },
+    "dashboard_quote_management": {
+      "lucide": "receipt-text",
+      "status": "close",
+      "swap": false
+    },
+    "dashboard_roster": {
+      "lucide": "cog",
+      "status": "close",
+      "swap": false
+    },
+    "dashboard_settings": {
+      "lucide": "settings",
+      "status": "same",
+      "swap": true
+    },
+    "dashboard_shipment_master": {
+      "lucide": "package-plus",
+      "status": "same",
+      "swap": true
+    },
+    "dashboard_territory": {
+      "lucide": "map-pinned",
+      "status": "close",
+      "swap": false
+    },
+    "day": {
+      "lucide": "sun-moon",
+      "status": "same",
+      "swap": true
+    },
+    "decrease": {
+      "lucide": "trending-down",
+      "status": "same",
+      "swap": true
+    },
+    "delete": {
+      "lucide": "trash-2",
+      "status": "same",
+      "swap": true
+    },
+    "dialog_close": {
+      "lucide": "x",
+      "status": "same",
+      "swap": true
+    },
+    "dispatcher_allocate": {
+      "lucide": "circle-plus",
+      "status": "same",
+      "swap": true
+    },
+    "dispatcher_assigned": {
+      "lucide": "clipboard",
+      "status": "close",
+      "swap": false
+    },
+    "dispatcher_auto_fill": {
+      "lucide": "wand-sparkles",
+      "status": "same",
+      "swap": true
+    },
+    "dispatcher_batch_edit": {
+      "lucide": "file-pen-line",
+      "status": "close",
+      "swap": false
+    },
+    "dispatcher_break": {
+      "lucide": "coffee",
+      "status": "same",
+      "swap": true
+    },
+    "dispatcher_carbon_emission": {
+      "lucide": null,
+      "status": "custom",
+      "swap": false
+    },
+    "dispatcher_column": {
+      "lucide": "columns-3",
+      "status": "same",
+      "swap": true
+    },
+    "dispatcher_crossdock": {
+      "lucide": "shuffle",
+      "status": "close",
+      "swap": false
+    },
+    "dispatcher_dispatch": {
+      "lucide": null,
+      "status": "custom",
+      "swap": false
+    },
+    "dispatcher_dispatch_outline": {
+      "lucide": null,
+      "status": "custom",
+      "swap": false
+    },
+    "dispatcher_dispatch_rider": {
+      "lucide": "chevrons-right",
+      "status": "same",
+      "swap": true
+    },
+    "dispatcher_drag_vertical": {
+      "lucide": "grip-vertical",
+      "status": "same",
+      "swap": true
+    },
+    "dispatcher_drop": {
+      "lucide": "circle-arrow-down",
+      "status": "close",
+      "swap": false
+    },
+    "dispatcher_entity_availability": {
+      "lucide": "clock-check",
+      "status": "close",
+      "swap": false
+    },
+    "dispatcher_eta": {
+      "lucide": "plane-landing",
+      "status": "same",
+      "swap": true
+    },
+    "dispatcher_etd": {
+      "lucide": "plane-takeoff",
+      "status": "same",
+      "swap": true
+    },
+    "dispatcher_freeze": {
+      "lucide": "lock",
+      "status": "close",
+      "swap": false
+    },
+    "dispatcher_fuel": {
+      "lucide": "fuel",
+      "status": "same",
+      "swap": true
+    },
+    "dispatcher_move": {
+      "lucide": "circle-arrow-right",
+      "status": "same",
+      "swap": true
+    },
+    "dispatcher_pickup": {
+      "lucide": "circle-arrow-up",
+      "status": "close",
+      "swap": false
+    },
+    "dispatcher_plan_cancelled": {
+      "lucide": "clipboard-x",
+      "status": "same",
+      "swap": true
+    },
+    "dispatcher_plan_edited": {
+      "lucide": "clipboard-pen",
+      "status": "same",
+      "swap": true
+    },
+    "dispatcher_plan_incremental": {
+      "lucide": "clipboard-plus",
+      "status": "same",
+      "swap": true
+    },
+    "dispatcher_plan_original": {
+      "lucide": "clipboard",
+      "status": "close",
+      "swap": false
+    },
+    "dispatcher_plan_planned": {
+      "lucide": "clipboard-check",
+      "status": "same",
+      "swap": true
+    },
+    "dispatcher_plan_planning": {
+      "lucide": "clipboard-clock",
+      "status": "close",
+      "swap": false
+    },
+    "dispatcher_priority": {
+      "lucide": "list-ordered",
+      "status": "close",
+      "swap": false
+    },
+    "dispatcher_resources": {
+      "lucide": "puzzle",
+      "status": "same",
+      "swap": true
+    },
+    "dispatcher_rider_switch": {
+      "lucide": "users",
+      "status": "close",
+      "swap": false
+    },
+    "dispatcher_service": {
+      "lucide": "cog",
+      "status": "close",
+      "swap": false
+    },
+    "dispatcher_skills": {
+      "lucide": "badge",
+      "status": "same",
+      "swap": true
+    },
+    "dispatcher_skills_match": {
+      "lucide": "badge-check",
+      "status": "same",
+      "swap": false,
+      "held": "filled/outline pair: waits for the selected-state design"
+    },
+    "dispatcher_skills_match_outline": {
+      "lucide": "badge-check",
+      "status": "same",
+      "swap": false,
+      "held": "filled/outline pair: waits for the selected-state design"
+    },
+    "dispatcher_slot_outline": {
+      "lucide": "hourglass",
+      "status": "same",
+      "swap": true
+    },
+    "dispatcher_tasks": {
+      "lucide": "list-tree",
+      "status": "same",
+      "swap": true
+    },
+    "dispatcher_truck_complete": {
+      "lucide": "truck",
+      "status": "close",
+      "swap": false
+    },
+    "dispatcher_truck_enroute": {
+      "lucide": "truck",
+      "status": "close",
+      "swap": false
+    },
+    "dispatcher_unallocate": {
+      "lucide": "circle-minus",
+      "status": "same",
+      "swap": true
+    },
+    "dispatcher_vehicle_add": {
+      "lucide": "car",
+      "status": "close",
+      "swap": false
+    },
+    "dispatcher_vehicle_remove": {
+      "lucide": "car",
+      "status": "close",
+      "swap": false
+    },
+    "dispatcher_vehicle_update": {
+      "lucide": "car",
+      "status": "close",
+      "swap": false
+    },
+    "dispatcher_vehicles_car": {
+      "lucide": "car",
+      "status": "same",
+      "swap": true
+    },
+    "dispatcher_visit_end": {
+      "lucide": "circle-stop",
+      "status": "same",
+      "swap": true
+    },
+    "dispatcher_visit_start": {
+      "lucide": "circle-dot",
+      "status": "same",
+      "swap": true
+    },
+    "dispatcher_volume": {
+      "lucide": "container",
+      "status": "close",
+      "swap": false
+    },
+    "dispatcher_weight": {
+      "lucide": "weight",
+      "status": "same",
+      "swap": true
+    },
+    "diversion": {
+      "lucide": "split",
+      "status": "same",
+      "swap": true
+    },
+    "document_blank": {
+      "lucide": "file",
+      "status": "same",
+      "swap": true
+    },
+    "document_download": {
+      "lucide": "file-down",
+      "status": "same",
+      "swap": true
+    },
+    "document_error": {
+      "lucide": "file-exclamation-point",
+      "status": "same",
+      "swap": true
+    },
+    "document_link": {
+      "lucide": "link",
+      "status": "same",
+      "swap": true
+    },
+    "download": {
+      "lucide": "download",
+      "status": "same",
+      "swap": true
+    },
+    "drag_horizontal": {
+      "lucide": "grip-horizontal",
+      "status": "same",
+      "swap": true
+    },
+    "draw": {
+      "lucide": "pen-line",
+      "status": "close",
+      "swap": false
+    },
+    "edit": {
+      "lucide": "pencil",
+      "status": "same",
+      "swap": true
+    },
+    "edit_note": {
+      "lucide": "notebook-pen",
+      "status": "close",
+      "swap": false
+    },
+    "emergency_siren": {
+      "lucide": "siren",
+      "status": "same",
+      "swap": true
+    },
+    "error": {
+      "lucide": "circle-alert",
+      "status": "same",
+      "swap": false,
+      "held": "filled/outline pair: waits for the selected-state design"
+    },
+    "error_outline": {
+      "lucide": "circle-alert",
+      "status": "same",
+      "swap": false,
+      "held": "filled/outline pair: waits for the selected-state design"
+    },
+    "expand": {
+      "lucide": "maximize-2",
+      "status": "same",
+      "swap": true
+    },
+    "expand_less": {
+      "lucide": "chevron-up",
+      "status": "same",
+      "swap": true
+    },
+    "expand_more": {
+      "lucide": "chevron-down",
+      "status": "same",
+      "swap": true
+    },
+    "export": {
+      "lucide": "arrow-down-to-line",
+      "status": "close",
+      "swap": false
+    },
+    "external_link": {
+      "lucide": "external-link",
+      "status": "same",
+      "swap": true
+    },
+    "feedback": {
+      "lucide": "megaphone",
+      "status": "same",
+      "swap": true
+    },
+    "file_money": {
+      "lucide": "file-text",
+      "status": "close",
+      "swap": false
+    },
+    "filter_active": {
+      "lucide": "funnel",
+      "status": "same",
+      "swap": true
+    },
+    "filter_alt": {
+      "lucide": "funnel",
+      "status": "same",
+      "swap": true
+    },
+    "filter_ascending": {
+      "lucide": "arrow-down-narrow-wide",
+      "status": "close",
+      "swap": false
+    },
+    "filter_descending": {
+      "lucide": "arrow-up-narrow-wide",
+      "status": "close",
+      "swap": false
+    },
+    "filter_dropdown": {
+      "lucide": "funnel",
+      "status": "close",
+      "swap": false
+    },
+    "final_node": {
+      "lucide": "arrow-right-to-line",
+      "status": "same",
+      "swap": true
+    },
+    "first_node": {
+      "lucide": "arrow-right-from-line",
+      "status": "same",
+      "swap": true
+    },
+    "flash_auto": {
+      "lucide": "zap",
+      "status": "close",
+      "swap": false
+    },
+    "flash_off": {
+      "lucide": "zap-off",
+      "status": "same",
+      "swap": true
+    },
+    "flash_on": {
+      "lucide": "zap",
+      "status": "same",
+      "swap": true
+    },
+    "flight": {
+      "lucide": "plane",
+      "status": "same",
+      "swap": true
+    },
+    "folder_upload": {
+      "lucide": "folder-up",
+      "status": "same",
+      "swap": true
+    },
+    "forward": {
+      "lucide": "forward",
+      "status": "same",
+      "swap": true
+    },
+    "fullscreen": {
+      "lucide": "fullscreen",
+      "status": "same",
+      "swap": true
+    },
+    "fullscreen_exit": {
+      "lucide": "minimize",
+      "status": "same",
+      "swap": true
+    },
+    "gpp_maybe": {
+      "lucide": "shield-alert",
+      "status": "same",
+      "swap": true
+    },
+    "handshake": {
+      "lucide": "handshake",
+      "status": "same",
+      "swap": true
+    },
+    "hazmat": {
+      "lucide": "skull",
+      "status": "same",
+      "swap": true
+    },
+    "heart": {
+      "lucide": "heart",
+      "status": "same",
+      "swap": false,
+      "held": "filled/outline pair: waits for the selected-state design"
+    },
+    "heart_outline": {
+      "lucide": "heart",
+      "status": "same",
+      "swap": false,
+      "held": "filled/outline pair: waits for the selected-state design"
+    },
+    "help": {
+      "lucide": "circle-question-mark",
+      "status": "same",
+      "swap": true
+    },
+    "help_guide": {
+      "lucide": "book-open-text",
+      "status": "close",
+      "swap": false
+    },
+    "help_question_diamond": {
+      "lucide": "badge-question-mark",
+      "status": "close",
+      "swap": false
+    },
+    "hide_map": {
+      "lucide": "list",
+      "status": "close",
+      "swap": false
+    },
+    "home": {
+      "lucide": "house",
+      "status": "same",
+      "swap": true
+    },
+    "home_circle": {
+      "lucide": "house",
+      "status": "close",
+      "swap": false
+    },
+    "ic_import": {
+      "lucide": "upload",
+      "status": "same",
+      "swap": true
+    },
+    "ic_launcher_background": {
+      "lucide": null,
+      "status": "not-an-icon",
+      "swap": false
+    },
+    "ic_launcher_foreground": {
+      "lucide": null,
+      "status": "not-an-icon",
+      "swap": false
+    },
+    "ic_package": {
+      "lucide": "package",
+      "status": "same",
+      "swap": true
+    },
+    "ic_return": {
+      "lucide": "undo-2",
+      "status": "close",
+      "swap": false
+    },
+    "image": {
+      "lucide": "image",
+      "status": "same",
+      "swap": true
+    },
+    "import": {
+      "lucide": "upload",
+      "status": "same",
+      "swap": true
+    },
+    "in_transit": {
+      "lucide": "zap",
+      "status": "close",
+      "swap": false
+    },
+    "inbound_scan": {
+      "lucide": "scan-barcode",
+      "status": "same",
+      "swap": true
+    },
+    "incoterm": {
+      "lucide": null,
+      "status": "custom",
+      "swap": false
+    },
+    "increase": {
+      "lucide": "trending-up",
+      "status": "same",
+      "swap": true
+    },
+    "info": {
+      "lucide": "info",
+      "status": "same",
+      "swap": true
+    },
+    "information": {
+      "lucide": "info",
+      "status": "same",
+      "swap": true
+    },
+    "keyboard": {
+      "lucide": "keyboard",
+      "status": "same",
+      "swap": true
+    },
+    "keyboard_double_arrow_right": {
+      "lucide": "chevrons-right",
+      "status": "same",
+      "swap": true
+    },
+    "language": {
+      "lucide": "languages",
+      "status": "same",
+      "swap": true
+    },
+    "laptop": {
+      "lucide": "laptop",
+      "status": "same",
+      "swap": true
+    },
+    "local_shipping": {
+      "lucide": "truck",
+      "status": "same",
+      "swap": true
+    },
+    "location_add": {
+      "lucide": "map-pin-plus",
+      "status": "same",
+      "swap": true
+    },
+    "location_map": {
+      "lucide": "map",
+      "status": "same",
+      "swap": true
+    },
+    "location_map_hidden": {
+      "lucide": "map",
+      "status": "close",
+      "swap": false
+    },
+    "location_off": {
+      "lucide": "map-pin-off",
+      "status": "same",
+      "swap": true
+    },
+    "location_on": {
+      "lucide": "map-pin",
+      "status": "same",
+      "swap": true
+    },
+    "location_searching": {
+      "lucide": "locate",
+      "status": "same",
+      "swap": true
+    },
+    "location_target": {
+      "lucide": "locate-fixed",
+      "status": "same",
+      "swap": true
+    },
+    "location_timezone": {
+      "lucide": "map",
+      "status": "close",
+      "swap": false
+    },
+    "location_verified": {
+      "lucide": "map-pin-check",
+      "status": "same",
+      "swap": true
+    },
+    "lock": {
+      "lucide": "lock",
+      "status": "same",
+      "swap": false,
+      "held": "filled/outline pair: waits for the selected-state design"
+    },
+    "lock_outline": {
+      "lucide": "lock",
+      "status": "same",
+      "swap": false,
+      "held": "filled/outline pair: waits for the selected-state design"
+    },
+    "logo": {
+      "lucide": null,
+      "status": "not-an-icon",
+      "swap": false
+    },
+    "logout": {
+      "lucide": "log-out",
+      "status": "same",
+      "swap": true
+    },
+    "lunch_break": {
+      "lucide": "utensils",
+      "status": "same",
+      "swap": true
+    },
+    "mail": {
+      "lucide": "mail",
+      "status": "same",
+      "swap": true
+    },
+    "map": {
+      "lucide": "map",
+      "status": "same",
+      "swap": true
+    },
+    "mark_short": {
+      "lucide": "archive",
+      "status": "close",
+      "swap": false
+    },
+    "menu_book": {
+      "lucide": "book-open",
+      "status": "same",
+      "swap": true
+    },
+    "minus": {
+      "lucide": "minus",
+      "status": "same",
+      "swap": true
+    },
+    "mobile": {
+      "lucide": "smartphone",
+      "status": "same",
+      "swap": true
+    },
+    "modify_information": {
+      "lucide": "text-align-start",
+      "status": "close",
+      "swap": false
+    },
+    "money": {
+      "lucide": "banknote",
+      "status": "same",
+      "swap": true
+    },
+    "more_horizontal": {
+      "lucide": "ellipsis",
+      "status": "same",
+      "swap": true
+    },
+    "more_vert": {
+      "lucide": "ellipsis-vertical",
+      "status": "same",
+      "swap": true
+    },
+    "motiontrack_autofit": {
+      "lucide": "shrink",
+      "status": "same",
+      "swap": true
+    },
+    "motiontrack_boolean": {
+      "lucide": "toggle-left",
+      "status": "same",
+      "swap": true
+    },
+    "motiontrack_busy": {
+      "lucide": "minus",
+      "status": "close",
+      "swap": false
+    },
+    "motiontrack_chat": {
+      "lucide": "message-square-text",
+      "status": "same",
+      "swap": true
+    },
+    "motiontrack_chat_notification": {
+      "lucide": "message-square-dot",
+      "status": "same",
+      "swap": true
+    },
+    "motiontrack_crossdock_drop": {
+      "lucide": null,
+      "status": "custom",
+      "swap": false
+    },
+    "motiontrack_crossdock_pick": {
+      "lucide": null,
+      "status": "custom",
+      "swap": false
+    },
+    "motiontrack_current_time": {
+      "lucide": null,
+      "status": "custom",
+      "swap": false
+    },
+    "motiontrack_customer_detail": {
+      "lucide": "user-round-plus",
+      "status": "close",
+      "swap": false
+    },
+    "motiontrack_deprecate": {
+      "lucide": null,
+      "status": "custom",
+      "swap": false
+    },
+    "motiontrack_distance": {
+      "lucide": null,
+      "status": "custom",
+      "swap": false
+    },
+    "motiontrack_duplicate": {
+      "lucide": "copy",
+      "status": "same",
+      "swap": true
+    },
+    "motiontrack_forward_task": {
+      "lucide": null,
+      "status": "custom",
+      "swap": false
+    },
+    "motiontrack_high_priority": {
+      "lucide": "chevron-up",
+      "status": "same",
+      "swap": true
+    },
+    "motiontrack_highest_priority": {
+      "lucide": "chevrons-up",
+      "status": "same",
+      "swap": true
+    },
+    "motiontrack_homebase": {
+      "lucide": "house",
+      "status": "close",
+      "swap": false
+    },
+    "motiontrack_in_transit": {
+      "lucide": "zap",
+      "status": "same",
+      "swap": true
+    },
+    "motiontrack_location_missing": {
+      "lucide": "map-pin-off",
+      "status": "same",
+      "swap": true
+    },
+    "motiontrack_logged_out": {
+      "lucide": "power",
+      "status": "same",
+      "swap": true
+    },
+    "motiontrack_low_priority": {
+      "lucide": "chevron-down",
+      "status": "same",
+      "swap": true
+    },
+    "motiontrack_lowest_priority": {
+      "lucide": "chevrons-down",
+      "status": "same",
+      "swap": true
+    },
+    "motiontrack_medium_priority": {
+      "lucide": "equal",
+      "status": "same",
+      "swap": true
+    },
+    "motiontrack_night_break": {
+      "lucide": "moon",
+      "status": "same",
+      "swap": true
+    },
+    "motiontrack_ondemand": {
+      "lucide": "truck",
+      "status": "close",
+      "swap": false
+    },
+    "motiontrack_online": {
+      "lucide": "circle",
+      "status": "close",
+      "swap": false
+    },
+    "motiontrack_otp": {
+      "lucide": "smartphone",
+      "status": "close",
+      "swap": false
+    },
+    "motiontrack_return_task": {
+      "lucide": null,
+      "status": "custom",
+      "swap": false
+    },
+    "motiontrack_revert_arrow": {
+      "lucide": "undo-2",
+      "status": "same",
+      "swap": true
+    },
+    "motiontrack_rider": {
+      "lucide": null,
+      "status": "custom",
+      "swap": false
+    },
+    "motiontrack_sequence_edit": {
+      "lucide": null,
+      "status": "custom",
+      "swap": false
+    },
+    "motiontrack_service": {
+      "lucide": "circle-dot",
+      "status": "close",
+      "swap": false
+    },
+    "motiontrack_thermometer": {
+      "lucide": "thermometer",
+      "status": "same",
+      "swap": false,
+      "held": "filled/outline pair: waits for the selected-state design"
+    },
+    "motiontrack_thermometer_filled": {
+      "lucide": "thermometer",
+      "status": "same",
+      "swap": false,
+      "held": "filled/outline pair: waits for the selected-state design"
+    },
+    "motiontrack_visit": {
+      "lucide": null,
+      "status": "custom",
+      "swap": false
+    },
+    "motiontrack_zone": {
+      "lucide": "map-pinned",
+      "status": "close",
+      "swap": false
+    },
+    "mute": {
+      "lucide": "mic-off",
+      "status": "same",
+      "swap": true
+    },
+    "my_location": {
+      "lucide": "locate-fixed",
+      "status": "same",
+      "swap": true
+    },
+    "navigation": {
+      "lucide": "navigation-2",
+      "status": "same",
+      "swap": false,
+      "held": "filled/outline pair: waits for the selected-state design"
+    },
+    "navigation_outline": {
+      "lucide": "navigation-2",
+      "status": "same",
+      "swap": false,
+      "held": "filled/outline pair: waits for the selected-state design"
+    },
+    "near_me": {
+      "lucide": "navigation",
+      "status": "same",
+      "swap": true
+    },
+    "netopt_2d_network": {
+      "lucide": "waypoints",
+      "status": "close",
+      "swap": false
+    },
+    "netopt_3d_view": {
+      "lucide": "box",
+      "status": "same",
+      "swap": true
+    },
+    "netopt_aggregate": {
+      "lucide": "merge",
+      "status": "close",
+      "swap": false
+    },
+    "netopt_cluster": {
+      "lucide": null,
+      "status": "custom",
+      "swap": false
+    },
+    "netopt_distribution_center": {
+      "lucide": "warehouse",
+      "status": "same",
+      "swap": true
+    },
+    "netopt_dual_view": {
+      "lucide": "columns-2",
+      "status": "same",
+      "swap": true
+    },
+    "netopt_edge": {
+      "lucide": "git-commit-horizontal",
+      "status": "close",
+      "swap": false
+    },
+    "netopt_entities": {
+      "lucide": "database",
+      "status": "close",
+      "swap": false
+    },
+    "netopt_geospatial": {
+      "lucide": "map-pin",
+      "status": "close",
+      "swap": false
+    },
+    "netopt_hand": {
+      "lucide": "hand",
+      "status": "same",
+      "swap": true
+    },
+    "netopt_layers": {
+      "lucide": "layers",
+      "status": "same",
+      "swap": true
+    },
+    "netopt_legend": {
+      "lucide": "list",
+      "status": "close",
+      "swap": false
+    },
+    "netopt_manufacturing_unit": {
+      "lucide": "factory",
+      "status": "same",
+      "swap": true
+    },
+    "netopt_node": {
+      "lucide": "git-commit-horizontal",
+      "status": "close",
+      "swap": false
+    },
+    "netopt_port": {
+      "lucide": "ship",
+      "status": "same",
+      "swap": true
+    },
+    "netopt_retailer": {
+      "lucide": "store",
+      "status": "same",
+      "swap": true
+    },
+    "netopt_supplier": {
+      "lucide": "hand-helping",
+      "status": "close",
+      "swap": false
+    },
+    "netopt_tooltip": {
+      "lucide": "message-square-text",
+      "status": "same",
+      "swap": true
+    },
+    "netopt_warehouse": {
+      "lucide": "warehouse",
+      "status": "same",
+      "swap": true
+    },
+    "network": {
+      "lucide": "globe",
+      "status": "same",
+      "swap": true
+    },
+    "next_node": {
+      "lucide": "arrow-right",
+      "status": "close",
+      "swap": false
+    },
+    "no_break": {
+      "lucide": "coffee",
+      "status": "close",
+      "swap": false
+    },
+    "no_locations_found": {
+      "lucide": null,
+      "status": "not-an-icon",
+      "swap": false
+    },
+    "no_tasks_found": {
+      "lucide": null,
+      "status": "not-an-icon",
+      "swap": false
+    },
+    "operating_hours": {
+      "lucide": "clock-3",
+      "status": "close",
+      "swap": false
+    },
+    "orchestrator_calendar": {
+      "lucide": "calendar",
+      "status": "same",
+      "swap": true
+    },
+    "orchestrator_cancelled": {
+      "lucide": "package-x",
+      "status": "same",
+      "swap": true
+    },
+    "orchestrator_carrier": {
+      "lucide": "package",
+      "status": "close",
+      "swap": false
+    },
+    "orchestrator_city": {
+      "lucide": "building-2",
+      "status": "same",
+      "swap": true
+    },
+    "orchestrator_created": {
+      "lucide": "receipt",
+      "status": "close",
+      "swap": false
+    },
+    "orchestrator_customer_id": {
+      "lucide": "id-card",
+      "status": "same",
+      "swap": true
+    },
+    "orchestrator_delivered": {
+      "lucide": "package-check",
+      "status": "same",
+      "swap": true
+    },
+    "orchestrator_drop_reached": {
+      "lucide": null,
+      "status": "custom",
+      "swap": false
+    },
+    "orchestrator_homebase_id": {
+      "lucide": "id-card",
+      "status": "close",
+      "swap": false
+    },
+    "orchestrator_id": {
+      "lucide": "id-card",
+      "status": "close",
+      "swap": false
+    },
+    "orchestrator_in_transit": {
+      "lucide": null,
+      "status": "custom",
+      "swap": false
+    },
+    "orchestrator_latitude": {
+      "lucide": null,
+      "status": "custom",
+      "swap": false
+    },
+    "orchestrator_longitude": {
+      "lucide": "globe",
+      "status": "close",
+      "swap": false
+    },
+    "orchestrator_order_received": {
+      "lucide": "package",
+      "status": "close",
+      "swap": false
+    },
+    "orchestrator_out_for_delivery": {
+      "lucide": null,
+      "status": "custom",
+      "swap": false
+    },
+    "orchestrator_out_for_pickup": {
+      "lucide": null,
+      "status": "custom",
+      "swap": false
+    },
+    "orchestrator_parked": {
+      "lucide": "circle-parking",
+      "status": "same",
+      "swap": true
+    },
+    "orchestrator_picked_up": {
+      "lucide": "package-open",
+      "status": "close",
+      "swap": false
+    },
+    "orchestrator_pickup_awaited": {
+      "lucide": "package",
+      "status": "close",
+      "swap": false
+    },
+    "orchestrator_reconfirm": {
+      "lucide": "refresh-cw",
+      "status": "close",
+      "swap": false
+    },
+    "orchestrator_resume": {
+      "lucide": "step-forward",
+      "status": "same",
+      "swap": true
+    },
+    "orchestrator_return_completed": {
+      "lucide": "house",
+      "status": "close",
+      "swap": false
+    },
+    "orchestrator_return_delayed": {
+      "lucide": null,
+      "status": "custom",
+      "swap": false
+    },
+    "orchestrator_return_drop_reached": {
+      "lucide": null,
+      "status": "custom",
+      "swap": false
+    },
+    "orchestrator_return_in_transit": {
+      "lucide": null,
+      "status": "custom",
+      "swap": false
+    },
+    "orchestrator_return_initiated": {
+      "lucide": "house",
+      "status": "close",
+      "swap": false
+    },
+    "orchestrator_return_pickup_done": {
+      "lucide": null,
+      "status": "custom",
+      "swap": false
+    },
+    "orchestrator_return_pickup_reached": {
+      "lucide": null,
+      "status": "custom",
+      "swap": false
+    },
+    "orchestrator_rider_assigned": {
+      "lucide": null,
+      "status": "custom",
+      "swap": false
+    },
+    "orchestrator_transaction_duration": {
+      "lucide": "hourglass",
+      "status": "same",
+      "swap": true
+    },
+    "orchestrator_verify_inventory": {
+      "lucide": "package-search",
+      "status": "close",
+      "swap": false
+    },
+    "outbound_icon": {
+      "lucide": "square-arrow-up-right",
+      "status": "same",
+      "swap": true
+    },
+    "overage": {
+      "lucide": "arrow-up-from-line",
+      "status": "close",
+      "swap": false
+    },
+    "overflow_horizontal": {
+      "lucide": "ellipsis",
+      "status": "same",
+      "swap": true
+    },
+    "overflow_vertical": {
+      "lucide": "ellipsis-vertical",
+      "status": "same",
+      "swap": true
+    },
+    "package": {
+      "lucide": "package",
+      "status": "same",
+      "swap": true
+    },
+    "panel": {
+      "lucide": "panel-right",
+      "status": "same",
+      "swap": true
+    },
+    "payment": {
+      "lucide": "credit-card",
+      "status": "same",
+      "swap": true
+    },
+    "payment_add": {
+      "lucide": "credit-card",
+      "status": "close",
+      "swap": false
+    },
+    "payment_update": {
+      "lucide": "credit-card",
+      "status": "close",
+      "swap": false
+    },
+    "person": {
+      "lucide": "user",
+      "status": "same",
+      "swap": true
+    },
+    "physical_container": {
+      "lucide": null,
+      "status": "custom",
+      "swap": false
+    },
+    "pieces": {
+      "lucide": null,
+      "status": "custom",
+      "swap": false
+    },
+    "pieces_inverted": {
+      "lucide": null,
+      "status": "custom",
+      "swap": false
+    },
+    "popup": {
+      "lucide": "picture-in-picture-2",
+      "status": "close",
+      "swap": false
+    },
+    "print": {
+      "lucide": "printer",
+      "status": "same",
+      "swap": true
+    },
+    "qr": {
+      "lucide": "qr-code",
+      "status": "same",
+      "swap": true
+    },
+    "qr_code_scanner": {
+      "lucide": "scan-qr-code",
+      "status": "same",
+      "swap": true
+    },
+    "qr_scan": {
+      "lucide": "scan-qr-code",
+      "status": "same",
+      "swap": true
+    },
+    "rail_vehicle": {
+      "lucide": "train-front",
+      "status": "same",
+      "swap": true
+    },
+    "rectangle_dashed": {
+      "lucide": "square-dashed",
+      "status": "same",
+      "swap": true
+    },
+    "redo": {
+      "lucide": "redo",
+      "status": "same",
+      "swap": true
+    },
+    "refresh": {
+      "lucide": "rotate-cw",
+      "status": "same",
+      "swap": true
+    },
+    "remove_box_solid": {
+      "lucide": "square-minus",
+      "status": "same",
+      "swap": true
+    },
+    "reschedule": {
+      "lucide": "calendar-sync",
+      "status": "close",
+      "swap": false
+    },
+    "reset": {
+      "lucide": "rotate-ccw",
+      "status": "close",
+      "swap": false
+    },
+    "return": {
+      "lucide": "undo-2",
+      "status": "close",
+      "swap": false
+    },
+    "rider_id": {
+      "lucide": "id-card",
+      "status": "same",
+      "swap": true
+    },
+    "roster_vehicle": {
+      "lucide": "truck",
+      "status": "same",
+      "swap": true
+    },
+    "roster_vehicle_warning": {
+      "lucide": "truck",
+      "status": "close",
+      "swap": false
+    },
+    "roster_worker": {
+      "lucide": "hard-hat",
+      "status": "close",
+      "swap": false
+    },
+    "roster_worker_warning": {
+      "lucide": "hard-hat",
+      "status": "close",
+      "swap": false
+    },
+    "route": {
+      "lucide": "route",
+      "status": "same",
+      "swap": true
+    },
+    "scale": {
+      "lucide": "scale",
+      "status": "close",
+      "swap": false
+    },
+    "scan_default": {
+      "lucide": "scan-barcode",
+      "status": "same",
+      "swap": true
+    },
+    "scan_empty_state": {
+      "lucide": null,
+      "status": "not-an-icon",
+      "swap": false
+    },
+    "scan_error_seal": {
+      "lucide": "badge-alert",
+      "status": "same",
+      "swap": true
+    },
+    "scan_info_seal": {
+      "lucide": "badge-info",
+      "status": "same",
+      "swap": true
+    },
+    "scan_manual_entry": {
+      "lucide": "square-pen",
+      "status": "same",
+      "swap": true
+    },
+    "scan_success_seal": {
+      "lucide": "badge-check",
+      "status": "same",
+      "swap": true
+    },
+    "sea_vehicle": {
+      "lucide": "ship",
+      "status": "same",
+      "swap": true
+    },
+    "search": {
+      "lucide": "search",
+      "status": "same",
+      "swap": true
+    },
+    "security_screening": {
+      "lucide": "shield",
+      "status": "close",
+      "swap": false
+    },
+    "selection_radio_on": {
+      "lucide": "circle-dot",
+      "status": "same",
+      "swap": true
+    },
+    "settings_premium_feature": {
+      "lucide": "crown",
+      "status": "same",
+      "swap": true
+    },
+    "share": {
+      "lucide": "share-2",
+      "status": "same",
+      "swap": true
+    },
+    "show_map": {
+      "lucide": "panel-left",
+      "status": "close",
+      "swap": false
+    },
+    "signature": {
+      "lucide": "signature",
+      "status": "same",
+      "swap": true
+    },
+    "sort_active": {
+      "lucide": "arrow-up-down",
+      "status": "same",
+      "swap": true
+    },
+    "sort_ascending_dropdown": {
+      "lucide": "arrow-down-narrow-wide",
+      "status": "close",
+      "swap": false
+    },
+    "sort_ascending_number": {
+      "lucide": "arrow-down-0-1",
+      "status": "same",
+      "swap": true
+    },
+    "sort_ascending_text": {
+      "lucide": "arrow-down-a-z",
+      "status": "same",
+      "swap": true
+    },
+    "sort_descending_dropdown": {
+      "lucide": "arrow-up-narrow-wide",
+      "status": "close",
+      "swap": false
+    },
+    "sort_descending_number": {
+      "lucide": "arrow-up-0-1",
+      "status": "same",
+      "swap": true
+    },
+    "sort_descending_text": {
+      "lucide": "arrow-up-a-z",
+      "status": "same",
+      "swap": true
+    },
+    "split_map": {
+      "lucide": "panel-left",
+      "status": "close",
+      "swap": false
+    },
+    "square": {
+      "lucide": "square",
+      "status": "same",
+      "swap": false,
+      "held": "filled/outline pair: waits for the selected-state design"
+    },
+    "square_outline": {
+      "lucide": "square",
+      "status": "same",
+      "swap": false,
+      "held": "filled/outline pair: waits for the selected-state design"
+    },
+    "square_rounded": {
+      "lucide": "square",
+      "status": "same",
+      "swap": false,
+      "held": "filled/outline pair: waits for the selected-state design"
+    },
+    "star_filled": {
+      "lucide": "star",
+      "status": "same",
+      "swap": false,
+      "held": "filled/outline pair: waits for the selected-state design"
+    },
+    "star_outline": {
+      "lucide": "star",
+      "status": "same",
+      "swap": false,
+      "held": "filled/outline pair: waits for the selected-state design"
+    },
+    "stopwatch": {
+      "lucide": "timer",
+      "status": "same",
+      "swap": true
+    },
+    "store": {
+      "lucide": "store",
+      "status": "same",
+      "swap": true
+    },
+    "switch_ui": {
+      "lucide": "monitor",
+      "status": "close",
+      "swap": false
+    },
+    "tag": {
+      "lucide": "tag",
+      "status": "same",
+      "swap": true
+    },
+    "team": {
+      "lucide": "users",
+      "status": "same",
+      "swap": true
+    },
+    "text": {
+      "lucide": "type",
+      "status": "same",
+      "swap": true
+    },
+    "thumb_down": {
+      "lucide": "thumbs-down",
+      "status": "same",
+      "swap": false,
+      "held": "filled/outline pair: waits for the selected-state design"
+    },
+    "thumb_down_stroke": {
+      "lucide": "thumbs-down",
+      "status": "same",
+      "swap": false,
+      "held": "filled/outline pair: waits for the selected-state design"
+    },
+    "thumb_up": {
+      "lucide": "thumbs-up",
+      "status": "same",
+      "swap": false,
+      "held": "filled/outline pair: waits for the selected-state design"
+    },
+    "thumb_up_stroke": {
+      "lucide": "thumbs-up",
+      "status": "same",
+      "swap": false,
+      "held": "filled/outline pair: waits for the selected-state design"
+    },
+    "ticket": {
+      "lucide": "ticket",
+      "status": "close",
+      "swap": false
+    },
+    "time_alert_filled": {
+      "lucide": "clock-alert",
+      "status": "same",
+      "swap": false,
+      "held": "filled/outline pair: waits for the selected-state design"
+    },
+    "time_alert_outline": {
+      "lucide": "clock-alert",
+      "status": "same",
+      "swap": false,
+      "held": "filled/outline pair: waits for the selected-state design"
+    },
+    "time_delayed": {
+      "lucide": "timer",
+      "status": "close",
+      "swap": false
+    },
+    "time_slot_filled": {
+      "lucide": "hourglass",
+      "status": "same",
+      "swap": false,
+      "held": "filled/outline pair: waits for the selected-state design"
+    },
+    "timer_stop": {
+      "lucide": "timer-off",
+      "status": "same",
+      "swap": true
+    },
+    "tour": {
+      "lucide": "waypoints",
+      "status": "close",
+      "swap": false
+    },
+    "transfer": {
+      "lucide": "arrow-right-left",
+      "status": "close",
+      "swap": false
+    },
+    "transporter": {
+      "lucide": null,
+      "status": "custom",
+      "swap": false
+    },
+    "tree": {
+      "lucide": "tree-deciduous",
+      "status": "same",
+      "swap": true
+    },
+    "triangle_rounded_up": {
+      "lucide": "triangle",
+      "status": "same",
+      "swap": true
+    },
+    "tune": {
+      "lucide": "sliders-horizontal",
+      "status": "same",
+      "swap": true
+    },
+    "undo": {
+      "lucide": "undo",
+      "status": "same",
+      "swap": true
+    },
+    "ungroup": {
+      "lucide": "square-arrow-down-left",
+      "status": "close",
+      "swap": false
+    },
+    "unlock": {
+      "lucide": "lock-open",
+      "status": "same",
+      "swap": true
+    },
+    "update": {
+      "lucide": "refresh-cw",
+      "status": "same",
+      "swap": true
+    },
+    "vehicle_id": {
+      "lucide": "id-card",
+      "status": "close",
+      "swap": false
+    },
+    "vehicle_model": {
+      "lucide": null,
+      "status": "custom",
+      "swap": false
+    },
+    "verify": {
+      "lucide": "badge-check",
+      "status": "same",
+      "swap": true
+    },
+    "via": {
+      "lucide": "circle-dot",
+      "status": "same",
+      "swap": true
+    },
+    "virtual_container": {
+      "lucide": null,
+      "status": "custom",
+      "swap": false
+    },
+    "visibility_off": {
+      "lucide": "eye-off",
+      "status": "same",
+      "swap": true
+    },
+    "visibility_on": {
+      "lucide": "eye",
+      "status": "same",
+      "swap": true
+    },
+    "warehouse": {
+      "lucide": "warehouse",
+      "status": "same",
+      "swap": false,
+      "held": "filled/outline pair: waits for the selected-state design"
+    },
+    "warehouse_outline": {
+      "lucide": "warehouse",
+      "status": "same",
+      "swap": false,
+      "held": "filled/outline pair: waits for the selected-state design"
+    },
+    "watch_later": {
+      "lucide": "clock",
+      "status": "same",
+      "swap": true
+    },
+    "waybill": {
+      "lucide": "receipt",
+      "status": "same",
+      "swap": true
+    },
+    "wifi_off": {
+      "lucide": "wifi-off",
+      "status": "same",
+      "swap": true
+    },
+    "workflow": {
+      "lucide": "workflow",
+      "status": "same",
+      "swap": true
+    }
+  }
+}

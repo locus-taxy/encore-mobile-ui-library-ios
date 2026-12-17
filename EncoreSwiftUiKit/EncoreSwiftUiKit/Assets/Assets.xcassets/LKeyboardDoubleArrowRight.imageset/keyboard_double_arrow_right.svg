@@ -1,3 +1,5 @@
-<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M6.41 6.59L10.83 11L6.41 15.41L7.82 16.83L13.66 11L7.82 5.17L6.41 6.59ZM12.41 6.59L16.83 11L12.41 15.41L13.82 16.83L19.66 11L13.82 5.17L12.41 6.59Z" fill="#67718E"/>
+<!-- Generated from Lucide 1.14.0: chevrons-right. Edit tools/lucide-icons, not this file. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#67718E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="m6 17 5-5-5-5" fill="none"/>
+  <path d="m13 17 5-5-5-5" fill="none"/>
 </svg>

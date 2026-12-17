@@ -1,3 +1,6 @@
-<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M7.85556 2H16.1444L22 7.85556V16.1444L16.1444 22H7.85556L2 16.1444V7.85556L7.85556 2ZM13.1111 13.1111V6.44444H10.8889V13.1111H13.1111ZM12 17.8889C12.7977 17.8889 13.4444 17.2422 13.4444 16.4444C13.4444 15.6467 12.7977 15 12 15C11.2023 15 10.5556 15.6467 10.5556 16.4444C10.5556 17.2422 11.2023 17.8889 12 17.8889Z" fill="#67718E"/>
+<!-- Generated from Lucide 1.14.0: octagon-alert. Edit tools/lucide-icons, not this file. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#67718E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M12 16h.01" fill="none"/>
+  <path d="M12 8v4" fill="none"/>
+  <path d="M15.312 2a2 2 0 0 1 1.414.586l4.688 4.688A2 2 0 0 1 22 8.688v6.624a2 2 0 0 1-.586 1.414l-4.688 4.688a2 2 0 0 1-1.414.586H8.688a2 2 0 0 1-1.414-.586l-4.688-4.688A2 2 0 0 1 2 15.312V8.688a2 2 0 0 1 .586-1.414l4.688-4.688A2 2 0 0 1 8.688 2z" fill="none"/>
 </svg>

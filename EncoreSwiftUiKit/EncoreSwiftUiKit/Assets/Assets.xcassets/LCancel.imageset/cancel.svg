@@ -1,3 +1,6 @@
-<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path id="Vector" d="M10 1.66667C5.39167 1.66667 1.66667 5.39167 1.66667 10C1.66667 14.6083 5.39167 18.3333 10 18.3333C14.6083 18.3333 18.3333 14.6083 18.3333 10C18.3333 5.39167 14.6083 1.66667 10 1.66667ZM10 16.6667C6.325 16.6667 3.33333 13.675 3.33333 10C3.33333 6.325 6.325 3.33333 10 3.33333C13.675 3.33333 16.6667 6.325 16.6667 10C16.6667 13.675 13.675 16.6667 10 16.6667ZM12.9917 5.83333L10 8.825L7.00833 5.83333L5.83333 7.00833L8.825 10L5.83333 12.9917L7.00833 14.1667L10 11.175L12.9917 14.1667L14.1667 12.9917L11.175 10L14.1667 7.00833L12.9917 5.83333Z" fill="#666666"/>
+<!-- Generated from Lucide 1.14.0: circle-x. Edit tools/lucide-icons, not this file. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#666666" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M2 12A10 10 0 1 0 22 12A10 10 0 1 0 2 12Z" fill="none"/>
+  <path d="m15 9-6 6" fill="none"/>
+  <path d="m9 9 6 6" fill="none"/>
 </svg>

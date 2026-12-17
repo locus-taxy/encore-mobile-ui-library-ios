@@ -1,7 +1,4 @@
-<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-
-  <path
-    d="M21.0438 18.4699C21.4601 19.136 20.9812 19.9999 20.1958 19.9999H3.80427C3.01884 19.9999 2.53999 19.136 2.95627 18.4699L11.152 5.35672C11.5437 4.73005 12.4564 4.73005 12.848 5.35672L21.0438 18.4699Z"
-    fill="#67718E" />
-
+<!-- Generated from Lucide 1.14.0: triangle. Edit tools/lucide-icons, not this file. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#67718E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M13.73 4a2 2 0 0 0-3.46 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" fill="none"/>
 </svg>
