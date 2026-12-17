@@ -311,8 +311,9 @@ struct V2NavSheet: View {
     /// Target, plus the customer's name when the stop serves several customers.
     let onPick: (V2NavTarget, String?) -> Void
 
-    /// DP-11218 (closed 17 Dec): one parking stop, a visit task per customer. Each customer's
-    /// address gets its own row, named by the customer; parking shows once, last.
+    /// Product case, not only IKEA's: a stop can carry several customers (other clients plan 1:n;
+    /// IKEA plans one customer per stop, which shows the single "Stop address" row). Each
+    /// customer's address gets its own row, named by the customer; parking shows once, last.
     private var customers: [(name: String, address: String)] {
         var out: [(name: String, address: String)] = []
         for t in stop.tasks {

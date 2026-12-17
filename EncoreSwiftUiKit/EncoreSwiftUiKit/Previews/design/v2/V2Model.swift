@@ -578,7 +578,7 @@ enum V2Seed {
                     // Never collected, so nothing is aboard — must NOT generate a handback.
                     task(32, order: 4, .pickup, contact: "Rohit Mehta", sub: "23, Floor 4, Building 2"),
                    ],
-                   // Two customers share this parking stop (DP-11218: one stop, a visit per customer).
+                   // Two customers share this parking stop: the product's 1:n case (IKEA plans 1:1).
                    parking: V2ParkingPoint(name: "Visitor parking, Gate 2, 4th Block", metersFromDoor: 90)),
             V2Stop(id: 4, seq: 4, kind: .partner, config: .partner,
                    title: "Costa Coffee",
