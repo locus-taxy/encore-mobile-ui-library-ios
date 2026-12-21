@@ -76,7 +76,8 @@ public struct EncoreDateView: View {
     }
 
     private var valueColor: Color {
-        hasValue ? Color.encore("Text/Primary") : Color.encore("Text/Secondary")
+        // Placeholder in Text/Disabled, as LTextField (TextField 3829:37616).
+        hasValue ? Color.encore("Text/Primary") : Color.encore("Text/Disabled")
     }
 
     // MARK: - Body
@@ -84,7 +85,8 @@ public struct EncoreDateView: View {
     public var body: some View {
         HStack(spacing: 8) {
             Text(displayText)
-                .typography(Typography.body1)
+                // Same input/value style as LTextField: value and placeholder are 16/24.
+                .typography(Typography.Input.value)
                 .foregroundColor(valueColor)
                 .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -92,6 +94,7 @@ public struct EncoreDateView: View {
                 Button(action: onClear) {
                     EncoreIcon(iconName: "LCrossCircle", size: 20)
                         .foregroundColor(Color.encore("Text/Secondary"))
+                        .expandedHitArea(visualSize: 20)
                 }
                 .buttonStyle(.plain)
             }
@@ -100,8 +103,9 @@ public struct EncoreDateView: View {
                 .foregroundColor(Color.encore("Text/Secondary"))
         }
         .padding(12)
+        .frame(minHeight: 48)
         .background(
-            RoundedRectangle(cornerRadius: 8)
+            RoundedRectangle(cornerRadius: 4)
                 .stroke(Color.encore("Input/OutlinedEnabledBorder"), lineWidth: 1)
         )
         .contentShape(Rectangle())

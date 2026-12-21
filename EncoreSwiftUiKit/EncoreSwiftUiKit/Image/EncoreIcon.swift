@@ -13,6 +13,9 @@ public struct EncoreIcon: View {
         Image.withName(iconName)
             .renderingMode(.template)
             .resizable()
+            // Keep the asset's proportions inside the size×size box: a non-square glyph (the
+            // keyboard is 20×14) was stretched to a square before.
+            .aspectRatio(contentMode: .fit)
             .frame(width: size, height: size)
     }
 }

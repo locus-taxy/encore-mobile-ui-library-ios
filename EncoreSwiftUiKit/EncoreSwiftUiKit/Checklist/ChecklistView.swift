@@ -21,6 +21,8 @@ public struct ChecklistView<Header: View>: View {
     let onValueChange: (([String: Any]) -> Void)?
     let onSubmit: ([String: ChecklistItemValue]) -> Void
     var submitButtonText: String
+    /// Colour of the swipe-to-submit. `.error` when the checklist confirms a failure.
+    var submitButtonColor: EncoreButtonColor
     var itemCallbacks: ChecklistItemCallbackProvider?
 
     @StateObject private var stateManager: ChecklistStateManager
@@ -33,6 +35,7 @@ public struct ChecklistView<Header: View>: View {
         onValueChange: (([String: Any]) -> Void)? = nil,
         onSubmit: @escaping ([String: ChecklistItemValue]) -> Void,
         submitButtonText: String = "Submit",
+        submitButtonColor: EncoreButtonColor = .primary,
         itemCallbacks: ChecklistItemCallbackProvider? = nil
     ) {
         self.header = header()
@@ -41,6 +44,7 @@ public struct ChecklistView<Header: View>: View {
         self.onValueChange = onValueChange
         self.onSubmit = onSubmit
         self.submitButtonText = submitButtonText
+        self.submitButtonColor = submitButtonColor
         self.itemCallbacks = itemCallbacks
         self._stateManager = StateObject(wrappedValue: ChecklistStateManager(
             items: items, initialValues: initialValues, onValueChange: onValueChange
@@ -88,7 +92,7 @@ public struct ChecklistView<Header: View>: View {
                 .safeAreaInset(edge: .bottom) {
                     // Submit — swipe-to-confirm, disabled until all visible mandatory items are valid.
                     VStack(spacing: Spacing.spacing4) {
-                        SlidingButtonView(label: submitButtonText, onSlideComplete: {
+                        SlidingButtonView(label: submitButtonText, color: submitButtonColor, onSlideComplete: {
                             onSubmit(stateManager.buildSubmissionMap())
                         })
                         .disabled(!stateManager.areAllRequiredItemsValid())
@@ -128,6 +132,7 @@ public extension ChecklistView {
         onValueChange: (([String: Any]) -> Void)? = nil,
         onSubmit: @escaping ([String: ChecklistItemValue]) -> Void,
         submitButtonText: String = "Submit",
+        submitButtonColor: EncoreButtonColor = .primary,
         itemCallbacks: ChecklistItemCallbackProvider? = nil
     ) where Header == AnyView {
         self.init(
@@ -144,6 +149,7 @@ public extension ChecklistView {
             onValueChange: onValueChange,
             onSubmit: onSubmit,
             submitButtonText: submitButtonText,
+            submitButtonColor: submitButtonColor,
             itemCallbacks: itemCallbacks
         )
     }

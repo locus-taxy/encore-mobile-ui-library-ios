@@ -9,6 +9,8 @@ import SwiftUI
 public struct ChecklistTemplateView<Header: View>: View {
     private let header: Header
     private let submitButtonText: String
+    /// Colour of the swipe-to-submit. `.error` when the checklist confirms a failure.
+    private let submitButtonColor: EncoreButtonColor
     /// The host's submit is in flight: the button shows loading and further slides are ignored.
     private let isSubmitting: Bool
     private let itemCallbacks: ChecklistItemCallbackProvider?
@@ -25,12 +27,14 @@ public struct ChecklistTemplateView<Header: View>: View {
         onGroupEvaluationFailed: @escaping (String) -> Void = { _ in },
         onDynamicOptionsUnresolved: @escaping (String) -> Void = { _ in },
         submitButtonText: String = "Submit",
+        submitButtonColor: EncoreButtonColor = .primary,
         isSubmitting: Bool = false,
         itemCallbacks: ChecklistItemCallbackProvider? = nil,
         @ViewBuilder header: () -> Header
     ) {
         self.header = header()
         self.submitButtonText = submitButtonText
+        self.submitButtonColor = submitButtonColor
         self.isSubmitting = isSubmitting
         self.itemCallbacks = itemCallbacks
         self.onSubmit = onSubmit
@@ -71,10 +75,15 @@ public struct ChecklistTemplateView<Header: View>: View {
                 .scrollDismissesKeyboard(.interactively)
                 .safeAreaInset(edge: .bottom) {
                     VStack(spacing: Spacing.spacing4) {
-                        SlidingButtonView(label: submitButtonText, isLoading: isSubmitting, onSlideComplete: {
-                            guard !isSubmitting else { return }
-                            onSubmit(driver.submissionMap())
-                        })
+                        SlidingButtonView(
+                            label: submitButtonText,
+                            isLoading: isSubmitting,
+                            color: submitButtonColor,
+                            onSlideComplete: {
+                                guard !isSubmitting else { return }
+                                onSubmit(driver.submissionMap())
+                            }
+                        )
                         .disabled(!driver.canSubmit())
 
                         if !driver.canSubmit() {
@@ -110,6 +119,7 @@ public extension ChecklistTemplateView where Header == AnyView {
         onGroupEvaluationFailed: @escaping (String) -> Void = { _ in },
         onDynamicOptionsUnresolved: @escaping (String) -> Void = { _ in },
         submitButtonText: String = "Submit",
+        submitButtonColor: EncoreButtonColor = .primary,
         isSubmitting: Bool = false,
         itemCallbacks: ChecklistItemCallbackProvider? = nil
     ) {
@@ -122,6 +132,7 @@ public extension ChecklistTemplateView where Header == AnyView {
             onGroupEvaluationFailed: onGroupEvaluationFailed,
             onDynamicOptionsUnresolved: onDynamicOptionsUnresolved,
             submitButtonText: submitButtonText,
+            submitButtonColor: submitButtonColor,
             isSubmitting: isSubmitting,
             itemCallbacks: itemCallbacks,
             header: {

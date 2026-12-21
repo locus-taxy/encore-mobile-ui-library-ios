@@ -40,14 +40,16 @@ public struct EncoreTimeView: View {
     public var body: some View {
         HStack(spacing: 8) {
             Text(hasValue ? timeValue : timeHint)
-                .typography(Typography.body1)
-                .foregroundColor(hasValue ? Color.encore("Text/Primary") : Color.encore("Text/Secondary"))
+                .typography(Typography.Input.value)
+                // Same input/value style and placeholder colour as LTextField (TextField 3829:37616).
+                .foregroundColor(hasValue ? Color.encore("Text/Primary") : Color.encore("Text/Disabled"))
                 .frame(maxWidth: .infinity, alignment: .leading)
 
             if hasValue, let onClear {
                 Button(action: onClear) {
                     EncoreIcon(iconName: "LCrossCircle", size: 20)
                         .foregroundColor(Color.encore("Text/Secondary"))
+                        .expandedHitArea(visualSize: 20)
                 }
                 .buttonStyle(.plain)
             }
@@ -56,8 +58,9 @@ public struct EncoreTimeView: View {
                 .foregroundColor(Color.encore("Text/Secondary"))
         }
         .padding(12)
+        .frame(minHeight: 48)
         .background(
-            RoundedRectangle(cornerRadius: 8)
+            RoundedRectangle(cornerRadius: 4)
                 .stroke(Color.encore("Input/OutlinedEnabledBorder"), lineWidth: 1)
         )
         .contentShape(Rectangle())

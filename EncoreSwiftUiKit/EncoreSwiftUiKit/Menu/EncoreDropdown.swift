@@ -32,8 +32,9 @@ public struct EncoreDropdownField: View {
     public var body: some View {
         HStack(spacing: 8) {
             Text(hasValue ? summary! : placeholder)
-                .typography(Typography.body1)
-                .foregroundColor(hasValue ? Color.encore("Text/Primary") : Color.encore("Text/Secondary"))
+                .typography(Typography.Input.value)
+                // Same input/value style and placeholder colour as LTextField (TextField 3829:37616).
+                .foregroundColor(hasValue ? Color.encore("Text/Primary") : Color.encore("Text/Disabled"))
                 .lineLimit(1)
                 .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -43,8 +44,9 @@ public struct EncoreDropdownField: View {
                 .animation(.easeInOut(duration: 0.15), value: isOpen)
         }
         .padding(12)
+        .frame(minHeight: 48)
         .background(
-            RoundedRectangle(cornerRadius: 8)
+            RoundedRectangle(cornerRadius: 4)
                 .stroke(Color.encore("Input/OutlinedEnabledBorder"), lineWidth: 1)
         )
         .contentShape(Rectangle())

@@ -38,9 +38,11 @@ public struct EncoreIconButton: View {
             EncoreIcon(iconName: iconName, size: 24)
                 .foregroundColor(iconColor)
                 .padding(innerPadding)
+                // The whole 48pt frame is the tap target, not just the padded glyph.
+                .frame(width: 48, height: 48)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .frame(width: 48, height: 48)
     }
 
     private var iconColor: Color {
