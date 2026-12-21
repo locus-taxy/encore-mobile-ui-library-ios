@@ -20,15 +20,20 @@ public struct PODValidationView: View {
                 .padding(.horizontal)
 
             HStack(spacing: 16) {
-                Button("Retry") {
+                EncoreButton(
+                    label: String(localized: "Retry", bundle: BundleToken.bundle),
+                    endIconName: nil,
+                    variant: .outlined
+                ) {
                     action.retry()
                 }
-                .buttonStyle(.bordered)
 
-                Button("Continue Anyway") {
+                EncoreButton(
+                    label: String(localized: "Continue Anyway", bundle: BundleToken.bundle),
+                    endIconName: nil
+                ) {
                     action.continueAnyway()
                 }
-                .buttonStyle(.borderedProminent)
             }
         }
         .padding()

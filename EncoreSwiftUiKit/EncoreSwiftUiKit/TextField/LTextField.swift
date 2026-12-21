@@ -111,6 +111,7 @@ public struct LTextField: View {
                 Text(" *")
             }
         }
+        // Figma input/label: Inter 12/12, 0.15 tracking (TextField 3829:37616).
         .typography(Typography.Input.label)
         .foregroundColor(labelColor)
     }
@@ -208,6 +209,8 @@ public struct LTextField: View {
                             .resizable()
                             .frame(width: 24, height: 24)
                             .foregroundColor(Color.encore("Action/Active"))
+                            // 44pt tap target; layout stays 24pt so the field keeps its 48pt height.
+                            .expandedHitArea(visualSize: 24)
                     }
                     .buttonStyle(.plain)
                 }
@@ -226,8 +229,9 @@ public struct LTextField: View {
                 .aspectRatio(contentMode: .fit)
                 .frame(width: 24, height: 24)
                 .foregroundColor(Color.encore("Action/Active"))
-                .frame(width: 48, height: 48)
-                .contentShape(Rectangle())
+                // 48pt tap target; layout stays 24pt so the password field keeps its 48pt height
+                // (a 48pt layout slot inside the 12pt vertical padding made the box overflow).
+                .expandedHitArea(visualSize: 24, minSide: 48)
         }
         .buttonStyle(.plain)
         .disabled(isDisabled)
@@ -413,7 +417,8 @@ public struct LTextField: View {
         case .error: return Color.encore("Error/Main")
         case .validating: return Color.encore("Primary/Main")
         case .normal:
-            return isFocused ? Color.encore("Primary/Main") : Color.encore("Text/Secondary")
+            // The label stays Text/Secondary on focus — only the border turns Primary/Main.
+            return Color.encore("Text/Secondary")
         }
     }
 

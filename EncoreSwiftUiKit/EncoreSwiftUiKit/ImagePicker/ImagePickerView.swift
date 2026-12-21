@@ -143,6 +143,8 @@ public struct ImagePickerView: View {
                         .foregroundColor(.white)
                 }
                 .frame(width: 26, height: 26)
+                // 44pt tap target around the same 26pt circle; position unchanged.
+                .expandedHitArea(visualSize: 26)
             }
             .buttonStyle(.plain)
             .offset(x: 6, y: -6)

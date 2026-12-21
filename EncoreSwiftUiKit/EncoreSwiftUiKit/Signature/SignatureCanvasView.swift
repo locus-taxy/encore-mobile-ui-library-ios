@@ -170,23 +170,38 @@ struct SignatureDrawingCanvas: View {
                 )
                 .padding()
 
+                // Library buttons: 48pt hit areas, and Save's disabled look is the DS
+                // Action/DisabledBackground + Action/Disabled at a 4pt radius.
                 HStack(spacing: 16) {
-                    Button("Clear") {
+                    EncoreButton(
+                        label: String(localized: "Clear", bundle: BundleToken.bundle),
+                        endIconName: nil,
+                        color: .error,
+                        variant: .text
+                    ) {
                         lines = []
                         currentLine = []
                     }
-                    .foregroundColor(.red)
+                    .fixedSize(horizontal: true, vertical: false)
 
                     Spacer()
 
-                    Button("Cancel") {
+                    EncoreButton(
+                        label: String(localized: "Cancel", bundle: BundleToken.bundle),
+                        endIconName: nil,
+                        variant: .text
+                    ) {
                         onDismiss()
                     }
+                    .fixedSize(horizontal: true, vertical: false)
 
-                    Button("Save") {
+                    EncoreButton(
+                        label: String(localized: "Save", bundle: BundleToken.bundle),
+                        endIconName: nil
+                    ) {
                         saveSignature()
                     }
-                    .buttonStyle(.borderedProminent)
+                    .fixedSize(horizontal: true, vertical: false)
                     .disabled(lines.isEmpty)
                 }
                 .padding()

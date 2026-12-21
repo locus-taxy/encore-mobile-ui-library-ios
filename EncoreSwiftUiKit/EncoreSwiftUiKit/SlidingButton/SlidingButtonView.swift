@@ -7,18 +7,24 @@ public struct SlidingButtonView: View {
 
     private let label: String
     private let isLoading: Bool
+    private let color: EncoreButtonColor
     private let onSlideComplete: () -> Void
 
     @State private var thumbOffset: CGFloat = 0
     @State private var isDragging: Bool = false
 
+    /// - Parameter color: Colour theme of the track and thumb icon. Use `.error` when the slide
+    ///   confirms a failure (mark failed, undelivered); everything else stays `.primary`.
+    ///   Disabled and loading look the same for every colour.
     public init(
         label: String,
         isLoading: Bool = false,
+        color: EncoreButtonColor = .primary,
         onSlideComplete: @escaping () -> Void
     ) {
         self.label = label
         self.isLoading = isLoading
+        self.color = color
         self.onSlideComplete = onSlideComplete
     }
 
@@ -58,7 +64,7 @@ public struct SlidingButtonView: View {
         .frame(height: Spacing.spacing48)
         .padding(Spacing.spacing4)
         .background(backgroundColor)
-        .cornerRadius(Spacing.spacing8)
+        .cornerRadius(Spacing.spacing4)
         // Loading removes the thumb mid-drag without onEnded, so reset the drag here.
         .onChange(of: isLoading) { _, loading in
             guard loading else { return }
@@ -71,7 +77,7 @@ public struct SlidingButtonView: View {
         let iconName = progress >= 0.8 ? "LCheck" : "LKeyboardDoubleArrowRight"
         return ZStack {
             EncoreIcon(iconName: iconName, size: Spacing.spacing20)
-                .foregroundColor(isEnabled ? Color.encore("Primary/Main") : Color.encore("Text/Disabled"))
+                .foregroundColor(isEnabled ? mainColor : Color.encore("Text/Disabled"))
         }
         .frame(width: Spacing.spacing40, height: Spacing.spacing40)
         .background(Color.encore("Background/Default"))
@@ -103,7 +109,15 @@ public struct SlidingButtonView: View {
         if isLoading || !isEnabled {
             return Color.encore("Action/DisabledBackground")
         }
-        return Color.encore("Primary/Main")
+        return mainColor
+    }
+
+    private var mainColor: Color {
+        switch color {
+        case .primary: return Color.encore("Primary/Main")
+        case .error: return Color.encore("Error/Main")
+        case .success: return Color.encore("Success/Main")
+        }
     }
 
     private var labelColor: Color {
@@ -113,7 +127,11 @@ public struct SlidingButtonView: View {
             // "disabled" read while staying legible.
             return Color.encore("Text/Secondary")
         }
-        return Color.encore("Primary/ContrastText")
+        switch color {
+        case .primary: return Color.encore("Primary/ContrastText")
+        case .error: return Color.encore("Error/ContrastText")
+        case .success: return Color.encore("Success/ContrastText")
+        }
     }
 }
 
