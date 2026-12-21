@@ -108,10 +108,10 @@ public struct SlidingButtonView: View {
 
     private var labelColor: Color {
         if !isEnabled {
-            // Text/Disabled (#C2C2C2) on the disabled track (Action/DisabledBackground
-            // #E0E0E0) is ~1.3:1 — the label vanishes. Text/Secondary keeps the muted
-            // "disabled" read while staying legible.
-            return Color.encore("Text/Secondary")
+            // DP-11627 — Figma's disabled-action pattern (3355:27144): Text/Disabled (#C2C2C2)
+            // on Action/DisabledBackground (#E0E0E0), as Android draws it. The reason the action
+            // is disabled is carried by the caption under the button, not by this label.
+            return Color.encore("Text/Disabled")
         }
         return Color.encore("Primary/ContrastText")
     }
