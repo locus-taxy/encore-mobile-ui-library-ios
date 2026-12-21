@@ -46,6 +46,8 @@ All components are in `EncoreSwiftUiKit/EncoreSwiftUiKit/`:
 | URL | `Url/UrlView.swift` | `UrlView` |
 | Text field | `TextField/TextFieldView.swift` | `TextFieldView` |
 | Checklist | `Checklist/ChecklistView.swift` | `ChecklistView` |
+| Divider | `Divider/EncoreDivider.swift` | `EncoreDivider` |
+| Theme | `Common/Elevation.swift`, `Common/Backdrop.swift` | `.encoreElevation(.e1/.e2)`, `EncoreBackdrop.scrim` |
 
 ### Checklist Item Types
 

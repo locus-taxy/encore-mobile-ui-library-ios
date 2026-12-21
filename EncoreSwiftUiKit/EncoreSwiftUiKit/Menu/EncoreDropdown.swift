@@ -191,7 +191,7 @@ public struct EncoreDropdownModifier: ViewModifier {
             RoundedRectangle(cornerRadius: 8)
                 .stroke(Color.encore("Divider"), lineWidth: 1)
         )
-        .shadow(color: Color.black.opacity(0.16), radius: 8, x: 0, y: 2)
+        .encoreElevation(.e2)
     }
 
     private var divider: some View {
