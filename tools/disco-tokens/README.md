@@ -16,7 +16,9 @@ This folder is identical in `encore-mobile-ui-library-android` and
 `encore-mobile-ui-library-ios`. Change both in the same pair of PRs, on the same branch name.
 `--check` enforces it: after checking this kit's generated colours it compares the folder with the
 other kit's copy on GitHub (through `gh`), on the branch of the same name if there is one, else
-master, and fails on any difference. With `gh` not signed in it says the comparison was skipped.
+master, and fails on any difference. When the other kit cannot be read (`gh` not signed in, a
+network error, GitHub briefly failing) it says the comparison was skipped rather than reporting drift;
+only a file GitHub says is not there counts as missing.
 `--pair <other kit checkout>` compares with a local checkout instead; `--no-pair` skips it.
 
 ## Commands (from the repo root)

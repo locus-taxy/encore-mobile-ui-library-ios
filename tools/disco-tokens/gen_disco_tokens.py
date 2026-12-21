@@ -41,6 +41,7 @@ import math
 import re
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -468,10 +469,25 @@ def _git(*args):
     return r.stdout.strip() if r.returncode == 0 else ""
 
 
+class ReadFailed(Exception):
+    """GitHub did not answer with the file or with a 404: the file's presence is unknown."""
+
+
 def _gh_file(repo, ref, name):
-    r = subprocess.run(["gh", "api", "-H", "Accept: application/vnd.github.raw",
-                        f"repos/{repo}/contents/tools/disco-tokens/{name}?ref={ref}"], capture_output=True)
-    return r.stdout if r.returncode == 0 else None
+    """The file's bytes, or None when GitHub says it is not there (404). Anything else (network,
+    rate limit, a 5xx just after a push) is retried once, then raises ReadFailed: it says nothing
+    about drift, so it must not be reported as a missing file."""
+    for attempt in (1, 2):
+        r = subprocess.run(["gh", "api", "-H", "Accept: application/vnd.github.raw",
+                            f"repos/{repo}/contents/tools/disco-tokens/{name}?ref={ref}"], capture_output=True)
+        if r.returncode == 0:
+            return r.stdout
+        err = r.stderr.decode(errors="replace").strip()
+        if "HTTP 404" in err:
+            return None
+        if attempt == 1:
+            time.sleep(3)
+    raise ReadFailed(f"{name}: {err.splitlines()[-1] if err else 'gh exited ' + str(r.returncode)}")
 
 
 def check_pair(where):
@@ -492,10 +508,20 @@ def check_pair(where):
             print(f"pair check skipped: gh is not signed in, so {KIT_REPOS[other]} could not be read")
             return False
         repo, branch = KIT_REPOS[other], _git("rev-parse", "--abbrev-ref", "HEAD")
-        ref = branch if branch and branch != "HEAD" and subprocess.run(
-            ["gh", "api", f"repos/{repo}/branches/{branch}"], capture_output=True).returncode == 0 else "master"
+        ref = "master"
+        if branch and branch != "HEAD":
+            r = subprocess.run(["gh", "api", f"repos/{repo}/branches/{branch}"], capture_output=True)
+            if r.returncode == 0:
+                ref = branch
+            elif "HTTP 404" not in r.stderr.decode(errors="replace"):
+                print(f"pair check skipped: could not tell whether {repo} has branch {branch}; run --check again")
+                return False
         label = f"{repo}@{ref}"
-        theirs = {n: _gh_file(repo, ref, n) for n in SHARED}
+        try:
+            theirs = {n: _gh_file(repo, ref, n) for n in SHARED}
+        except ReadFailed as e:
+            print(f"pair check skipped: could not read {label} ({e}); run --check again")
+            return False
     differ = [n for n in SHARED if theirs[n] != (HERE / n).read_bytes()]
     for n in differ:
         print(f"differs from {label}: tools/disco-tokens/{n}" + ("  (missing there)" if theirs[n] is None else ""))
