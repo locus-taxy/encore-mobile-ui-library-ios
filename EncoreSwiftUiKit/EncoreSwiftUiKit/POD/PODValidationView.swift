@@ -16,6 +16,7 @@ public struct PODValidationView: View {
                 .foregroundColor(.orange)
 
             Text(errorMessage)
+                .typography(Typography.body1)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal)
 

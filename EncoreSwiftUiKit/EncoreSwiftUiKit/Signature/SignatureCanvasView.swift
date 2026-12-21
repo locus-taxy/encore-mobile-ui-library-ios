@@ -122,7 +122,7 @@ struct SignatureDrawingCanvas: View {
         NavigationView {
             VStack(spacing: 0) {
                 Text("Sign Here", bundle: BundleToken.bundle)
-                    .font(.headline)
+                    .typography(Typography.h6)
                     .padding(.top, 16)
 
                 // Drawing area

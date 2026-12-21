@@ -41,4 +41,17 @@ final class TypographyTests: XCTestCase {
         ]
         XCTAssertEqual(styles.count, 28)
     }
+
+    // MARK: - UIFont.inter
+
+    /// Every face resolves to the bundled Inter file, not the system fallback. The PostScript names
+    /// carry an "18pt" suffix, so a plain `UIFont(name: "Inter-SemiBold")` silently misses.
+    func testUIFontInterResolvesEveryBundledFace() {
+        let faces: [InterFace] = [.regular, .medium, .mediumItalic, .semiBold]
+        for face in faces {
+            let font = UIFont.inter(face, size: 16)
+            XCTAssertEqual(font.fontName, "Inter18pt-\(face.rawValue)")
+            XCTAssertEqual(font.pointSize, 16)
+        }
+    }
 }

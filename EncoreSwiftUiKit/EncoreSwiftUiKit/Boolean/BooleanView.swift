@@ -25,7 +25,7 @@ public struct BooleanView: View {
         )) {
             if let title = title {
                 Text(title)
-                    .font(.system(size: ChecklistItemConstants.titleFontSize, weight: .medium))
+                    .typography(Typography.label1)
                     .foregroundColor(.primary)
             }
         }

@@ -11,7 +11,7 @@ final class CaptionProcessor: ImageProcessor {
         guard config.captionEnabled else { return .success(image, metadata) }
 
         let fontSize = max(10.0, 48.0 * (image.size.height / 2400.0))
-        let font = UIFont.boldSystemFont(ofSize: fontSize)
+        let font = UIFont.inter(.semiBold, size: fontSize)
 
         let df = DateFormatter()
         df.dateFormat = "hh:mm a zzz, dd-MMM-yyyy"

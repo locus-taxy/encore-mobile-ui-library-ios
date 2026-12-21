@@ -134,7 +134,7 @@ public extension ChecklistView {
             header: {
                 AnyView(
                     Text(headerText)
-                        .font(.system(size: 20, weight: .bold))
+                        .typography(Typography.h5)
                         .padding(16)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 )
