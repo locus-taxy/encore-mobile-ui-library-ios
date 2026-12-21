@@ -216,10 +216,11 @@ All semantic states have `contrast_text: #FFFFFF`.
 |-------|-----|-------|
 | `divider` | `#C2C2C2` | Divider lines |
 | `elevation/outlined` | `#C2C2C2` | Outlined elevation |
+| `elevation/shadow` | `#111318` at 16% | E1 and E2 drop shadow |
 | `avatar/fill` | `#A3A3A3` | Avatar background |
 | `snackbar/fill` | `#323232` | Snackbar background |
 | `tooltip/fill` | `#323232` | Tooltip background |
-| `backdrop/fill` | `#000000` | Backdrop overlay |
+| `backdrop/fill` | `#000000` | Backdrop overlay; drawn at 50% through `EncoreBackdrop.scrim` |
 | `app_bar/default_fill` | `#E0E0E0` | App bar |
 | `rating/enabled_border` | `#8F8F8F` | Star border |
 | `rating/active_fill` | `#F6BC2E` | Active star fill |
@@ -374,3 +375,27 @@ All semantic states have `contrast_text: #FFFFFF`.
 | `Spacing.spacing96` | 96 |
 
 > `Spacing` is declared `internal` — components use it directly; consumers should not reference it. Use the values above as a reference for understanding component layout.
+
+---
+
+## Elevation
+
+Source: `EncoreSwiftUiKit/EncoreSwiftUiKit/Common/Elevation.swift`. Use `.encoreElevation(.e1)` or `.encoreElevation(.e2)` instead of a hand-written `.shadow`. SwiftUI's shadow radius is half Figma's blur.
+
+| Token | Figma | Blur | SwiftUI radius | Offset | Usage |
+|-------|-------|------|----------------|--------|-------|
+| `.e1` | `elevation/E1` | 4 | 2 | 0, 0 | Tab bar, footers, bottom action bars |
+| `.e2` | `elevation/E2` | 8 | 4 | 0, 4 | Menus and surfaces that float over content |
+
+---
+
+## Backdrop
+
+Source: `Common/Backdrop.swift`. `EncoreBackdrop.scrim` is `Backdrop/Fill` at 50% (#00000080), behind every bottom sheet and dialog.
+
+---
+
+## Divider
+
+Source: `Divider/EncoreDivider.swift`. `EncoreDivider()` is the one divider: a 1pt seam in `Background/ColumnHeading` (#F5F5F5) between white rows. Use it instead of `Divider()`, which draws the system separator grey. The `Divider` colour (#C2C2C2) stays for borders.
+
