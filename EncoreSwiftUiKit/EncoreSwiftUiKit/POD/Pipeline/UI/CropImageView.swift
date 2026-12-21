@@ -262,6 +262,7 @@ struct CropImageView: View {
         HStack {
             Button(action: onCancel) {
                 Text("Cancel", bundle: BundleToken.bundle)
+                    .typography(Typography.Button.large)
                     .foregroundColor(.white)
                     .padding(.vertical, 12)
                     .padding(.horizontal, 16)
@@ -284,7 +285,7 @@ struct CropImageView: View {
 
             Button(action: confirm) {
                 Text("Confirm", bundle: BundleToken.bundle)
-                    .fontWeight(.semibold)
+                    .typography(Typography.Button.large)
                     .foregroundColor(.white)
                     .padding(.vertical, 12)
                     .padding(.horizontal, 16)

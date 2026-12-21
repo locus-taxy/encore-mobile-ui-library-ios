@@ -14,7 +14,7 @@ public struct RequiredIndicator: View {
     public var body: some View {
         if isVisible {
             Text(requiredText)
-                .font(.system(size: ChecklistItemConstants.requiredTextFontSize))
+                .typography(Typography.body1)
                 .foregroundColor(.red)
                 .lineSpacing(ChecklistItemConstants.requiredTextLineHeight - ChecklistItemConstants.requiredTextFontSize)
         }

@@ -1,5 +1,6 @@
 import CoreText
 import SwiftUI
+import UIKit
 
 public struct TypographyStyle {
     public let font: Font
@@ -35,6 +36,34 @@ private let _registerInterFonts: Void = {
 private func inter(_ psName: String, size: CGFloat) -> Font {
     _ = _registerInterFonts
     return Font.custom("Inter18pt-\(psName)", size: size)
+}
+
+/// The Inter faces bundled with the kit. There is no Light or Bold cut: ask for `.semiBold`
+/// where a design says Bold.
+public enum InterFace: String {
+    case regular = "Regular"
+    case medium = "Medium"
+    case mediumItalic = "MediumItalic"
+    case semiBold = "SemiBold"
+
+    fileprivate var systemWeight: UIFont.Weight {
+        switch self {
+        case .regular: return .regular
+        case .medium, .mediumItalic: return .medium
+        case .semiBold: return .semibold
+        }
+    }
+}
+
+public extension UIFont {
+    /// Inter as a `UIFont`, for UIKit surfaces `Typography` can't reach: bar appearances, text
+    /// drawn with Core Graphics, DivKit. Registers the bundled faces on first use, and falls back
+    /// to the system face of the same weight if the font is missing.
+    static func inter(_ face: InterFace, size: CGFloat) -> UIFont {
+        _ = _registerInterFonts
+        return UIFont(name: "Inter18pt-\(face.rawValue)", size: size)
+            ?? .systemFont(ofSize: size, weight: face.systemWeight)
+    }
 }
 
 public enum Typography {
