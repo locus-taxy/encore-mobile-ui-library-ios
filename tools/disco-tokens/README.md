@@ -12,14 +12,19 @@ hand-tuned: change the source or `mapping.json`, then regenerate.
 | `mapping.json` | Which value each kit colour takes, in three sections: `semantic` (kit roles such as `Primary/Main` mapped to disco-ui roles), `palette` (the kit's ramps: `Purple/500`, `Grey/200`, …) and `follows` (every other kit role, tied to a ramp step or a disco-ui status token). Each entry names one source: `token` (disco-ui), `tw` (a Tailwind step), `oklch` (a generated value) or `kit` (another mapped colour), plus an optional `alpha`. White, Black and Brand keep their values. |
 | `gen_disco_tokens.py` | The generator. Standard library only. |
 
-The script and `mapping.json` are identical in `encore-mobile-ui-library-android` and
-`encore-mobile-ui-library-ios`. Change both in the same pair of PRs.
+This folder is identical in `encore-mobile-ui-library-android` and
+`encore-mobile-ui-library-ios`. Change both in the same pair of PRs, on the same branch name.
+`--check` enforces it: after checking this kit's generated colours it compares the folder with the
+other kit's copy on GitHub (through `gh`), on the branch of the same name if there is one, else
+master, and fails on any difference. With `gh` not signed in it says the comparison was skipped.
+`--pair <other kit checkout>` compares with a local checkout instead; `--no-pair` skips it.
 
 ## Commands (from the repo root)
 
 ```bash
 python3 -I tools/disco-tokens/gen_disco_tokens.py                          # regenerate
-python3 -I tools/disco-tokens/gen_disco_tokens.py --check                  # exit 1 if stale
+python3 -I tools/disco-tokens/gen_disco_tokens.py --check                  # exit 1 if stale or the kits differ
+python3 -I tools/disco-tokens/gen_disco_tokens.py --pair ../encore-mobile-ui-library-ios   # compare with a local checkout
 python3 -I tools/disco-tokens/gen_disco_tokens.py --update-from ../disco-ui  # take disco-ui's current tokens
 python3 -I tools/disco-tokens/gen_disco_tokens.py --update-tailwind-from ../disco-ui/node_modules/tailwindcss/theme.css
 ```

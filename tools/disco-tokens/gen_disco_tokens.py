@@ -11,7 +11,12 @@ encore-mobile-ui-library-ios; keep them identical.
 
 Usage, from the repo root:
     python3 -I tools/disco-tokens/gen_disco_tokens.py            # regenerate
-    python3 -I tools/disco-tokens/gen_disco_tokens.py --check    # exit 1 if anything is stale
+    python3 -I tools/disco-tokens/gen_disco_tokens.py --check    # exit 1 if anything is stale,
+        # or if this folder differs from the other kit's copy (see --pair below)
+    python3 -I tools/disco-tokens/gen_disco_tokens.py --pair ../encore-mobile-ui-library-ios
+        # compare this folder with the other kit's: a local checkout, or "github" (the default with
+        # --check) to read it from GitHub with gh, on this branch's name if the other repo has it,
+        # else master
     python3 -I tools/disco-tokens/gen_disco_tokens.py --update-from ../disco-ui
         # copy tokens.css from a disco-ui checkout (its current commit), then regenerate
     python3 -I tools/disco-tokens/gen_disco_tokens.py --update-tailwind-from <tailwindcss/theme.css>
@@ -48,6 +53,10 @@ SOURCES = ("token", "tw", "oklch", "kit")
 SECTIONS = ("semantic", "palette", "follows")
 SOURCE = HERE / "SOURCE"
 DISCO_PATH = "packages/disco-ui/src/styles/tokens.css"
+# Files that must be byte-identical in both kits. Generated colour files are per kit and are not listed.
+SHARED = ("README.md", "SOURCE", "gen_disco_tokens.py", "mapping.json", "tailwind-colors.css", "tokens.css")
+KIT_REPOS = {"android": "locus-taxy/encore-mobile-ui-library-android",
+             "ios": "locus-taxy/encore-mobile-ui-library-ios"}
 
 A_RES = ROOT / "AndroidUIKit/app/src/main/res/values"
 A_DISCO_XML = A_RES / "colors_disco.xml"
@@ -454,13 +463,62 @@ def update_from(disco_root):
     print(f"copied tokens.css from disco-ui {sha}")
 
 
+def _git(*args):
+    r = subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, text=True)
+    return r.stdout.strip() if r.returncode == 0 else ""
+
+
+def _gh_file(repo, ref, name):
+    r = subprocess.run(["gh", "api", "-H", "Accept: application/vnd.github.raw",
+                        f"repos/{repo}/contents/tools/disco-tokens/{name}?ref={ref}"], capture_output=True)
+    return r.stdout if r.returncode == 0 else None
+
+
+def check_pair(where):
+    """Exit 1 if this kit's tools/disco-tokens differs from the other kit's.
+
+    `where` is a checkout of the other kit, or "github" to read the other kit's copy with gh: from the
+    branch with this checkout's branch name if the other repo has one (a change lands as a pair of
+    PRs on one branch name), else from master. Returns False when the comparison could not run."""
+    other = "ios" if platform() == "android" else "android"
+    if where != "github":
+        folder = Path(where).resolve() / "tools/disco-tokens"
+        if not folder.is_dir():
+            sys.exit(f"{where} is not a checkout of {KIT_REPOS[other]}: no tools/disco-tokens")
+        label = str(folder)
+        theirs = {n: (folder / n).read_bytes() if (folder / n).exists() else None for n in SHARED}
+    else:
+        if subprocess.run(["gh", "auth", "status"], capture_output=True).returncode != 0:
+            print(f"pair check skipped: gh is not signed in, so {KIT_REPOS[other]} could not be read")
+            return False
+        repo, branch = KIT_REPOS[other], _git("rev-parse", "--abbrev-ref", "HEAD")
+        ref = branch if branch and branch != "HEAD" and subprocess.run(
+            ["gh", "api", f"repos/{repo}/branches/{branch}"], capture_output=True).returncode == 0 else "master"
+        label = f"{repo}@{ref}"
+        theirs = {n: _gh_file(repo, ref, n) for n in SHARED}
+    differ = [n for n in SHARED if theirs[n] != (HERE / n).read_bytes()]
+    for n in differ:
+        print(f"differs from {label}: tools/disco-tokens/{n}" + ("  (missing there)" if theirs[n] is None else ""))
+    if differ:
+        sys.exit("tools/disco-tokens must be identical in both kits: copy the change to the other kit "
+                 "and land the two PRs together")
+    print(f"tools/disco-tokens matches {label}")
+    return True
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--check", action="store_true", help="exit 1 if a generated file is out of date")
     ap.add_argument("--update-from", metavar="DISCO_UI_CHECKOUT")
     ap.add_argument("--update-tailwind-from", metavar="TAILWIND_THEME_CSS")
+    ap.add_argument("--pair", metavar="OTHER_KIT", help='compare tools/disco-tokens with the other kit: '
+                    'a checkout path, or "github" (the default with --check)')
+    ap.add_argument("--no-pair", action="store_true", help="with --check: skip the comparison with the other kit")
     args = ap.parse_args()
     self_check()
+    if args.pair and not args.check:
+        check_pair(args.pair)
+        return
     if args.update_from:
         update_from(args.update_from)
     if args.update_tailwind_from:
@@ -484,6 +542,8 @@ def main():
         if stale:
             sys.exit("generated disco-ui colours are out of date: run tools/disco-tokens/gen_disco_tokens.py")
         print("disco-ui colours are up to date")
+        if not args.no_pair:
+            check_pair(args.pair or "github")
     else:
         for p in stale:
             p.parent.mkdir(parents=True, exist_ok=True)
