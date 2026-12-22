@@ -60,7 +60,7 @@ struct V2Button: View {
             .background(fill)
             .clipShape(RoundedRectangle(cornerRadius: V2Metrics.footerRadius))
             .overlay(RoundedRectangle(cornerRadius: V2Metrics.footerRadius)
-                .stroke(role == .outlined ? HFColor.primary.opacity(0.5) : .clear, lineWidth: 1))
+                .stroke(role == .outlined ? HFColor.primary : .clear, lineWidth: 1))
             .frame(height: V2Metrics.touchTarget)
             .contentShape(Rectangle())
         }

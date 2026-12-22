@@ -207,7 +207,8 @@ public struct V2Flow: View {
                                  onCall: { callRcmp() },
                                  onMarkFailed: { finishNudge() },
                                  onContinue: { continueNudge() },
-                                 verb: rcmpNudge?.action?.verb ?? "failed")
+                                 verb: rcmpNudge?.action?.verb ?? "failed",
+                                 callOptional: rcmpNudge?.action.map { !$0.callRequired } ?? false)
             }
         }
         .overlay {
@@ -828,7 +829,9 @@ public struct V2Flow: View {
         guard let nudge = rcmpNudge else { return }
         let t = nudge.target
         // Support said continue: the reason stays on the task and shows once it's delivered.
-        if let r = nudge.reason { engine.setRemark(t.stop, t.task, V2RcmpNudge.continuedRemark(r)) }
+        if let r = nudge.reason {
+            engine.setRemark(t.stop, t.task, V2RcmpNudge.continuedRemark(r, called: nudge.phase == .returned))
+        }
         V2Motion.txSurface {
             rcmpNudge = nil
             switch nudge.context {
@@ -850,7 +853,7 @@ public struct V2Flow: View {
     private func applyDemo() {
         switch demo {
         // DP-9877 — Priya Sharma's delivery (stop 2, task 21) in progress; then the RCMP surface.
-        case "rcmp-task", "rcmp-task-checklist", "rcmp-exc-checklist", "rcmp-sheet", "rcmp-returned", "rcmp-checklist", "rcmp-scan", "rcmp-scan-sheet", "rcmp-scan-returned", "rcmp-scanorder-sheet", "rcmp-scanorder-returned", "rcmp-continue", "rcmp-failed", "rcmp-delivered", "rcmp-delivered-exception", "rcmp-scanorder-failed", "rcmp-scanorder-failed-action", "rcmp-scanorder-complete", "rcmp-scanorder-delivered":
+        case "rcmp-task", "rcmp-task-checklist", "rcmp-exc-checklist", "rcmp-sheet", "rcmp-returned", "rcmp-checklist", "rcmp-scan", "rcmp-scan-sheet", "rcmp-scan-returned", "rcmp-scanorder-sheet", "rcmp-scanorder-returned", "rcmp-continue", "rcmp-failed", "rcmp-delivered", "rcmp-delivered-exception", "rcmp-delivered-nocall", "rcmp-delivered-exception-nocall", "rcmp-scanorder-failed", "rcmp-scanorder-failed-action", "rcmp-scanorder-complete", "rcmp-scanorder-delivered":
             engine.clockIn(); engine.startTrip()
             engine.startWork(1); engine.markArrival(1); engine.startAllTasks(1); engine.completeAllTasks(1)
             engine.startWork(2); engine.markArrival(2); engine.startTask(2, 21)
@@ -899,12 +902,15 @@ public struct V2Flow: View {
                 rcmpNudge = V2RcmpNudge(target: t, phase: .returned, context: .scanOrder)
                 if demo == "rcmp-scanorder-complete" { continueNudge() } else { finishNudge() }
             // Delivered after support said continue: Completed, the reason and the HU exception stay.
-            case "rcmp-delivered", "rcmp-delivered-exception", "rcmp-scanorder-delivered":
-                // Flow 2: reason only. Flow 5: reason + HU exception. Flow 7: HU exception only.
-                let n = demo == "rcmp-delivered" ? 0 : 1
+            case "rcmp-delivered", "rcmp-delivered-exception", "rcmp-scanorder-delivered",
+                 "rcmp-delivered-nocall", "rcmp-delivered-exception-nocall":
+                // Flow 2: reason only. Flow 5: reason + HU exception. Scan first: HU exception only.
+                // -nocall: Service failed continued from sheet 1 without calling (DP-12080).
+                let n = demo.hasPrefix("rcmp-delivered-exception") || demo == "rcmp-scanorder-delivered" ? 1 : 0
                 engine.setRemark(2, 21, V2RcmpNudge.continuedRemark(
-                    demo == "rcmp-scanorder-delivered" ? nil : V2FailAction.serviceFailed.label, exceptions: n))
-                if demo != "rcmp-delivered" { engine.setHUException(2, 21, unit: 0, "Damaged") }
+                    demo == "rcmp-scanorder-delivered" ? nil : V2FailAction.serviceFailed.label, exceptions: n,
+                    called: demo == "rcmp-delivered-exception-nocall" || !demo.hasSuffix("-nocall")))
+                if n > 0 { engine.setHUException(2, 21, unit: 0, "Damaged") }
                 engine.completeTasks(2, [21])
             default: break
             }

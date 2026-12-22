@@ -20,9 +20,9 @@ enum V2Rcmp {
     static var isConfigured: Bool { contactPhone != nil }
     /// IKEA process (2 Dec): fail action → compulsory call → support says fail → failure checklist.
     static var callFirst: Bool { V2Variant.isOn(.rcmpNudge) && isConfigured }
-    /// IKEA's ask (4 Dec): failure checklist → call → fail straight away, or continue.
-    /// Design proposed (default): call → failure checklist only when support says fail.
-    static let checklistFirst = ProcessInfo.processInfo.environment["POC_ORDER"] == "checklist"
+    /// Checklist first (IKEA, 4 Dec), the default: failure checklist → call sheet → fail straight away, or continue.
+    /// `POC_ORDER=call` shows the discarded call first order (2 Dec).
+    static let checklistFirst = ProcessInfo.processInfo.environment["POC_ORDER"] != "call"
 }
 
 // MARK: Option 1 — banner on the failure checklist
@@ -123,6 +123,8 @@ struct V2RcmpNudgeSheet: View {
     var onContinue: () -> Void = {}
     /// DP-10784: the sheets name the action tapped, "failed" or "refused" (Himadri's flows 2–7).
     var verb: String = "failed"
+    /// DP-12080: Service failed can skip the call, so sheet 1 already offers both outcomes.
+    var callOptional: Bool = false
 
     private var failLabel: String {
         if context == .scan { return "Raise an exception" }
@@ -131,8 +133,16 @@ struct V2RcmpNudgeSheet: View {
 
     var body: some View {
         switch (phase, context) {
+        case (.prompt, .task) where callOptional:
+            // DP-12080: both outcomes are valid and carry equal weight; the call is tertiary.
+            sheet(title: "Mark the order as \(verb)?",
+                  description: "Continue the delivery, or mark it \(verb). Call support first if you're unsure.") {
+                V2Button(label: continueLabel, role: .outlined, action: onContinue)
+                V2Button(label: failLabel, role: .outlined, action: onMarkFailed)
+                V2Button(label: "Call support", role: .text, action: onCall)
+            }
         case (.prompt, .task), (.prompt, .scanOrder):
-            // The call is compulsory: no way to fail from here. Failing is offered only on sheet 2.
+            // The call is compulsory (Service refused, HU exception): failing is offered only on sheet 2.
             sheet(title: "Mark the order as \(verb)?",
                   description: "Call support to mark the order as \(verb)") {
                 V2Button(label: "Call support", action: onCall)
@@ -146,9 +156,10 @@ struct V2RcmpNudgeSheet: View {
         case (.returned, _):
             sheet(title: "Spoke to support?",
                   description: returnedDescription) {
-                V2Button(label: "Call support again", role: .outlined, action: onCall)
-                V2Button(label: continueLabel, action: onContinue)
-                V2Button(label: failLabel, role: .text, action: onMarkFailed)
+                // DP-12080: equal weight, the labels carry the difference. Call again drops to tertiary.
+                V2Button(label: continueLabel, role: .outlined, action: onContinue)
+                V2Button(label: failLabel, role: .outlined, action: onMarkFailed)
+                V2Button(label: "Call support again", role: .text, action: onCall)
             }
         }
     }
@@ -253,10 +264,11 @@ struct V2RcmpNudge: Equatable {
     static let checklistRemark = "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor."
     static let placeholderReason = "[Reason] Lorem ipsum dolor sit amet, adipiscing elit. Sed do eiusmod tempor."
     /// Himadri's flows 2, 5, 7, 9: the action and any HU exceptions, then the rider's choice after the call.
-    static func continuedRemark(_ action: String?, exceptions: Int = 0) -> String {
+    static func continuedRemark(_ action: String?, exceptions: Int = 0, called: Bool = true) -> String {
         let head = [action, exceptions > 0 ? "HU exception (\(exceptions))" : nil].compactMap { $0 }
         // DP-9789 slot: one paragraph, items end with a full stop, cut between items at 2 lines.
-        return (head + ["Continued delivery after the call"]).map { $0 + "." }.joined(separator: " ")
+        // DP-12080: Service failed can continue from sheet 1 without a call.
+        return (head + [called ? "Continued delivery after the call" : "Continued delivery"]).map { $0 + "." }.joined(separator: " ")
     }
     let target: V2RcmpTarget
     var phase: V2RcmpPhase = .prompt

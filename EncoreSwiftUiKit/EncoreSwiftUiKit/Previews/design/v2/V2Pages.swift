@@ -519,14 +519,14 @@ struct V2TaskDetailSheet: View {
                                               onMarkFailed: onMarkFailed))
             // DP-9877 on DP-9789's slot: once the outcome is recorded, the slot holds the remark in place
             // of Task notes (the delivery instruction no longer applies). Frame 04: title, no icon.
-            // The action tapped is the header (Service failed / Service refused). The body is the remark
-            // the rider writes in the failure checklist: lorem ipsum until it is captured.
-            // No action (scan first, flows 8 and 9): no remark; the HU card already shows the exception.
-            if let remark = task.remark,
-               let action = V2FailAction.configured.first(where: {
-                   remark == $0.label || remark.hasPrefix($0.label + ".") }) {
-                let body = V2RcmpNudge.checklistRemark
-                V2InstructionBanner(title: action.label, text: body, showsIcon: false, tone: .error)
+            // Header: the action tapped (Service failed / Service refused); scan first: "HU exception (n)".
+            // Failed: the body is the Remarks answer from the failure checklist (lorem until captured).
+            // Delivered: the body is the rest of the remark, e.g. "Continued delivery after the call".
+            if let remark = task.remark, let head = Self.remarkHead(remark),
+               head.hasPrefix("HU exception") ? task.status == .completed : true {
+                let rest = String(remark.dropFirst(head.count)).trimmingCharacters(in: CharacterSet(charactersIn: ". "))
+                let body = task.status == .completed ? rest : V2RcmpNudge.checklistRemark
+                V2InstructionBanner(title: head, text: body, showsIcon: false, tone: .error)
                     .padding(.horizontal, V2Space.headerInset)
                     .padding(.bottom, V2Space.headerInsetBottom)
                     .fixedSize(horizontal: false, vertical: true)
@@ -539,6 +539,15 @@ struct V2TaskDetailSheet: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(HFColor.surface)
+    }
+
+    /// The remark's header: the fail action it starts with, else a leading "HU exception (n)" (scan first).
+    static func remarkHead(_ remark: String) -> String? {
+        if let a = V2FailAction.configured.first(where: { remark == $0.label || remark.hasPrefix($0.label + ".") }) {
+            return a.label
+        }
+        guard remark.hasPrefix("HU exception ("), let close = remark.firstIndex(of: ")") else { return nil }
+        return String(remark[...close])
     }
 
     /// `ORDER_ID_… (n)` + the order's status chip (none while pending) — 44 tall, pl12 (frame 27).

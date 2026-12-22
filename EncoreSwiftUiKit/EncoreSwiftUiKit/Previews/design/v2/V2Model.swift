@@ -300,30 +300,41 @@ struct V2StopConfig {
 struct V2FailAction: Hashable {
     let label: String
     let subtitle: String
-    /// Sheet copy: "Mark the order as failed / refused".
+    /// Sheet copy: "Mark the order as failed / refused" (Himadri's flows).
     let verb: String
-    /// Customer signature on the failure checklist follows the first answer (Kanj, 2 Dec).
+    /// Customer signature on the failure checklist: required for Service refused, optional for Service failed.
     let signatureRequired: Bool
-    /// Reasons under the action on the failure checklist. Dummy data; the client defines them.
+    /// DP-12080 (IKEA training, 18 Dec): the call is compulsory for a refusal, optional for Service failed.
+    let callRequired: Bool
+    /// The failure checklist is headed by the action; its first question asks why, with this action's reasons.
+    let question: String
+    let questionHelp: String
+    let signatureHelp: String
+    let photoHelp: String
+    /// Rider-friendly rewrites of IKEA's configured options. Check against IKEA's checklist.
     let reasons: [String]
 
     static let serviceFailed = V2FailAction(
         label: "Service failed",
         subtitle: "Order can't be delivered as planned",
-        verb: "failed", signatureRequired: false,
-        reasons: ["Customer not available", "Address could not be located", "No access to the address"])
+        verb: "failed", signatureRequired: false, callRequired: false,
+        question: "Why did the service fail?",
+        questionHelp: "Pick what stopped the delivery at the door",
+        signatureHelp: "Optional. Ask the customer to sign if they're there",
+        photoHelp: "Optional. Show what stopped the delivery",
+        reasons: ["Customer not available", "Can't reach the address", "Payment issue", "HU damaged", "HU missing"])
     static let serviceRefused = V2FailAction(
         label: "Service refused",
         subtitle: "Customer doesn't accept the order",
-        verb: "refused", signatureRequired: true,
-        reasons: ["Customer refused the delivery", "Item damaged on arrival", "Wrong item delivered"])
+        verb: "refused", signatureRequired: true, callRequired: true,
+        question: "Why did the customer refuse?",
+        questionHelp: "Pick the reason the customer gave",
+        signatureHelp: "The customer signs to confirm they refused the order",
+        photoHelp: "Optional. Show the item as the customer saw it",
+        reasons: ["Changed their mind", "Item not as ordered", "Delivery came too late", "Item arrived damaged"])
     /// IKEA's starting set. `POC_FAIL_ACTIONS=1` keeps only the first, to show the single-action shape.
     static let configured: [V2FailAction] =
         ProcessInfo.processInfo.environment["POC_FAIL_ACTIONS"] == "1" ? [.serviceFailed] : [.serviceFailed, .serviceRefused]
-
-    /// Reason of failure is read only (Mayank, Himadri, 7 Dec; DP-10990): preselected from the action
-    /// tapped, both options shown. To switch, the rider goes back and taps the other action.
-    static let locksAnswer = true
 
     /// One action sits on the page as its own button; two or more collapse into Facing issues?.
     static var pageLabel: String { configured.count == 1 ? configured[0].label : "Facing issues?" }

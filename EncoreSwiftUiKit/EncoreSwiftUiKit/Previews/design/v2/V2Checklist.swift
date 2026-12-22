@@ -132,30 +132,21 @@ struct V2ChecklistModel {
                           action: V2FailAction? = nil) -> V2ChecklistModel {
         switch intent {
         case .failTask where action != nil:
-            // DP-10784 (RCMP flow call, 2 Dec): support already said fail, so this checklist fails the order.
-            // One conditional checklist (the backend has one failure action). Its first answer is the
-            // action tapped, preselected; the rider can switch it. The signature is required only for
-            // an action that asks for it (Service refused). Items after the first are dummy data.
-            let actions = V2FailAction.configured
-            let picked = actions.firstIndex(of: action!) ?? 0
-            // IKEA's ask: filled before the call, so the CTA moves on to the call sheet, nothing fails yet.
-            var model = V2ChecklistModel(title: action!.label, cta: V2Rcmp.checklistFirst ? "Next" : "Mark failed",
-                                         notice: "Dummy data. The failure checklist is defined by the client.",
-                                         buttonCTA: true, items: [
-                V2ChecklistItem(id: "action", title: "Why did this task fail",
-                                help: V2FailAction.locksAnswer ? "Read only. To change it, go back and tap the other action"
-                                    : "Preselected from the action tapped. Switch it if needed",
-                                field: .tree(actions.map(\.label), actions.map(\.reasons)),
-                                value: .tree(picked, nil),
-                                locked: V2FailAction.locksAnswer),
-                V2ChecklistItem(id: "signature", title: "Customer signature",
-                                help: "",
-                                mandatory: false,
-                                field: .signature,
-                                requiredWhen: actions.firstIndex(where: \.signatureRequired).map { ("action", $0) }),
-            ], titleFrom: "action")
-            model.applyRules()
-            return model
+            // DP-10784 / DP-10990 rework: the action tapped is the heading, not a read-only question.
+            // The first question asks why, with that action's reasons only. To switch, the rider closes
+            // the checklist and taps the other action. Signature required for a refusal, optional otherwise.
+            let a = action!
+            return V2ChecklistModel(title: a.label,
+                                    cta: V2Rcmp.checklistFirst ? "Confirm before failing" : "Mark failed",
+                                    notice: "Dummy data. The failure checklist is defined by the client.",
+                                    buttonCTA: true, items: [
+                V2ChecklistItem(id: "reason", title: a.question, help: a.questionHelp,
+                                field: .choice(a.reasons)),
+                V2ChecklistItem(id: "signature", title: "Customer signature", help: a.signatureHelp,
+                                mandatory: a.signatureRequired, field: .signature),
+                V2ChecklistItem(id: "photo", title: "Photo evidence", help: a.photoHelp,
+                                mandatory: false, field: .photo),
+            ])
 
         case .completeTask:
             let title: String, cta: String
@@ -436,7 +427,8 @@ struct V2ChecklistPage: View {
                     .disabled(item.locked)
                 }
             }
-            .frame(height: item.field.height, alignment: .top)
+            // Sized by its options: the failure reasons run to five (DP-10784).
+            .fixedSize(horizontal: false, vertical: true)
 
         case .tree(let options, let subs):
             // The chosen option opens its reasons beneath it; the others stay one row each.
