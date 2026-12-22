@@ -1651,5 +1651,237 @@
       "status": "proposed",
       "why": "Warning/Main is disco warning (amber-500), so its shades come from Tailwind amber at the old step's lightness."
     }
+  },
+  "dark": {
+    "about": "Dark values (Android values-night; iOS does not generate them yet). A colour takes, in order: its entry in 'colours'; for a ramp step 'Family/N', the mirrored Tailwind step from 'families' and 'steps' ('neutral_steps' for zinc, one step lighter so greys still show on a zinc-900 card); its light source's dark value when that is a disco-ui token with one, or another kit colour. Status-chip tokens have no dark value in disco-ui and keep their light one. All of it needs design sign-off.",
+    "families": {
+      "Grey": "zinc",
+      "Purple": "purple",
+      "Blue": "blue",
+      "LightBlue": "sky",
+      "Green": "green",
+      "Yellow": "yellow",
+      "Orange": "orange",
+      "Red": "red"
+    },
+    "steps": {
+      "50": "950",
+      "100": "900",
+      "200": "800",
+      "300": "700",
+      "400": "500",
+      "500": "400",
+      "600": "300",
+      "700": "200",
+      "800": "100",
+      "900": "50"
+    },
+    "neutral_steps": {
+      "50": "800",
+      "100": "800",
+      "200": "700",
+      "300": "600",
+      "400": "500",
+      "500": "400",
+      "600": "300",
+      "700": "200",
+      "800": "100",
+      "900": "50"
+    },
+    "contrast_checks": [
+      [
+        "Primary/Main",
+        "Background/ColumnHeading",
+        4.5
+      ],
+      [
+        "Error/Main",
+        "Background/ColumnHeading",
+        4.5
+      ],
+      [
+        "Success/Main",
+        "Background/ColumnHeading",
+        4.5
+      ],
+      [
+        "Blue/800",
+        "Blue/50",
+        4.5
+      ],
+      [
+        "Red/800",
+        "Red/50",
+        4.5
+      ],
+      [
+        "Blue/500",
+        "Background/Default",
+        4.5
+      ],
+      [
+        "Orange/500",
+        "Background/Default",
+        4.5
+      ]
+    ],
+    "colours": {
+      "Background/Default": {
+        "token": "card",
+        "why": "Cards and sheets sit one step above the screen, as in disco-ui dark."
+      },
+      "Background/ColumnHeading": {
+        "token": "background",
+        "why": "The screen behind the cards."
+      },
+      "Primary/Main": {
+        "token": "link",
+        "why": "disco-ui dark --primary (#372AAC) is 1.8:1 as text; the kit uses this name for text and icons too, so it takes disco-ui's lighter dark indigo (indigo-400)."
+      },
+      "Primary/Hover": {
+        "token": "link",
+        "why": "disco-ui dark --primary (#372AAC) is 1.8:1 as text; the kit uses this name for text and icons too, so it takes disco-ui's lighter dark indigo (indigo-400)."
+      },
+      "Primary/Selected": {
+        "token": "link",
+        "why": "disco-ui dark --primary (#372AAC) is 1.8:1 as text; the kit uses this name for text and icons too, so it takes disco-ui's lighter dark indigo (indigo-400)."
+      },
+      "Primary/Focus": {
+        "token": "link",
+        "why": "disco-ui dark --primary (#372AAC) is 1.8:1 as text; the kit uses this name for text and icons too, so it takes disco-ui's lighter dark indigo (indigo-400)."
+      },
+      "Primary/OutlinedBorder": {
+        "token": "link",
+        "why": "disco-ui dark --primary (#372AAC) is 1.8:1 as text; the kit uses this name for text and icons too, so it takes disco-ui's lighter dark indigo (indigo-400)."
+      },
+      "Primary/ContrastText": {
+        "token": "background",
+        "why": "Dark text on the lighter indigo."
+      },
+      "Primary/Light": {
+        "tw": "indigo-700",
+        "why": "Mirrored Tailwind step."
+      },
+      "Primary/FocusVisible": {
+        "tw": "indigo-900",
+        "why": "Mirrored Tailwind step."
+      },
+      "Error/ContrastText": {
+        "token": "background",
+        "why": "Dark text on the lighter red."
+      },
+      "Success/Main": {
+        "tw": "green-400",
+        "why": "Accents move to the 400 step on dark surfaces."
+      },
+      "Success/Hover": {
+        "tw": "green-400",
+        "why": "Accents move to the 400 step on dark surfaces."
+      },
+      "Success/Selected": {
+        "tw": "green-400",
+        "why": "Accents move to the 400 step on dark surfaces."
+      },
+      "Success/OutlinedBorder": {
+        "tw": "green-400",
+        "why": "Accents move to the 400 step on dark surfaces."
+      },
+      "Success/ContrastText": {
+        "token": "background",
+        "why": "Dark text on the lighter fill."
+      },
+      "Info/Main": {
+        "tw": "sky-400",
+        "why": "Accents move to the 400 step on dark surfaces."
+      },
+      "Info/Hover": {
+        "tw": "sky-400",
+        "why": "Accents move to the 400 step on dark surfaces."
+      },
+      "Info/Selected": {
+        "tw": "sky-400",
+        "why": "Accents move to the 400 step on dark surfaces."
+      },
+      "Info/OutlinedBorder": {
+        "tw": "sky-400",
+        "why": "Accents move to the 400 step on dark surfaces."
+      },
+      "Info/ContrastText": {
+        "token": "background",
+        "why": "Dark text on the lighter fill."
+      },
+      "Secondary/ContrastText": {
+        "token": "background",
+        "why": "Dark text on the lighter purple."
+      },
+      "Highlight/ContrastText": {
+        "token": "background",
+        "why": "Dark text on the yellow."
+      },
+      "Warning/Dark": {
+        "tw": "amber-300",
+        "why": "Text shade of warning, lighter on dark."
+      },
+      "Warning/Light": {
+        "tw": "amber-700",
+        "why": "Mirrored Tailwind step."
+      },
+      "Warning/FocusVisible": {
+        "tw": "amber-900",
+        "why": "Mirrored Tailwind step."
+      },
+      "Buttons/InheritFill": {
+        "tw": "zinc-800",
+        "why": "Neutral button on a zinc-900 card."
+      },
+      "Snackbar/Fill": {
+        "tw": "zinc-700",
+        "why": "Stays a dark bar under white text, lifted off the page."
+      },
+      "Tooltip/Fill": {
+        "tw": "zinc-700",
+        "why": "Stays dark under white text, lifted off the page."
+      },
+      "Avatar/Fill": {
+        "tw": "zinc-600",
+        "why": "White initials stay readable."
+      },
+      "Switch/KnobFillEnabled": {
+        "tw": "zinc-50",
+        "why": "The knob stays light."
+      },
+      "Switch/KnowFillDisabled": {
+        "tw": "zinc-500",
+        "why": "The knob stays lighter than its track."
+      },
+      "Switch/SlideFill": {
+        "tw": "zinc-50",
+        "why": "The kit draws the off track at 38%."
+      },
+      "Chip/DefaultCloseFill": {
+        "tw": "zinc-50",
+        "why": "Was black."
+      },
+      "Input/StandardHoverBorder": {
+        "tw": "zinc-50",
+        "why": "Was black."
+      },
+      "Alert/InfoColor": {
+        "token": "background",
+        "why": "Alert fills are status-chip colours, the same in both modes, so their text stays dark."
+      },
+      "Alert/SuccessColor": {
+        "token": "background",
+        "why": "Alert fills are status-chip colours, the same in both modes, so their text stays dark."
+      },
+      "Alert/ErrorColor": {
+        "token": "background",
+        "why": "Alert fills are status-chip colours, the same in both modes, so their text stays dark."
+      },
+      "Alert/WarningColor": {
+        "token": "background",
+        "why": "Alert fills are status-chip colours, the same in both modes, so their text stays dark."
+      }
+    }
   }
 }

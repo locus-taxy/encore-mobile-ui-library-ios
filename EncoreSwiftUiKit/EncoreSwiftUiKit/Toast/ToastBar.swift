@@ -13,6 +13,8 @@ public enum ToastVariant {
 }
 
 public struct ToastBar: View {
+    @Environment(\.colorScheme) private var colorScheme
+
     let text: String
     let variant: ToastVariant
     let onDismiss: () -> Void
@@ -43,7 +45,8 @@ public struct ToastBar: View {
         }
         .padding(.leading, 12)
         .padding(.vertical, 4)
-        .background(Color.encore("Action/Active"))
+        // Action/Active is an icon grey: in dark mode it is too light for the white text.
+        .background(Color.encore(colorScheme == .dark ? "Snackbar/Fill" : "Action/Active"))
         .cornerRadius(8)
         .shadow(color: Color(red: 17 / 255, green: 19 / 255, blue: 24 / 255).opacity(0.16), radius: 4, x: 0, y: 0)
     }

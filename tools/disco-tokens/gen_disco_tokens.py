@@ -24,14 +24,16 @@ Usage, from the repo root:
 
 Android writes:
     AndroidUIKit/app/src/main/res/values/colors_disco.xml   disco_* and tw_* colours + every mapped kit colour
+    AndroidUIKit/app/src/main/res/values-night/colors_disco.xml   the dark value of each of those that has one
     AndroidUIKit/app/src/main/java/sh/locus/androiduikit/theme/DiscoTokens.kt
   and removes the mapped names from colors_semantic.xml and colors.xml (colors_disco.xml replaces them).
 iOS writes:
-    the Contents.json of every mapped colour set (asset catalogs cannot alias)
+    the Contents.json of every mapped colour set (asset catalogs cannot alias), with a dark appearance
     EncoreSwiftUiKit/EncoreSwiftUiKit/Common/DiscoTokens.swift
 
-Only light values reach the kit's existing colour names: neither kit supports dark mode
-yet. Dark values are generated for Compose / SwiftUI theming.
+Dark values come from mapping.json's "dark" section. On Android they are night resources, so an app
+gets them only when it turns night mode on; on iOS they are the colour sets' dark appearance. An app that
+must stay light has to say so on both (README.md, "Dark values").
 Standard library only, so it runs with any python3.
 """
 import argparse
@@ -61,6 +63,7 @@ KIT_REPOS = {"android": "locus-taxy/encore-mobile-ui-library-android",
 
 A_RES = ROOT / "AndroidUIKit/app/src/main/res/values"
 A_DISCO_XML = A_RES / "colors_disco.xml"
+A_NIGHT_XML = A_RES.parent / "values-night/colors_disco.xml"
 A_SEMANTIC_XML = A_RES / "colors_semantic.xml"
 A_PALETTE_XML = A_RES / "colors.xml"
 A_KT = ROOT / "AndroidUIKit/app/src/main/java/sh/locus/androiduikit/theme/DiscoTokens.kt"
@@ -130,6 +133,10 @@ def luminance(argb):
 
 
 def contrast(a, b):
+    """Contrast of colour a drawn on opaque colour b; a's alpha is blended in first."""
+    alpha = (a >> 24) / 255
+    mix = lambda shift: round(((a >> shift) & 0xFF) * alpha + ((b >> shift) & 0xFF) * (1 - alpha)) << shift
+    a = mix(16) | mix(8) | mix(0)
     hi, lo = sorted((luminance(a), luminance(b)), reverse=True)
     return (hi + 0.05) / (lo + 0.05)
 
@@ -207,6 +214,38 @@ def resolver(light, tailwind, mapped):
     return resolve
 
 
+def dark_resolver(light, dark, tailwind, mapped, rules, current):
+    """key -> dark ARGB, by the rules in mapping.json's "dark" section. `current` reads a kit colour the
+    mapping does not cover (white, black, ...), which looks the same in both modes unless overridden."""
+    for key, e in rules["colours"].items():
+        if len([s for s in ("token", "tw") if s in e]) != 1:
+            sys.exit(f"mapping.json: dark {key} must name one of token, tw")
+        if e.get("token", "background") not in dark or e.get("tw", "zinc-50") not in tailwind:
+            sys.exit(f"mapping.json: dark {key} names an unknown colour")
+
+    def resolve(key):
+        e = rules["colours"].get(key)
+        if e:
+            return dark[e["token"]] if "token" in e else tailwind[e["tw"]]
+        if key not in mapped:
+            return current(key)
+        family, _, step = key.partition("/")
+        if family in rules["families"] and step in rules["steps"]:
+            steps = rules["neutral_steps" if rules["families"][family] == "zinc" else "steps"]
+            return tailwind[f"{rules['families'][family]}-{steps[step]}"]
+        e = mapped[key]
+        if "kit" in e:
+            argb = resolve(e["kit"])
+        elif "token" in e:
+            argb = dark.get(e["token"], light[e["token"]])
+        elif "tw" in e:
+            argb = tailwind[e["tw"]]
+        else:
+            argb = oklch_to_argb(*e["oklch"], 1.0)
+        return (round(e["alpha"] * 255) << 24) | (argb & 0xFFFFFF) if "alpha" in e else argb
+    return resolve
+
+
 def validate(mapped, light, tailwind):
     for key, e in mapped.items():
         given = [s for s in SOURCES if s in e]
@@ -252,7 +291,7 @@ def stamp(header_prefix, body, comment):
 
 # ---------------------------------------------------------------- Android
 
-def android_outputs(tokens, mapped, resolve, tailwind):
+def android_outputs(tokens, mapped, resolve, tailwind, resolve_dark, dark_only, _current):
     light, dark, themed, status, radius_rem = tokens
     color_re = re.compile(r'<color name="([a-z0-9_]+)">([^<]+)</color>')
     palette_text = A_PALETTE_XML.read_text()
@@ -270,7 +309,7 @@ def android_outputs(tokens, mapped, resolve, tailwind):
         return f"#{argb & 0xFFFFFF:06X}" if (argb >> 24) == 0xFF else f"#{argb:08X}"
 
     lines = ["<resources>",
-             "    <!-- disco-ui tokens, light values. Dark values are in theme/DiscoTokens.kt. -->"]
+             "    <!-- disco-ui tokens, light values. Dark values are in values-night. -->"]
     for n in themed + status:
         lines.append(f'    <color name="disco_{snake(n)}">{xml_hex(light[n])}</color>')
     tw_used = sorted({e["tw"] for e in mapped.values() if "tw" in e},
@@ -300,6 +339,18 @@ def android_outputs(tokens, mapped, resolve, tailwind):
             lines.append(f'    <color name="{android_name(key)}">{value}</color>{note}')
     lines += ["</resources>", ""]
     disco_xml = stamp('<?xml version="1.0" encoding="utf-8"?>\n', "\n".join(lines), lambda s: f"<!-- {s} -->")
+
+    night = ["<resources>", "    <!-- Dark values. Names not listed here look the same in both modes. -->"]
+    for n in themed:
+        night.append(f'    <color name="disco_{snake(n)}">{xml_hex(dark[n])}</color>')
+    night += ["", "    <!-- Kit colours (tools/disco-tokens/mapping.json, \"dark\"): need design sign-off. -->"]
+    for key in [*mapped, *dark_only]:
+        if key in mapped and "token" in mapped[key] and dark.get(mapped[key]["token"]) == resolve_dark(key):
+            continue  # the light file's alias to disco_* already lands on this value
+        if key in dark_only or resolve_dark(key) != resolve(key):
+            night.append(f'    <color name="{android_name(key)}">{xml_hex(resolve_dark(key))}</color>')
+    night += ["</resources>", ""]
+    night_xml = stamp('<?xml version="1.0" encoding="utf-8"?>\n', "\n".join(night), lambda s: f"<!-- {s} -->")
 
     # colors_semantic.xml and colors.xml: drop the mapped names, keep everything else as written.
     names = {android_name(k) for k in mapped}
@@ -346,27 +397,32 @@ def android_outputs(tokens, mapped, resolve, tailwind):
     ]
     kt_text = stamp("", "\n".join(kt), lambda s: f"// {s}")
 
-    return {A_DISCO_XML: disco_xml, A_SEMANTIC_XML: semantic_new, A_PALETTE_XML: palette_new, A_KT: kt_text}
+    return {A_DISCO_XML: disco_xml, A_NIGHT_XML: night_xml, A_SEMANTIC_XML: semantic_new, A_PALETTE_XML: palette_new, A_KT: kt_text}
 
 
 # ---------------------------------------------------------------- iOS
 
-def colorset_json(argb):
-    comp = {"alpha": f"{(argb >> 24) / 255:.3f}", "blue": f"0x{argb & 0xFF:02X}",
-            "green": f"0x{(argb >> 8) & 0xFF:02X}", "red": f"0x{(argb >> 16) & 0xFF:02X}"}
-    doc = {"colors": [{"color": {"color-space": "srgb", "components": comp}, "idiom": "universal"}],
-           "info": {"author": "xcode", "version": 1}}
-    return json.dumps(doc, indent=2) + "\n"
+def colorset_json(argb, dark_argb=None):
+    """A colour set's Contents.json; [dark_argb] adds a dark appearance. The light value stays first."""
+    def colour(value, **extra):
+        a, r, g, b = value >> 24, (value >> 16) & 0xFF, (value >> 8) & 0xFF, value & 0xFF
+        comp = {"alpha": f"{a / 255:.3f}", "blue": f"0x{b:02X}", "green": f"0x{g:02X}", "red": f"0x{r:02X}"}
+        return {**extra, "color": {"color-space": "srgb", "components": comp}, "idiom": "universal"}
+
+    colors = [colour(argb)]
+    if dark_argb is not None and dark_argb != argb:
+        colors.append(colour(dark_argb, appearances=[{"appearance": "luminosity", "value": "dark"}]))
+    return json.dumps({"colors": colors, "info": {"author": "xcode", "version": 1}}, indent=2) + "\n"
 
 
-def ios_outputs(tokens, mapped, resolve, tailwind):
+def ios_outputs(tokens, mapped, resolve, tailwind, resolve_dark, dark_only, current):
     light, dark, themed, status, radius_rem = tokens
     out = {}
-    for key in mapped:
+    for key in [*mapped, *dark_only]:
         path = I_COLORS / f"{key}.colorset/Contents.json"
         if not path.exists():
             sys.exit(f"mapping.json names {key!r} but the kit has no colour set {path.relative_to(ROOT)}")
-        out[path] = colorset_json(resolve(key))
+        out[path] = colorset_json(resolve(key) if key in mapped else current(key), resolve_dark(key))
 
     sw = [
         "import SwiftUI",
@@ -416,6 +472,11 @@ def ios_outputs(tokens, mapped, resolve, tailwind):
         "    /// Kit colour name -> the ARGB its colour set must hold (tools/disco-tokens/mapping.json).",
         "    static let semanticAliases: [String: UInt32] = [",
         *[f'        "{key}": 0x{resolve(key):08X},' for key in mapped],
+        "    ]",
+        "",
+        "    /// The same for dark mode: the dark appearance each colour set must hold.",
+        "    static let darkAliases: [String: UInt32] = [",
+        *[f'        "{key}": 0x{resolve_dark(key):08X},' for key in [*mapped, *dark_only]],
         "    ]",
         "}",
         "",
@@ -559,7 +620,30 @@ def main():
     validate(mapped, tokens[0], tailwind)
     resolve = resolver(tokens[0], tailwind, mapped)
 
-    outputs = (android_outputs if platform() == "android" else ios_outputs)(tokens, mapped, resolve, tailwind)
+    def current(key):
+        """A mapped colour's new value, else the kit's unchanged one."""
+        if key in mapped:
+            return resolve(key)
+        if platform() == "android":
+            for f in (A_SEMANTIC_XML, A_PALETTE_XML):
+                m = re.search(rf'<color name="{android_name(key)}">(#[0-9A-Fa-f]+)</color>', f.read_text())
+                if m:
+                    return parse_colour(m.group(1))
+            return None
+        path = I_COLORS / f"{key}.colorset/Contents.json"
+        if not path.exists():
+            return None
+        c = json.loads(path.read_text())["colors"][0]["color"]["components"]
+        ch = lambda v: int(v, 16) if v.startswith("0x") else round(float(v) * 255)
+        return (round(float(c["alpha"]) * 255) << 24) | (ch(c["red"]) << 16) | (ch(c["green"]) << 8) | ch(c["blue"])
+
+    resolve_dark = dark_resolver(tokens[0], tokens[1], tailwind, mapped, mapping["dark"], current)
+    dark_only = [k for k in mapping["dark"]["colours"] if k not in mapped]
+    if missing := [k for k in dark_only if current(k) is None]:
+        sys.exit(f"mapping.json: dark names {missing}, which the kit does not have")
+
+    outputs = (android_outputs if platform() == "android" else ios_outputs)(
+        tokens, mapped, resolve, tailwind, resolve_dark, dark_only, current)
 
     stale = [p for p, text in outputs.items() if not p.exists() or p.read_text() != text]
     if args.check:
@@ -578,31 +662,18 @@ def main():
         if not stale:
             print("nothing to change")
 
-    print("\ncontrast (light):")
-    def current(key):
-        """A mapped colour's new value, else the kit's unchanged one."""
-        if key in mapped:
-            return resolve(key)
-        if platform() == "android":
-            for f in (A_SEMANTIC_XML, A_PALETTE_XML):
-                m = re.search(rf'<color name="{android_name(key)}">(#[0-9A-Fa-f]+)</color>', f.read_text())
-                if m:
-                    return parse_colour(m.group(1))
-            return None
-        path = I_COLORS / f"{key}.colorset/Contents.json"
-        if not path.exists():
-            return None
-        c = json.loads(path.read_text())["colors"][0]["color"]["components"]
-        ch = lambda v: int(v, 16) if v.startswith("0x") else round(float(v) * 255)
-        return (round(float(c["alpha"]) * 255) << 24) | (ch(c["red"]) << 16) | (ch(c["green"]) << 8) | ch(c["blue"])
+    def report(title, checks, value):
+        print(f"\ncontrast ({title}):")
+        for fg, bg, floor in checks:
+            f, b = value(fg), value(bg)
+            if f is None or b is None:
+                print(f"  ? {fg} on {bg}: not found")
+                continue
+            r = contrast(f, b)
+            print(f"  {'ok  ' if r >= floor else 'LOW '} {r:4.1f}:1  {fg} on {bg} (needs {floor:g}:1)")
 
-    for fg, bg, floor in mapping["contrast_checks"]:
-        f, b = current(fg), current(bg)
-        if f is None or b is None:
-            print(f"  ? {fg} on {bg}: not found")
-            continue
-        r = contrast(f, b)
-        print(f"  {'ok  ' if r >= floor else 'LOW '} {r:4.1f}:1  {fg} on {bg} (needs {floor:g}:1)")
+    report("light", mapping["contrast_checks"], current)
+    report("dark", mapping["contrast_checks"] + mapping["dark"]["contrast_checks"], resolve_dark)
 
 
 if __name__ == "__main__":

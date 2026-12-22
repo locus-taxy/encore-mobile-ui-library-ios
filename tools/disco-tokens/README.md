@@ -63,11 +63,25 @@ colours already do.
   `colors.xml`. `theme/DiscoTokens.kt` holds
   light and dark values, the status palette and radii for Compose theming (`DiscoTheme`).
 - **iOS:** asset catalogs cannot alias, so the generator writes the token's value into each
-  mapped colour set's `Contents.json`. `Common/DiscoTokens.swift` holds light and dark values,
+  mapped colour set's `Contents.json`, with the dark value as its dark appearance. `Common/DiscoTokens.swift` holds light and dark values,
   the status palette and radii.
 
-Only light values reach the kit's existing colour names, because neither kit supports dark
-mode yet.
+### Dark values
+
+`mapping.json`'s `dark` section says what each kit colour is in dark mode. The rules follow the usual
+Tailwind and Material practice and are checked by the contrast report the script prints:
+
+- Accents (primary, success, info, error, secondary) use a lighter step, mostly 400, with dark text on
+  them. disco-ui's dark `--primary` is darker than its light one and cannot be read as text, so
+  `primary_main` takes disco-ui's `--link` (#7C86FF) instead.
+- Ramp steps are mirrored: 50 becomes 950, 100 becomes 900, and so on.
+- The screen is `--background` and the cards on it are `--card`, one step lighter.
+
+On Android these are `values-night` resources, so an app only gets them when it turns night mode on.
+An app that must stay light has to say so (`UiModeManager.setApplicationNightMode(MODE_NIGHT_NO)`).
+On iOS they are the colour sets' dark appearance, which follows the device setting. An app that must stay
+light needs `UIUserInterfaceStyle` = `Light` in its Info.plist (or `overrideUserInterfaceStyle` on its
+windows). All dark values need design sign-off.
 
 ## The guard
 

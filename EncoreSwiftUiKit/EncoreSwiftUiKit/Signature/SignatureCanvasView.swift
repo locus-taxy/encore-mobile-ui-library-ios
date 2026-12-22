@@ -135,7 +135,7 @@ struct SignatureDrawingCanvas: View {
                             for point in line.dropFirst() {
                                 path.addLine(to: point)
                             }
-                            context.stroke(path, with: .color(.primary), lineWidth: 2)
+                            context.stroke(path, with: .color(.black), lineWidth: 2)
                         }
 
                         if !currentLine.isEmpty {
@@ -144,7 +144,7 @@ struct SignatureDrawingCanvas: View {
                             for point in currentLine.dropFirst() {
                                 path.addLine(to: point)
                             }
-                            context.stroke(path, with: .color(.primary), lineWidth: 2)
+                            context.stroke(path, with: .color(.black), lineWidth: 2)
                         }
                     }
                     .background(Color.white)

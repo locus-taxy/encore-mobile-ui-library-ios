@@ -39,10 +39,21 @@ final class DiscoTokensFreshnessTests: XCTestCase {
     }
 
     func testMappedColourSetsHoldTheirDiscoValues() throws {
-        XCTAssertFalse(DiscoTokens.semanticAliases.isEmpty)
-        for (name, argb) in DiscoTokens.semanticAliases.sorted(by: { $0.key < $1.key }) {
-            let colour = try XCTUnwrap(UIColor(named: name, in: BundleToken.bundle, compatibleWith: nil),
-                                       "no colour set named \(name)")
+        try assertColourSets(DiscoTokens.semanticAliases, in: .light)
+    }
+
+    func testMappedColourSetsHoldTheirDarkValues() throws {
+        try assertColourSets(DiscoTokens.darkAliases, in: .dark)
+        XCTAssertEqual(DiscoTokens.darkAliases["Primary/Main"], 0xFF7C86FF)
+        XCTAssertEqual(DiscoTokens.darkAliases["Primary/ContrastText"], 0xFF09090B)
+    }
+
+    private func assertColourSets(_ expected: [String: UInt32], in style: UIUserInterfaceStyle) throws {
+        XCTAssertFalse(expected.isEmpty)
+        let traits = UITraitCollection(userInterfaceStyle: style)
+        for (name, argb) in expected.sorted(by: { $0.key < $1.key }) {
+            let colour = try XCTUnwrap(UIColor(named: name, in: BundleToken.bundle, compatibleWith: traits),
+                                       "no colour set named \(name)").resolvedColor(with: traits)
             var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
             XCTAssertTrue(colour.getRed(&r, green: &g, blue: &b, alpha: &a))
             let got = (UInt32((a * 255).rounded()) << 24) | (UInt32((r * 255).rounded()) << 16)
