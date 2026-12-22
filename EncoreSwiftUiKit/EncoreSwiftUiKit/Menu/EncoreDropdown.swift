@@ -263,7 +263,7 @@ public struct EncoreDropdownModifier: ViewModifier {
                     .overlay(
                         Image(systemName: "checkmark")
                             .font(.system(size: 12, weight: .semibold))
-                            .foregroundColor(.white)
+                            .foregroundColor(Color.encore("Primary/ContrastText"))
                     )
             } else {
                 RoundedRectangle(cornerRadius: 2)
