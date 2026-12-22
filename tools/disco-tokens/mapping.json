@@ -1653,7 +1653,7 @@
     }
   },
   "dark": {
-    "about": "Dark values (Android values-night; iOS does not generate them yet). A colour takes, in order: its entry in 'colours'; for a ramp step 'Family/N', the mirrored Tailwind step from 'families' and 'steps' ('neutral_steps' for zinc, one step lighter so greys still show on a zinc-900 card); its light source's dark value when that is a disco-ui token with one, or another kit colour. Status-chip tokens have no dark value in disco-ui and keep their light one. All of it needs design sign-off.",
+    "about": "Dark values (Android values-night, iOS dark appearance). A colour takes, in order: its entry in 'colours'; for a ramp step 'Family/N', the mirrored Tailwind step from 'families' and 'steps' ('neutral_steps' for zinc, one step lighter so greys still show on a zinc-900 card); its light source's dark value when that is a disco-ui token with one, or another kit colour. Status-chip tokens have no dark value in disco-ui and keep their light one (Status/Purple is not one of them: it follows the purple ramp). All of it needs design sign-off.",
     "families": {
       "Grey": "zinc",
       "Purple": "purple",

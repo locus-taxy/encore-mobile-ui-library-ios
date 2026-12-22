@@ -4,8 +4,12 @@ disco-ui (`locus-taxy/disco-ui`, `packages/disco-ui/src/styles/tokens.css`) is t
 source of truth for colours. This folder turns it into the kit's colours. Nothing here is
 hand-tuned: change the source or `mapping.json`, then regenerate.
 
+**Choosing a colour for a screen? Read [`USING-COLOURS.md`](USING-COLOURS.md).** This page is about how the
+values are generated.
+
 | File | What |
 |---|---|
+| `USING-COLOURS.md` | Which colour to use for what, in light and dark. |
 | `tokens.css` | Pinned copy of disco-ui's tokens. Never edit it here. |
 | `SOURCE` | The disco-ui commit `tokens.css` was copied from. |
 | `tailwind-colors.css` | Pinned copy of the Tailwind v4 palette steps the kit uses, from the `tailwindcss` version disco-ui locks. disco-ui's own tokens are steps of this palette (zinc, indigo, red, amber), so it is the primitive layer under them. Never edit it here. |

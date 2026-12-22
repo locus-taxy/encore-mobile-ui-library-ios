@@ -57,7 +57,7 @@ SECTIONS = ("semantic", "palette", "follows")
 SOURCE = HERE / "SOURCE"
 DISCO_PATH = "packages/disco-ui/src/styles/tokens.css"
 # Files that must be byte-identical in both kits. Generated colour files are per kit and are not listed.
-SHARED = ("README.md", "SOURCE", "gen_disco_tokens.py", "mapping.json", "tailwind-colors.css", "tokens.css")
+SHARED = ("README.md", "USING-COLOURS.md", "SOURCE", "gen_disco_tokens.py", "mapping.json", "tailwind-colors.css", "tokens.css")
 KIT_REPOS = {"android": "locus-taxy/encore-mobile-ui-library-android",
              "ios": "locus-taxy/encore-mobile-ui-library-ios"}
 
