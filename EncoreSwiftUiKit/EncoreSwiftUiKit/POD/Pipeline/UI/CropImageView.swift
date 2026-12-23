@@ -285,10 +285,10 @@ struct CropImageView: View {
             Button(action: confirm) {
                 Text("Confirm", bundle: BundleToken.bundle)
                     .fontWeight(.semibold)
-                    .foregroundColor(.white)
+                    .foregroundColor(Color.encore("Primary/ContrastText"))
                     .padding(.vertical, 12)
                     .padding(.horizontal, 16)
-                    .background(Color.accentColor)
+                    .background(Color.encore("Primary/Main"))
                     .clipShape(RoundedRectangle(cornerRadius: 8))
             }
         }
