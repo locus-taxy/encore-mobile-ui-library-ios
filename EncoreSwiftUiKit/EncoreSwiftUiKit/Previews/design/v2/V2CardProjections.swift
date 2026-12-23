@@ -196,12 +196,13 @@ extension V2Task {
             // No reason pair for now (2026-10-26): the code → display text has no source yet and the
             // driver-side reason is parked (Story 2.1.1, DP-2907). Revisit with product.
             tags: [V2ChipSlot("identifier") { V2TaskIdentifierChip(kind: kind) }]
+                + (authorityToLeave ? [V2ChipSlot("atl") { V2DeliveryTypeChip(text: "Authority to leave") }] : [])
+                + (deliveryType.map { t in [V2ChipSlot("dt") { V2DeliveryTypeChip(text: t.label) }] } ?? [])
                 + tags.map { tag in
                     V2ChipSlot("tag-\(tag)") {
                         HFPillChip(text: tag, bg: HFColor.screen, fg: HFColor.textSecondary, dot: false)
                     }
-                }
-                + (deliveryType.map { t in [V2ChipSlot("dt") { V2DeliveryTypeChip(text: t.label) }] } ?? []),
+                },
             onTap: onTap)
     }
 }

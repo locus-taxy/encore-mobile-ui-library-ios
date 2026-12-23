@@ -377,6 +377,8 @@ struct V2Task: Identifiable {
     var tags: [String] = []
     /// Curbside / Indoor (DP-12082). Nil on hub stops — a dock has no doorstep.
     var deliveryType: V2DeliveryType? = nil
+    /// Authority to leave, per order (DP-10466 tag). Shown next to the delivery type.
+    var authorityToLeave = false
     var contactName: String? = nil
     var contactSub: String? = nil
     var instruction: String? = nil
@@ -522,15 +524,16 @@ enum V2Seed {
         let units: [(code: String, boxes: Int)]
         var tags: [String] = []
         var deliveryType: V2DeliveryType = .curbside
+        var authorityToLeave = false
     }
 
     static let orders: [Order] = [
-        Order(ref: "IKEA-UK-2026-00098765", units: [("13245", 1)], tags: ["Fragile"]),  // O1
+        Order(ref: "IKEA-UK-2026-00098765", units: [("13245", 1)], tags: ["Fragile"], authorityToLeave: true),  // O1
         Order(ref: "IKEA-UK-2026-00098766", units: [("13251", 1)]),                     // O2 customer pickup
         Order(ref: "IKEA-UK-2026-00098767", units: [("13246", 3)], deliveryType: .indoor),  // O3
         Order(ref: "IKEA-UK-2026-00098768", units: [("13252", 1)], deliveryType: .indoor),  // O4 customer pickup
         Order(ref: "IKEA-UK-2026-00098769", units: [("13247", 2)], deliveryType: .indoor),  // O5
-        Order(ref: "IKEA-UK-2026-00098770", units: [("13248", 1), ("13249", 1)]),       // O6
+        Order(ref: "IKEA-UK-2026-00098770", units: [("13248", 1), ("13249", 1)], authorityToLeave: true),     // O6
         Order(ref: "IKEA-UK-2026-00098771", units: [("13250", 3)]),                     // O7
     ]
 
@@ -555,6 +558,7 @@ enum V2Seed {
                 // Delivery type belongs to deliveries at the customer doorstep; pickups, hub and return-leg stops have none.
                 if [.customer, .partner].contains(trip.stops[s].kind), task.kind == .delivery {
                     trip.stops[s].tasks[t].deliveryType = o.deliveryType
+                    trip.stops[s].tasks[t].authorityToLeave = o.authorityToLeave
                 }
                 trip.stops[s].tasks[t].units = o.units.enumerated().map { i, u in
                     V2HU(id: u.code, boxes: u.boxes, tags: i == 0 ? o.tags : [])
