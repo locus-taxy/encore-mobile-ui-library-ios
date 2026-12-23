@@ -860,9 +860,12 @@ public struct V2Flow: View {
                 if V2Variant.isOn(.rcmpMenu) { rcmpMenuFor = t }
                 else { rcmpNudge = V2RcmpNudge(target: t, reason: V2FailAction.serviceFailed.label, action: .serviceFailed) }
             case "rcmp-sheet-return":
-                // Sheet 1 for an external return task: fail primary red, Call support tertiary blue.
-                rcmpNudge = V2RcmpNudge(target: t, reason: V2FailAction.serviceFailed.label, action: .serviceFailed,
-                                        taskType: .externalReturn)
+                // Sheet 1 for an external return: the customer pickup (task 22, Priya's return) is the page
+                // behind it, not the delivery. Fail primary red, Call support tertiary blue.
+                engine.completeTask(2, 21); engine.startTask(2, 22)
+                router.setPage(.trip); router.push(.stop(2)); router.push(.task(stop: 2, task: 22))
+                rcmpNudge = V2RcmpNudge(target: V2RcmpTarget(stop: 2, task: 22), reason: V2FailAction.serviceFailed.label,
+                                        action: .serviceFailed, taskType: .externalReturn)
             case "rcmp-returned":
                 rcmpNudge = V2RcmpNudge(target: t, phase: .returned, reason: V2FailAction.serviceFailed.label,
                                         action: .serviceFailed)
