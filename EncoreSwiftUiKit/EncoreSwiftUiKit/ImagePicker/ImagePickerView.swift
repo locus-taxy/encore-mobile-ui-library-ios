@@ -54,20 +54,10 @@ public struct ImagePickerView: View {
                 Button {
                     launchImageSource()
                 } label: {
-                    ZStack {
-                        RoundedRectangle(cornerRadius: 8)
-                            .fill(Color.encore("Primary/Main").opacity(0.04))
-                        RoundedRectangle(cornerRadius: 8)
-                            .stroke(Color.encore("Primary/Main"), lineWidth: 0.5)
-                        VStack(spacing: 0) {
-                            EncoreIcon(iconName: "LCameraAlt", size: 24)
-                                .foregroundColor(Color.encore("Primary/Main"))
-                            Text("Add", bundle: BundleToken.bundle)
-                                .typography(Typography.Button.medium)
-                                .foregroundColor(Color.encore("Primary/Main"))
-                        }
-                    }
-                    .frame(width: cellSize, height: cellSize)
+                    CaptureAddTileLabel(
+                        iconName: "LCameraAlt",
+                        label: Text("Add", bundle: BundleToken.bundle)
+                    )
                 }
                 .buttonStyle(.plain)
             }
@@ -131,23 +121,9 @@ public struct ImagePickerView: View {
             RoundedRectangle(cornerRadius: 8)
                 .stroke(Color.encore("Divider"), lineWidth: 0.5)
         )
-        .overlay(alignment: .topTrailing) {
-            // Remove button — sits on the top-trailing corner, offset outside the cell
-            Button {
-                onRemoveImage?(index)
-            } label: {
-                ZStack {
-                    Circle()
-                        .fill(Color.encore("Action/Active"))
-                    EncoreIcon(iconName: "LClose", size: 16)
-                        .foregroundColor(.white)
-                }
-                .frame(width: 26, height: 26)
-                // 44pt tap target around the same 26pt circle; position unchanged.
-                .expandedHitArea(visualSize: 26)
-            }
-            .buttonStyle(.plain)
-            .offset(x: 6, y: -6)
+        // Remove badge, centred on the cell's top-trailing corner.
+        .removeCaptureBadge {
+            onRemoveImage?(index)
         }
         .onTapGesture {
             fullScreenImageURL = url
