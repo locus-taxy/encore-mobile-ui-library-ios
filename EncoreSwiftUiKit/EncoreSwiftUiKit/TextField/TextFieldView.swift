@@ -38,7 +38,7 @@ public struct TextFieldView: View {
 
     public var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            TextField(label ?? "", text: $value)
+            TextField(label ?? "", text: $value, prompt: label.map { Text($0).foregroundColor(Color.encore("Text/Secondary")) })
                 .keyboardType(keyboardType)
                 .textFieldStyle(.roundedBorder)
                 .overlay(
