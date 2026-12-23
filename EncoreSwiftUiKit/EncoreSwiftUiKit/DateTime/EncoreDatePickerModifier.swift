@@ -182,7 +182,7 @@ public struct EncoreDatePickerModifier: ViewModifier {
                 .padding(16)
             }
             .background(Color.encore("Background/Default"))
-            .shadow(color: Color.black.opacity(0.16), radius: 4, x: 0, y: 0)
+            .encoreElevation(.e1)
         }
     }
 }

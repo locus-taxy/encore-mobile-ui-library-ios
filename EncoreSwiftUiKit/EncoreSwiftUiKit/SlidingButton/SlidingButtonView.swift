@@ -56,7 +56,6 @@ public struct SlidingButtonView: View {
         }
         .frame(maxWidth: .infinity)
         .frame(height: Spacing.spacing48)
-        .padding(Spacing.spacing4)
         .background(backgroundColor)
         .cornerRadius(Spacing.spacing8)
         // Loading removes the thumb mid-drag without onEnded, so reset the drag here.
