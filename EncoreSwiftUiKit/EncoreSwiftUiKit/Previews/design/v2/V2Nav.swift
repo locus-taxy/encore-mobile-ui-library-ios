@@ -418,12 +418,12 @@ struct V2TaskIdentifierChip: View {
     }
 }
 
-/// Delivery type pill (Curbside / Indoor, DP-12082) — the Authority-to-leave tint: primary text on
-/// primary @12%, same geometry as the row's other pills.
+/// Delivery type / Authority to leave pill (DP-12082) — Figma 10374:290433: info/dark text on
+/// info @8% (`info/_states/selected`), same geometry as the row's other pills.
 struct V2DeliveryTypeChip: View {
     let text: String
     var body: some View {
-        HFPillChip(text: text, bg: HFColor.primary.opacity(0.12), fg: HFColor.primary, dot: false)
+        HFPillChip(text: text, bg: HFColor.infoBg, fg: HFColor.infoText, dot: false)
     }
 }
 
