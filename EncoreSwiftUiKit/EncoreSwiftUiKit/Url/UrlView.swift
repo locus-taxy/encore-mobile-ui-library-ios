@@ -23,7 +23,7 @@ public struct UrlView: View {
             } label: {
                 Text(url)
                     .font(.system(size: ChecklistItemConstants.urlTextFontSize))
-                    .foregroundColor(.accentColor)
+                    .foregroundColor(Color.encore("Primary/Main"))
                     .underline()
                     .lineSpacing(ChecklistItemConstants.urlTextLineHeight - ChecklistItemConstants.urlTextFontSize)
                     .frame(maxWidth: .infinity, alignment: .leading)
