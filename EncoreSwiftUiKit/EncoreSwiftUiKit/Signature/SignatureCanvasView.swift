@@ -31,61 +31,37 @@ public struct SignatureCanvasView: View {
         VStack(alignment: .leading, spacing: 8) {
             if let signatureURL = signatureURL {
                 // Display existing signature
-                ZStack(alignment: .topTrailing) {
-                    AsyncImage(url: signatureURL) { image in
-                        image
-                            .resizable()
-                            .scaledToFit()
-                    } placeholder: {
-                        RoundedRectangle(cornerRadius: 8)
-                            .fill(Color.secondary.opacity(0.1))
-                            .overlay(ProgressView())
-                    }
-                    .frame(height: 120)
-                    .frame(maxWidth: .infinity)
-                    .clipShape(RoundedRectangle(cornerRadius: 8))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 8)
-                            .stroke(Color.secondary.opacity(0.3), lineWidth: 1)
-                    )
-                    .onTapGesture {
-                        showSignatureCanvas = true
-                    }
-
-                    Button {
-                        onSignatureSelected(nil)
-                        onRemoveSignature?()
-                    } label: {
-                        Image(systemName: "xmark.circle.fill")
-                            .foregroundColor(.white)
-                            .background(Circle().fill(Color.black.opacity(0.5)))
-                    }
-                    .offset(x: 4, y: -4)
+                AsyncImage(url: signatureURL) { image in
+                    image
+                        .resizable()
+                        .scaledToFit()
+                } placeholder: {
+                    RoundedRectangle(cornerRadius: 8)
+                        .fill(Color.secondary.opacity(0.1))
+                        .overlay(ProgressView())
+                }
+                .frame(height: 120)
+                .frame(maxWidth: .infinity)
+                .clipShape(RoundedRectangle(cornerRadius: 8))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 8)
+                        .stroke(Color.secondary.opacity(0.3), lineWidth: 1)
+                )
+                .onTapGesture {
+                    showSignatureCanvas = true
+                }
+                // Same remove badge as a photo tile, centred on the top-trailing corner.
+                .removeCaptureBadge {
+                    onSignatureSelected(nil)
+                    onRemoveSignature?()
                 }
             } else {
-                // Empty state — compact "Add" box (Figma 2751:168791): a content-hugging,
-                // left-aligned box with a 0.5pt Primary/Main border, 8pt radius, Primary/Main
-                // @ 4% fill, the Draw icon above an "Add" label (both Primary/Main).
+                // Empty state — the same fixed 80×80 "Add" tile as the photo picker
+                // (Figma 2161:349938), with the Draw icon above the label.
                 Button {
                     showSignatureCanvas = true
                 } label: {
-                    VStack(spacing: 0) {
-                        EncoreIcon(iconName: "LDraw", size: 24)
-                            .foregroundColor(Color.encore("Primary/Main"))
-                        Text(addSignatureText)
-                            .typography(Typography.Button.medium)
-                            .foregroundColor(Color.encore("Primary/Main"))
-                    }
-                    .padding(.horizontal, 26)
-                    .padding(.vertical, 16)
-                    .background(
-                        RoundedRectangle(cornerRadius: 8)
-                            .fill(Color.encore("Primary/Main").opacity(0.04))
-                    )
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 8)
-                            .stroke(Color.encore("Primary/Main"), lineWidth: 0.5)
-                    )
+                    CaptureAddTileLabel(iconName: "LDraw", label: Text(addSignatureText))
                 }
                 .buttonStyle(.plain)
             }
