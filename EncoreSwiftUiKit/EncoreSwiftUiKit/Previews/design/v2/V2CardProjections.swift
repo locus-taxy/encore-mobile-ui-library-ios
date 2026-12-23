@@ -103,7 +103,7 @@ extension V2Stop {
             subtext: "\(window) • \(V2Text.tasks(tasks.count))",
             tags: [
                 V2ChipSlot("identifier") { V2StopIdentifierChip(kind: kind) }
-            ],
+            ] + deliveryTypeSlots,
             iconActions: (status.isTerminal || !showNavigate) ? [] : [
                 V2CardIconAction(id: "navigate", icon: "LNavigationOutlined", action: onNavigate)
             ],
@@ -117,6 +117,15 @@ extension V2Stop {
     /// is running: while the trip is still pending dispatch a stop shows NO chips at all, and the
     /// SLA appears the moment the trip goes in transit (frames 12–14 → 15–16). It then persists
     /// through terminal, because by then it is an outcome (§22).
+    /// DP-12082: one type → its name; both → `n Indoor`, `n Curbside`; none (hub) → nothing.
+    var deliveryTypeSlots: [V2ChipSlot] {
+        let counts = deliveryTypeCounts
+        return counts.map { c in
+            let text = counts.count > 1 ? "\(c.count) \(c.type.label)" : c.type.label
+            return V2ChipSlot("dt-\(c.type.label)") { V2DeliveryTypeChip(text: text) }
+        }
+    }
+
     func chipSlots(dispatched: Bool) -> [V2ChipSlot] {
         guard dispatched else { return [] }
         return [
@@ -151,6 +160,7 @@ extension V2Stop {
             address: V2Address(headline: title, subtext: address, verified: verified),
             subtext: window,
             progress: progressSlot,
+            tags: deliveryTypeSlots,
             actions: actions)
     }
 
@@ -190,7 +200,8 @@ extension V2Task {
                     V2ChipSlot("tag-\(tag)") {
                         HFPillChip(text: tag, bg: HFColor.screen, fg: HFColor.textSecondary, dot: false)
                     }
-                },
+                }
+                + (deliveryType.map { t in [V2ChipSlot("dt") { V2DeliveryTypeChip(text: t.label) }] } ?? []),
             onTap: onTap)
     }
 }

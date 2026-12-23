@@ -418,6 +418,15 @@ struct V2TaskIdentifierChip: View {
     }
 }
 
+/// Delivery type pill (Curbside / Indoor, DP-12082) — the Authority-to-leave tint: primary text on
+/// primary @12%, same geometry as the row's other pills.
+struct V2DeliveryTypeChip: View {
+    let text: String
+    var body: some View {
+        HFPillChip(text: text, bg: HFColor.primary.opacity(0.12), fg: HFColor.primary, dot: false)
+    }
+}
+
 // MARK: - P0.10 List affordance rule
 
 /// Dev note 9166:350818 — "Search and filter renders on all Trip list, Stop list, and Task list more

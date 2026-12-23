@@ -333,6 +333,18 @@ enum V2Disposition {
 
 // MARK: - Entities
 
+/// How an order is handed over at the door (DP-12082). Two values only; hub stops carry none.
+enum V2DeliveryType {
+    case curbside, indoor
+
+    var label: String {
+        switch self {
+        case .curbside: return "Curbside"
+        case .indoor:   return "Indoor"
+        }
+    }
+}
+
 /// A handling unit — the thing a rider actually scans. Frames 05/22 of the Scan template list these
 /// with their HUID as the headline and a box count beneath; the scanner reports progress in HUs, not
 /// boxes, which is why `scanned` is a unit-level flag.
@@ -363,6 +375,8 @@ struct V2Task: Identifiable {
     var scannedUnits: Int { units.filter(\.scanned).count }
     var allScanned: Bool { !units.isEmpty && scannedUnits == units.count }
     var tags: [String] = []
+    /// Curbside / Indoor (DP-12082). Nil on hub stops — a dock has no doorstep.
+    var deliveryType: V2DeliveryType? = nil
     var contactName: String? = nil
     var contactSub: String? = nil
     var instruction: String? = nil
@@ -416,6 +430,13 @@ struct V2Stop: Identifiable {
     var clubbedTasks: [V2Task] { kind.clubKind.map { k in tasks.filter { $0.kind == k } } ?? [] }
     var looseTasks: [V2Task] { kind.clubKind.map { k in tasks.filter { $0.kind != k } } ?? tasks }
     func isClubbed(_ task: V2Task) -> Bool { kind.clubKind == task.kind }
+    /// Orders per delivery type, Indoor first (DP-12082). Empty when no task carries one.
+    var deliveryTypeCounts: [(type: V2DeliveryType, count: Int)] {
+        [V2DeliveryType.indoor, .curbside].compactMap { t in
+            let n = tasks.filter { $0.deliveryType == t }.count
+            return n == 0 ? nil : (t, n)
+        }
+    }
     var totalHUs: Int { clubbedTasks.reduce(0) { $0 + $1.hus } }
 
     /// P0.7 — the affordances actually available right now. Surfaces render a direct chip for one and
@@ -500,14 +521,15 @@ enum V2Seed {
         /// (HU code, boxes in that unit)
         let units: [(code: String, boxes: Int)]
         var tags: [String] = []
+        var deliveryType: V2DeliveryType = .curbside
     }
 
     static let orders: [Order] = [
         Order(ref: "IKEA-UK-2026-00098765", units: [("13245", 1)], tags: ["Fragile"]),  // O1
         Order(ref: "IKEA-UK-2026-00098766", units: [("13251", 1)]),                     // O2 customer pickup
-        Order(ref: "IKEA-UK-2026-00098767", units: [("13246", 3)]),                     // O3
-        Order(ref: "IKEA-UK-2026-00098768", units: [("13252", 1)]),                     // O4 customer pickup
-        Order(ref: "IKEA-UK-2026-00098769", units: [("13247", 2)]),                     // O5
+        Order(ref: "IKEA-UK-2026-00098767", units: [("13246", 3)], deliveryType: .indoor),  // O3
+        Order(ref: "IKEA-UK-2026-00098768", units: [("13252", 1)], deliveryType: .indoor),  // O4 customer pickup
+        Order(ref: "IKEA-UK-2026-00098769", units: [("13247", 2)], deliveryType: .indoor),  // O5
         Order(ref: "IKEA-UK-2026-00098770", units: [("13248", 1), ("13249", 1)]),       // O6
         Order(ref: "IKEA-UK-2026-00098771", units: [("13250", 3)]),                     // O7
     ]
@@ -530,6 +552,10 @@ enum V2Seed {
             for t in trip.stops[s].tasks.indices {
                 let task = trip.stops[s].tasks[t]
                 guard let o = orders.first(where: { $0.ref == task.orderRef }) else { continue }
+                // Delivery type belongs to the customer doorstep; hub and return-leg stops have none.
+                if [.customer, .partner].contains(trip.stops[s].kind) {
+                    trip.stops[s].tasks[t].deliveryType = o.deliveryType
+                }
                 trip.stops[s].tasks[t].units = o.units.enumerated().map { i, u in
                     V2HU(id: u.code, boxes: u.boxes, tags: i == 0 ? o.tags : [])
                 }

@@ -1172,6 +1172,17 @@ public struct V2Flow: View {
             default: break
             }
         case "trip":     router.setPage(.trip)
+        // DP-12082 delivery type: the stop list (curbside, indoor, mixed, hub) and two stop sheets.
+        case "dt-stops":
+            // The three doorstep stops lead so curbside, indoor and mixed all sit above the fold;
+            // the hub follows. Demo-only reorder, renumbered so the eyebrows still read 1…n.
+            engine.startTrip()
+            let hub = engine.trip.stops.removeFirst()
+            engine.trip.stops.insert(hub, at: 3)
+            for i in engine.trip.stops.indices { engine.trip.stops[i].seq = i + 1 }
+            router.setPage(.trip)
+        case "dt-stop-mixed":  engine.startTrip(); router.setPage(.trip); router.push(.stop(4))
+        case "dt-stop-indoor": engine.startTrip(); router.setPage(.trip); router.push(.stop(3))
         // Stop opened while the trip is still pending dispatch: there must be no way to start work.
         case "gate":     router.setPage(.trip); router.push(.stop(1))
         case "started":  engine.startTrip(); router.setPage(.trip)
