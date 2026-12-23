@@ -168,6 +168,10 @@ enum V2CardChrome {
     case plain
     /// Tinted container (nested task cards).
     case tinted(Color)
+    /// The list card due next (DP-12078 trip list, node 15455:527305; DP-9393 stop list): 16 inset
+    /// instead of 12, a 2pt `action/active` stroke and `elevation/5`. The list widens it 4pt past
+    /// the column on each side, so the inner content stays on the same edge as its flat siblings.
+    case raised
 }
 
 // MARK: Model
@@ -234,7 +238,14 @@ struct V2CardModel {
 struct V2CardView: View {
     let model: V2CardModel
 
-    private var g: V2CardGeometry { V2CardGeometry(model.shape) }
+    private var g: V2CardGeometry {
+        var g = V2CardGeometry(model.shape)
+        if case .raised = model.chrome {
+            g.insetTop = V2Space.headerInset; g.insetSides = V2Space.headerInset
+            g.insetBottom = V2Space.headerInset
+        }
+        return g
+    }
 
     var body: some View {
         let card = VStack(alignment: .leading, spacing: 0) {
@@ -300,6 +311,12 @@ struct V2CardView: View {
                     .background(RoundedRectangle(cornerRadius: 12).fill(HFColor.surface))
                     .overlay(RoundedRectangle(cornerRadius: 12)
                         .stroke(HFColor.divider, lineWidth: V2Space.hairline))
+            case .raised:
+                card
+                    .background(RoundedRectangle(cornerRadius: 12).fill(HFColor.surface)
+                        .v2Elevation5())
+                    .overlay(RoundedRectangle(cornerRadius: 12)
+                        .strokeBorder(V2Token.actionActive, lineWidth: 2))
             case .plain:
                 card
             case .tinted(let c):
@@ -552,5 +569,17 @@ struct V2PairView: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+
+// MARK: Elevation 5 — Figma `elevation/5`, three drop shadows (spread is not expressible in SwiftUI;
+// the -1 on the first layer is folded into a slightly smaller radius).
+extension View {
+    func v2Elevation5() -> some View {
+        self
+            .shadow(color: .black.opacity(0.20), radius: 2, x: 0, y: 3)   // #00000033 (0,3) b5 s-1
+            .shadow(color: .black.opacity(0.14), radius: 4, x: 0, y: 5)   // #00000024 (0,5) b8
+            .shadow(color: .black.opacity(0.12), radius: 7, x: 0, y: 1)   // #0000001F (0,1) b14
     }
 }

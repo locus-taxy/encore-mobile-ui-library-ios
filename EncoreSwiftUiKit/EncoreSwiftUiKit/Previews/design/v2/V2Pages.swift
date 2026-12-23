@@ -152,10 +152,11 @@ struct V2ContactRow: View {
 /// uniformly at 8, which is what made this read flat.
 struct V2TripCard: View {
     let trip: V2Trip
+    var raised: Bool = false
     var onTap: () -> Void = {}
 
     var body: some View {
-        V2CardView(model: trip.listCard(onTap: onTap))
+        V2CardView(model: trip.listCard(raised: raised, onTap: onTap))
     }
 }
 

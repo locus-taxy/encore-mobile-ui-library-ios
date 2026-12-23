@@ -16,6 +16,9 @@ public struct V2Flow: View {
     @StateObject private var notes = V2NotificationCenter()
     /// Prototype-only push panel (shake the device).
     @State private var showsPushPanel = false
+    /// DP-12078: a multi-trip list (Today + Tomorrow) in place of the single-trip list.
+    @State private var tripListRows: [V2ListedTrip]? = nil
+    @State private var tripListLive = false
     @Environment(\.v2Jump) private var jump
     /// DP-2956 — where the inbox was opened from (Back returns there), and its applied filter.
     @State private var inboxOrigin: V2Route = .home
@@ -465,7 +468,15 @@ public struct V2Flow: View {
             // The list stays put underneath and gets no transition of its own — it is the surface
             // being covered, not one being swapped out. Giving it one makes the two slide past each
             // other instead of reading as one layer over another.
-            if router.page == .tripList || router.page == .trip {
+            if router.page == .tripList, tripListRows != nil {
+                V2TripListBoard(rows: Binding(get: { tripListRows ?? [] }, set: { tripListRows = $0 }),
+                                shiftSubtitle: engine.shift.appBarSubtitle,
+                                advancesOnTap: tripListLive,
+                                onAvatar: { openProfile() },
+                                onTab: selectTab)
+                    .transition(.opacity)
+                    .zIndex(0)
+            } else if router.page == .tripList || router.page == .trip {
                 V2TripListPage(trip: trip,
                                shiftSubtitle: engine.shift.appBarSubtitle,
                                onOpenTrip: { V2Motion.txSurface { router.setPage(.trip) } },
@@ -1033,6 +1044,11 @@ public struct V2Flow: View {
             router.setPage(.trip); router.push(.stop(3))
         case "credentials": session = .credentials; showsIdP = true
         // Every stop resolved, End trip enabled (106).
+        case _ where demo.hasPrefix("triplist-"):
+            engine.clockIn()
+            tripListLive = demo == "triplist-live"
+            tripListRows = V2TripListSamples.rows(tripListLive ? "triplist-plan" : demo)
+            router.setPage(.tripList)
         case "tripend", "summary", "clockout", "shiftdone", "empty":
             engine.clockIn(); engine.startTrip()
             runBoardTrip()

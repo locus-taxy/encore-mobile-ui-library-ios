@@ -32,9 +32,10 @@ extension V2Trip {
     }
 
     /// Trip row on the delivery list — node 1791:54552.
-    func listCard(onTap: @escaping () -> Void) -> V2CardModel {
+    func listCard(raised: Bool = false, onTap: @escaping () -> Void) -> V2CardModel {
         V2CardModel(
             shape: .clickable,
+            chrome: raised ? .raised : .surface,
             eyebrow: eyebrow,
             chips: status == .pendingDispatch ? [] : [
                 V2ChipSlot("status") { V2TripStatusChip(status: status) }
