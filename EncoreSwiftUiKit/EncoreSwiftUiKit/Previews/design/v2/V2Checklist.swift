@@ -132,16 +132,21 @@ struct V2ChecklistModel {
                           action: V2FailAction? = nil) -> V2ChecklistModel {
         switch intent {
         case .failTask where action != nil:
-            // DP-10784 / DP-10990 rework: the action tapped is the heading, not a read-only question.
-            // The first question asks why, with that action's reasons only. To switch, the rider closes
-            // the checklist and taps the other action. Signature required for a refusal, optional otherwise.
+            // DP-10784 / DP-12080 (Himadri, 22 Dec, IKEA's ask): the action tapped is the heading AND the
+            // answer to a read-only Reason of failure question, both actions shown, the other dimmed.
+            // The chosen action opens its own reasons beneath it. To switch, the rider goes back and taps
+            // the other action. Signature required for a refusal, optional otherwise.
             let a = action!
+            let actions = V2FailAction.configured
             return V2ChecklistModel(title: a.label,
                                     cta: V2Rcmp.checklistFirst ? "Confirm before failing" : "Mark failed",
                                     notice: "Dummy data. The failure checklist is defined by the client.",
                                     buttonCTA: true, items: [
-                V2ChecklistItem(id: "reason", title: a.question, help: a.questionHelp,
-                                field: .choice(a.reasons)),
+                V2ChecklistItem(id: "action", title: "Reason of failure",
+                                help: "Read only. To change it, go back and tap the other action",
+                                field: .tree(actions.map(\.label), actions.map(\.reasons)),
+                                value: .tree(actions.firstIndex(of: a) ?? 0, nil),
+                                locked: V2FailAction.locksAnswer),
                 V2ChecklistItem(id: "signature", title: "Customer signature", help: a.signatureHelp,
                                 mandatory: a.signatureRequired, field: .signature),
                 V2ChecklistItem(id: "photo", title: "Photo evidence", help: a.photoHelp,

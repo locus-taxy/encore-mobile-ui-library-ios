@@ -338,6 +338,16 @@ struct V2FailAction: Hashable {
 
     /// One action sits on the page as its own button; two or more collapse into Facing issues?.
     static var pageLabel: String { configured.count == 1 ? configured[0].label : "Facing issues?" }
+
+    /// DP-12080 (Himadri, 22 Dec): IKEA shows each fail action as its own button on the task card,
+    /// set in the app builder. Every other client keeps the Facing issues? default.
+    /// `POC_FAIL_MENU=1` shows the default.
+    static let splitOnCard = ProcessInfo.processInfo.environment["POC_FAIL_MENU"] != "1"
+    /// Fail actions as they sit on the task card: each on its own, or one Facing issues? entry.
+    static var onCard: [V2FailAction]? { splitOnCard && configured.count > 1 ? configured : nil }
+
+    /// DP-12080 (Himadri, 22 Dec): IKEA asks for the read-only Reason of failure question on the checklist.
+    static let locksAnswer = true
 }
 
 enum V2StopException: Hashable {

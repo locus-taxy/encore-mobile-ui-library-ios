@@ -336,6 +336,7 @@ public struct V2Flow: View {
                                       onClose: { V2Motion.txSurface { router.dismissToBase() } },
                                       onPrimary: { taskPrimary(stop, task) },
                                       onMarkFailed: { failTask(stop, task) },
+                                      onFailAction: { runFailAction($0, on: V2RcmpTarget(stop: stop.id, task: task.id)) },
                                       onGoToRelated: { goToRelated(stop, task) },
                                       onInfo: { V2Motion.txSurface { router.push(.infoSheet(stop: stop.id, task: task.id)) } })
                         .transition(V2Motion.dissolve)

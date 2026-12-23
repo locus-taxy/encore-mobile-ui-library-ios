@@ -479,6 +479,8 @@ struct V2TaskDetailSheet: View {
     var onClose: () -> Void = {}
     var onPrimary: () -> Void = {}
     var onMarkFailed: () -> Void = {}
+    /// DP-12080: IKEA's fail actions as separate buttons on the card.
+    var onFailAction: ((V2FailAction) -> Void)? = nil
     var onGoToRelated: () -> Void = {}
     var onInfo: () -> Void = {}
 
@@ -516,7 +518,8 @@ struct V2TaskDetailSheet: View {
                                               fallbackTitle: stop.title,
                                               dwellBlocked: dwellBlocked,
                                               onCall: {},
-                                              onMarkFailed: onMarkFailed))
+                                              onMarkFailed: onMarkFailed,
+                                              onFailAction: onFailAction))
             // DP-9877 on DP-9789's slot: once the outcome is recorded, the slot holds the remark in place
             // of Task notes (the delivery instruction no longer applies). Frame 04: title, no icon.
             // Header: the action tapped (Service failed / Service refused); scan first: "HU exception (n)".

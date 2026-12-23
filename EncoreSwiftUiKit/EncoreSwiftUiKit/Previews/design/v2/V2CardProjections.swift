@@ -207,9 +207,17 @@ extension V2Task {
                     fallbackTitle: String,
                     dwellBlocked: Bool,
                     onCall: @escaping () -> Void,
-                    onMarkFailed: @escaping () -> Void) -> V2CardModel {
+                    onMarkFailed: @escaping () -> Void,
+                    onFailAction: ((V2FailAction) -> Void)? = nil) -> V2CardModel {
         var actions = [V2CardAction(id: "call", label: "Call", icon: "LCall", action: onCall)]
-        if status == .inProgress && clubbed == nil {
+        if status == .inProgress && clubbed == nil, V2Rcmp.callFirst, !V2Variant.isOn(.rcmpMenu),
+           let split = V2FailAction.onCard, let onFailAction {
+            // DP-12080: IKEA — Service failed and Service refused as two buttons (app builder).
+            for a in split {
+                actions.append(V2CardAction(id: "fail-\(a.verb)", label: a.label, role: .danger,
+                                            enabled: !dwellBlocked, action: { onFailAction(a) }))
+            }
+        } else if status == .inProgress && clubbed == nil {
             actions.append(V2CardAction(id: "fail",
                                         label: V2Variant.isOn(.rcmpMenu) ? "Facing issues?"
                                             : V2Rcmp.callFirst ? V2FailAction.pageLabel : "Mark failed",
