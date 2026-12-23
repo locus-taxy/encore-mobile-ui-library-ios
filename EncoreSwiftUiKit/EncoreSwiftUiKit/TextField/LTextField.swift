@@ -140,14 +140,14 @@ public struct LTextField: View {
     private var inputField: some View {
         if variant == .password {
             if isPasswordVisible {
-                TextField(placeholder ?? "", text: fieldBinding)
+                TextField(placeholder ?? "", text: fieldBinding, prompt: prompt)
                     .focused($isFocused)
                     .typography(Typography.Input.value)
                     .foregroundColor(textColor)
                     .disabled(isDisabled)
                     .frame(maxWidth: .infinity, alignment: .leading)
             } else {
-                SecureField(placeholder ?? "", text: fieldBinding)
+                SecureField(placeholder ?? "", text: fieldBinding, prompt: prompt)
                     .focused($isFocused)
                     .typography(Typography.Input.value)
                     .foregroundColor(textColor)
@@ -159,7 +159,7 @@ public struct LTextField: View {
                 if value.isEmpty, let placeholder = placeholder {
                     Text(placeholder)
                         .typography(Typography.Input.value)
-                        .foregroundColor(Color.encore("Text/Secondary"))
+                        .foregroundColor(placeholderColor)
                         .padding(.top, 8)
                         .padding(.leading, 4)
                         .allowsHitTesting(false)
@@ -174,7 +174,7 @@ public struct LTextField: View {
                     .disabled(isDisabled)
             }
         } else {
-            TextField(placeholder ?? "", text: fieldBinding)
+            TextField(placeholder ?? "", text: fieldBinding, prompt: prompt)
                 .focused($isFocused)
                 .typography(Typography.Input.value)
                 .foregroundColor(textColor)
@@ -415,6 +415,15 @@ public struct LTextField: View {
         case .normal:
             return isFocused ? Color.encore("Primary/Main") : Color.encore("Text/Secondary")
         }
+    }
+
+    /// The system placeholder grey is below 2:1 on a white field, so the colour is always set here.
+    private var prompt: Text? {
+        placeholder.map { Text($0).foregroundColor(placeholderColor) }
+    }
+
+    private var placeholderColor: Color {
+        isDisabled ? Color.encore("Text/Disabled") : Color.encore("Text/Secondary")
     }
 
     private var textColor: Color {
