@@ -52,6 +52,8 @@ struct RemoveCaptureBadge: View {
             .expandedHitArea(visualSize: Self.diameter)
         }
         .buttonStyle(.plain)
+        // The glyph is an asset image, so VoiceOver would otherwise read its name ("LClose").
+        .accessibilityLabel(Text("Close", bundle: BundleToken.bundle))
     }
 }
 
