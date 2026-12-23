@@ -93,9 +93,12 @@ struct V2FailActionSheet: View {
 
 /// Final design (Himadri's flows). Opens after the failure checklist, and at Next in Scan HUs with an
 /// HU exception; no remembered state.
-///   Sheet 1 "Mark order as failed?"  Call support → dialer, then sheet 2 on return
-///                                    Mark the order as failed → order fails straight away
-///   Sheet 2 "Spoke to support?"      Call support again · Continue delivery · Mark the order as failed
+///   Sheet 1 "Mark order as failed?"  By task type (Figma One App, Delivery Task 7972:664230 behind it):
+///                                    delivery/default: Call support primary · Mark the order as failed tertiary red
+///                                    external return: Mark the order as failed primary red · Call support tertiary
+///                                    Call support → dialer, then sheet 2 on return; fail → order fails straight away
+///   Sheet 2 "Spoke to support?"      Continue delivery (outlined) · Mark the order as failed (outlined red), equal
+///                                    weight · Call support again (tertiary)
 /// The app can't see the call, so sheet 2 shows on return whether or not it connected.
 enum V2RcmpPhase: Equatable { case prompt, returned }
 
