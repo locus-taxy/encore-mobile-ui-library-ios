@@ -552,8 +552,8 @@ enum V2Seed {
             for t in trip.stops[s].tasks.indices {
                 let task = trip.stops[s].tasks[t]
                 guard let o = orders.first(where: { $0.ref == task.orderRef }) else { continue }
-                // Delivery type belongs to the customer doorstep; hub and return-leg stops have none.
-                if [.customer, .partner].contains(trip.stops[s].kind) {
+                // Delivery type belongs to deliveries at the customer doorstep; pickups, hub and return-leg stops have none.
+                if [.customer, .partner].contains(trip.stops[s].kind), task.kind == .delivery {
                     trip.stops[s].tasks[t].deliveryType = o.deliveryType
                 }
                 trip.stops[s].tasks[t].units = o.units.enumerated().map { i, u in
