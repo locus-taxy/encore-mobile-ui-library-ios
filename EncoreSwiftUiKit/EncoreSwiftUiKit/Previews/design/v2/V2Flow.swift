@@ -95,7 +95,7 @@ public struct V2Flow: View {
                 if let stop = navMenu.flatMap({ m in engine.trip.stops.first { $0.id == m.stopId } }) {
                     V2NavSheet(stop: stop, config: nav,
                                onClose: { V2Motion.txSurface { navMenu = nil } },
-                               onPick: { navPick(stop, $0, customer: $1) })
+                               onPick: { navPick(stop, $0) })
                 }
             }
         }
@@ -940,16 +940,22 @@ public struct V2Flow: View {
     private func navigate(_ stop: V2Stop, from anchor: String) {
         if let target = nav.directTarget(for: stop) {
             nav.savedPick[stop.id] = target
-            toast.show(nav.toast(for: target), icon: "LNavigationFilled")
+            handoff(target)
         } else {
             withAnimation(V2Motion.standard) { navMenu = V2NavMenuOpen(key: anchor, stopId: stop.id) }
         }
     }
 
-    private func navPick(_ stop: V2Stop, _ target: V2NavTarget, customer: String? = nil) {
+    private func navPick(_ stop: V2Stop, _ target: V2NavTarget) {
         withAnimation(V2Motion.standard) { navMenu = nil }
         nav.savedPick[stop.id] = target      // saved against the stop (DP-11232); not a preselect
-        toast.show(nav.toast(for: target, customer: customer), icon: "LNavigationFilled")
+        handoff(target)
+    }
+
+    /// Maps opens straight away. Only when it is slow to open does a toast redirect the driver.
+    private func handoff(_ target: V2NavTarget) {
+        guard nav.slowHandoff else { return }
+        toast.show(nav.toast(for: target), icon: "LNavigationFilled")
     }
 
     /// Hub done, so stop 2 (which has a parking point) is the active stop with the Navigate disc.
@@ -1222,6 +1228,7 @@ public struct V2Flow: View {
             let parts = d.split(separator: "-").map(String.init)
             if let s = parts.last.flatMap(V2NavMenuStyle.init(rawValue:)) { nav.style = s }
             nav.mode = .choose
+            nav.slowHandoff = parts[1] == "slow" || ProcessInfo.processInfo.environment["POC_NAV_SLOW"] == "1"
             navDemoTrip()
             switch parts[1] {
             case "card":
@@ -1234,14 +1241,14 @@ public struct V2Flow: View {
                     withAnimation(V2Motion.standard) { navMenu = V2NavMenuOpen(key: V2NavAnchor.header(2), stopId: 2) }
                 }
             case "stop":     router.push(.stop(2))
-            case "pickcard":   // disc → drop-down → Parking → toast
+            case "pickcard", "slow":   // disc → sheet → Parking (slow: redirect toast)
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
                     if let s = engine.trip.stops.first(where: { $0.id == 2 }) { navigate(s, from: V2NavAnchor.card(2)) }
                 }
                 DispatchQueue.main.asyncAfter(deadline: .now() + 1.8) {
                     if let s = engine.trip.stops.first(where: { $0.id == 2 }) { navPick(s, .parking) }
                 }
-            case "pickheader": // pill → drop-down → Home address → toast
+            case "pickheader": // pill → sheet → Stop address
                 router.push(.stop(2))
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
                     if let s = engine.trip.stops.first(where: { $0.id == 2 }) { navigate(s, from: V2NavAnchor.header(2)) }
@@ -1249,11 +1256,11 @@ public struct V2Flow: View {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 1.8) {
                     if let s = engine.trip.stops.first(where: { $0.id == 2 }) { navPick(s, .home) }
                 }
-            case "fixedparking", "fixedhome", "noparking", "noname", "multi":
+            case "fixedparking", "fixedhome", "noparking", "noname":
                 if parts[1] == "fixedparking" { nav.mode = .fixedParking }
                 if parts[1] == "fixedhome" { nav.mode = .fixedHome }
-                // 99 = return hub (no parking); 4 = parking with no name; 3 = two customers.
-                let id = ["noparking": 99, "noname": 4, "multi": 3][parts[1]] ?? 2
+                // 99 = return hub (no parking); 4 = parking with no name.
+                let id = ["noparking": 99, "noname": 4][parts[1]] ?? 2
                 router.push(.stop(id))
                 if parts.count > 2 {   // …-tap: Navigate tapped → straight to maps
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {

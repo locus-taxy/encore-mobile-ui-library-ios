@@ -52,6 +52,8 @@ final class V2NavConfig: ObservableObject {
 
     @Published var mode: V2NavMode
     @Published var style: V2NavMenuStyle
+    /// Maps is slow to open: a toast redirects the driver. Otherwise Maps opens with no toast.
+    @Published var slowHandoff = false
     /// Anchor key of the control whose drop-down is open — that control shows held.
     @Published var openKey: String? = nil
     /// The point the driver navigated to, saved against the stop (DP-11232). A record for the
@@ -69,6 +71,7 @@ final class V2NavConfig: ObservableObject {
         let env = ProcessInfo.processInfo.environment
         mode = V2NavMode(rawValue: env["POC_NAV_MODE"] ?? "") ?? .choose
         style = V2NavMenuStyle(rawValue: env["POC_NAV_MENU"] ?? "") ?? .sheet
+        slowHandoff = env["POC_NAV_SLOW"] == "1"
     }
 
     func label(_ t: V2NavTarget) -> String { t == .parking ? parkingLabel : homeLabel }
@@ -89,12 +92,6 @@ final class V2NavConfig: ObservableObject {
         let l = label(t)
         let isDefault = l == (t == .parking ? Self.defaultParkingLabel : Self.defaultHomeLabel)
         return isDefault ? l.lowercased() : l
-    }
-
-    /// Several customers at one parking stop: the toast names the customer picked.
-    func toast(for t: V2NavTarget, customer: String?) -> String {
-        if t == .home, let customer { return "Navigating to \(customer)" }
-        return toast(for: t)
     }
 
     func toast(for t: V2NavTarget) -> String {
@@ -308,37 +305,18 @@ struct V2NavSheet: View {
     let stop: V2Stop
     let config: V2NavConfig
     var onClose: () -> Void = {}
-    /// Target, plus the customer's name when the stop serves several customers.
-    let onPick: (V2NavTarget, String?) -> Void
-
-    /// Product case, not only IKEA's: a stop can carry several customers (other clients plan 1:n;
-    /// IKEA plans one customer per stop, which shows the single "Stop address" row). Each
-    /// customer's address gets its own row, named by the customer; parking shows once, last.
-    private var customers: [(name: String, address: String)] {
-        var out: [(name: String, address: String)] = []
-        for t in stop.tasks {
-            guard let name = t.contactName, !out.contains(where: { $0.name == name }) else { continue }
-            out.append((name, [t.contactSub, stop.address].compactMap { $0 }.joined(separator: ", ")))
-        }
-        return out
-    }
+    /// Navigate works at stop level: one stop address row, whatever tasks the stop carries.
+    let onPick: (V2NavTarget) -> Void
 
     var body: some View {
         VStack(spacing: 0) {
             HFSheetTitle(title: "Navigate to stop", onClose: onClose)
             HFSeam()
-            if stop.parking != nil, customers.count > 1 {
-                ForEach(customers, id: \.name) { c in
-                    row(icon: "LHomeOutlined", title: c.name, lines: [c.address], accent: nil) { onPick(.home, c.name) }
-                    HFSeam()
-                }
-            } else {
-                row(icon: "LHomeOutlined", title: config.homeLabel, lines: [stop.address], accent: nil) { onPick(.home, nil) }
-                HFSeam()
-            }
+            row(icon: "LHomeOutlined", title: config.homeLabel, lines: [stop.address], accent: nil) { onPick(.home) }
+            HFSeam()
             row(icon: "LOrchestratorParked", title: config.parkingLabel,
                 lines: stop.parking?.name.map { [$0] } ?? [],
-                accent: stop.parking?.distanceLine) { onPick(.parking, nil) }
+                accent: stop.parking?.distanceLine) { onPick(.parking) }
             HFSheetBottomInset()
         }
         .background(HFColor.surface)
