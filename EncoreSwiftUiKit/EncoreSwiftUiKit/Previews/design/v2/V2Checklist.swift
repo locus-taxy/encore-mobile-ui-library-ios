@@ -21,8 +21,8 @@ enum V2ChecklistField {
     case photo
     case choice([String])
     case rating(max: Int)
-    /// Options with sub-options under the chosen one (DP-10784 failure reason: action → reason).
-    case tree([String], [[String]])
+    /// Free text (failure checklist Remarks). The prototype fills a dummy answer on tap.
+    case text
 
     /// The field's own drawn height, from the `Checklist Item` instance in frame 06.
     var height: CGFloat {
@@ -32,7 +32,7 @@ enum V2ChecklistField {
         case .photo:     return 80
         case .choice:    return 170
         case .rating:    return 40
-        case .tree:      return 0   // sized by its rows
+        case .text:      return 80
         }
     }
 }
@@ -44,7 +44,7 @@ enum V2ChecklistValue: Equatable {
     case photo(Int)
     case choice(Int)
     case rating(Int)
-    case tree(Int, Int?)
+    case text(String)
 
     var isFilled: Bool {
         switch self {
@@ -52,7 +52,7 @@ enum V2ChecklistValue: Equatable {
         case .otp(let s):       return !s.isEmpty
         case .photo(let n):     return n > 0
         case .rating(let n):    return n > 0
-        case .tree(_, let sub): return sub != nil
+        case .text(let s):      return !s.isEmpty
         case .signed, .choice:  return true
         }
     }
@@ -67,12 +67,27 @@ struct V2ChecklistItem: Identifiable {
     var value: V2ChecklistValue = .empty
     /// Small link under the field (e.g. "Didn't receive OTP? Resend").
     var footnote: String? = nil
-    /// Conditional item: mandatory only while another choice item holds this answer (DP-10784).
-    var requiredWhen: (item: String, choice: Int)? = nil
-    /// Shown, not editable (open point, Kanj: lock the action once support has said fail).
+    /// Shown, not editable: Reason of Failure, preselected from the action tapped (IKEA, 7 Dec).
     var locked: Bool = false
+    /// A conditional question under the one before it, drawn as a follow-up card (1A, 1B…).
+    var followUp: Bool = false
+    /// Shown only while another choice item holds this answer (IKEA's conditional failure checklist).
+    var visibleWhen: (item: String, choice: Int)? = nil
 
     var isDone: Bool { value.isFilled }
+
+    /// The answer as the collapsed card shows it, in a read-only box.
+    var answerText: String? {
+        switch (field, value) {
+        case (.choice(let o), .choice(let i)) where o.indices.contains(i): return o[i]
+        case (_, .signed):         return "Signed"
+        case (_, .photo(let n)) where n > 0: return n == 1 ? "1 photo" : "\(n) photos"
+        case (_, .text(let t)) where !t.isEmpty: return t
+        case (_, .otp(let t)) where !t.isEmpty: return t
+        case (_, .rating(let n)) where n > 0: return "\(n) of 5"
+        default: return nil
+        }
+    }
 }
 
 struct V2ChecklistModel {
@@ -83,45 +98,49 @@ struct V2ChecklistModel {
     /// A plain button instead of the swipe: a step that doesn't commit anything yet (DP-9877).
     var buttonCTA: Bool = false
     var items: [V2ChecklistItem]
-    /// The title follows this choice item's answer, so it always names the action being recorded.
-    var titleFrom: String? = nil
+    /// Figma checklist style (DP-12080, Himadri): one card per question, follow-ups as 1A/1B cards,
+    /// answered cards collapsed with the answer in a read-only box.
+    var cards: Bool = false
 
-    /// Re-run the conditions after any answer changes: the title and conditional mandatories.
+    private func choice(_ id: String) -> Int? {
+        if case .choice(let i)? = items.first(where: { $0.id == id })?.value { return i }
+        return nil
+    }
+
+    /// The questions on screen: a conditional one only while its condition holds.
+    var visibleItems: [V2ChecklistItem] {
+        items.filter { item in item.visibleWhen.map { choice($0.item) == $0.choice } ?? true }
+    }
+
+    /// "1/3", or "1A/3" for a follow-up. The total counts the main questions only.
+    func number(of id: String) -> String {
+        let shown = visibleItems
+        let total = shown.filter { !$0.followUp }.count
+        var n = 0, letter = 0
+        for item in shown {
+            if item.followUp { letter += 1 } else { n += 1; letter = 0 }
+            if item.id == id {
+                let suffix = letter > 0 ? String(UnicodeScalar(UInt8(64 + letter))) : ""
+                return "\(n)\(suffix)/\(total)"
+            }
+        }
+        return ""
+    }
+
+    /// Re-run the conditions after any answer changes: a hidden question keeps no answer.
     mutating func applyRules() {
-        func choice(_ id: String) -> Int? {
-            switch items.first(where: { $0.id == id })?.value {
-            case .choice(let i)?, .tree(let i, _)?: return i
-            default: return nil
-            }
-        }
-        func options(_ id: String) -> [String] {
-            switch items.first(where: { $0.id == id })?.field {
-            case .choice(let o)?, .tree(let o, _)?: return o
-            default: return []
-            }
-        }
-        if let id = titleFrom, let i = choice(id), options(id).indices.contains(i) {
-            title = options(id)[i]
-        }
-        for k in items.indices {
-            guard let rule = items[k].requiredWhen else { continue }
-            items[k].mandatory = choice(rule.item) == rule.choice
-            // The help names the answer it depends on (Himadri, 2 Dec).
-            if let i = choice(rule.item), options(rule.item).indices.contains(i) {
-                items[k].help = (items[k].mandatory ? "Required" : "Optional") + " while \(options(rule.item)[i]) is chosen"
-            }
-        }
+        let shown = Set(visibleItems.map(\.id))
+        for k in items.indices where !shown.contains(items[k].id) { items[k].value = .empty }
     }
 
     /// The fail action the rider left as the first answer.
     var chosenAction: V2FailAction? {
-        guard case .tree(let i, _)? = items.first(where: { $0.id == "action" })?.value,
-              V2FailAction.configured.indices.contains(i) else { return nil }
+        guard let i = choice("action"), V2FailAction.configured.indices.contains(i) else { return nil }
         return V2FailAction.configured[i]
     }
 
     /// Only the starred items gate the CTA — that is what the footer caption promises.
-    var canSubmit: Bool { items.filter(\.mandatory).allSatisfy(\.isDone) }
+    var canSubmit: Bool { visibleItems.filter(\.mandatory).allSatisfy(\.isDone) }
 
     /// The checklist a workflow intent opens. Written here so the intent — not the surface —
     /// decides what is being collected.
@@ -132,26 +151,37 @@ struct V2ChecklistModel {
                           action: V2FailAction? = nil) -> V2ChecklistModel {
         switch intent {
         case .failTask where action != nil:
-            // DP-10784 / DP-12080 (Himadri, 22 Dec, IKEA's ask): the action tapped is the heading AND the
-            // answer to a read-only Reason of failure question, both actions shown, the other dimmed.
-            // The chosen action opens its own reasons beneath it. To switch, the rider goes back and taps
-            // the other action. Signature required for a refusal, optional otherwise.
+            // DP-12080 (Himadri's flows, IKEA's configured failure checklist): opens before the call.
+            // Reason of Failure is preselected from the action tapped and read only; both answers show.
+            // To switch, the rider goes back and taps the other action. Follow-ups hang off the answer.
             let a = action!
             let actions = V2FailAction.configured
-            return V2ChecklistModel(title: a.label,
-                                    cta: V2Rcmp.checklistFirst ? "Confirm before failing" : "Mark failed",
-                                    notice: "Dummy data. The failure checklist is defined by the client.",
-                                    buttonCTA: true, items: [
-                V2ChecklistItem(id: "action", title: "Reason of failure",
-                                help: "Read only. To change it, go back and tap the other action",
-                                field: .tree(actions.map(\.label), actions.map(\.reasons)),
-                                value: .tree(actions.firstIndex(of: a) ?? 0, nil),
-                                locked: V2FailAction.locksAnswer),
-                V2ChecklistItem(id: "signature", title: "Customer signature", help: a.signatureHelp,
-                                mandatory: a.signatureRequired, field: .signature),
-                V2ChecklistItem(id: "photo", title: "Photo evidence", help: a.photoHelp,
+            var items = [
+                V2ChecklistItem(id: "action", title: "Reason of Failure",
+                                help: "Preselected from the action you tapped",
+                                field: .choice(actions.map(\.checklistLabel)),
+                                value: .choice(actions.firstIndex(of: a) ?? 0),
+                                locked: true),
+                V2ChecklistItem(id: "reason", title: a.reasonTitle,
+                                help: "Pick the one that matches what happened",
+                                field: .choice(a.reasons), followUp: true),
+            ]
+            for (k, second) in a.secondReasons.sorted(by: { $0.key < $1.key }) {
+                items.append(V2ChecklistItem(id: "reason2-\(k)", title: second.title,
+                                             help: "Pick the one that matches what happened",
+                                             field: .choice(second.options), followUp: true,
+                                             visibleWhen: ("reason", k)))
+            }
+            items += [
+                V2ChecklistItem(id: "signature", title: "Customer signature", help: "Ask the customer to sign",
+                                mandatory: a.signatureRequired, field: .signature, followUp: true),
+                V2ChecklistItem(id: "photo", title: "Photo evidence", help: "Add a clear photo of the issue",
                                 mandatory: false, field: .photo),
-            ])
+                V2ChecklistItem(id: "remarks", title: "Remarks", help: "Add anything support should know",
+                                mandatory: false, field: .text),
+            ]
+            return V2ChecklistModel(title: "Report task failure", cta: "Confirm before failing",
+                                    buttonCTA: true, items: items, cards: true)
 
         case .completeTask:
             let title: String, cta: String
@@ -252,6 +282,8 @@ struct V2ChecklistPage: View {
     var onSubmit: (V2ChecklistModel) -> Void = { _ in }
     /// DP-9877 options 1 / 2 — set only on the task-failure checklist.
     var onCallRcmp: (() -> Void)? = nil
+    /// Card style: the one question open for answering (the read-only first question stays open too).
+    @State private var active: String? = nil
 
     private var navActions: [V2NavAction] {
         var a: [V2NavAction] = []
@@ -280,14 +312,22 @@ struct V2ChecklistPage: View {
 
             ScrollView {
                 VStack(spacing: 0) {   // not lazy: rows must ride the cover's rise
-                    ForEach(Array(model.items.enumerated()), id: \.element.id) { index, item in
-                        section(index: index, item: item)
-                        Rectangle().fill(HFColor.divider).frame(height: V2Space.hairline)
+                    if model.cards {
+                        ForEach(model.visibleItems) { item in
+                            card(item)
+                            Rectangle().fill(HFColor.divider).frame(height: V2Space.hairline)
+                        }
+                    } else {
+                        ForEach(Array(model.items.enumerated()), id: \.element.id) { index, item in
+                            section(index: index, item: item)
+                            Rectangle().fill(HFColor.divider).frame(height: V2Space.hairline)
+                        }
                     }
                 }
                 Color.clear.frame(height: V2Layout.footerClearance)
             }
             .background(HFColor.surface)
+            .onAppear { if model.cards && active == nil { active = nextOpen(after: nil) } }
 
             V2Footer(isTerminal: false,
                      caption: model.canSubmit ? nil
@@ -343,6 +383,78 @@ struct V2ChecklistPage: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
+    // MARK: Cards (Figma checklist style, DP-12080)
+
+    /// The first unanswered, editable question after `id` (from the top when nil).
+    private func nextOpen(after id: String?) -> String? {
+        let shown = model.visibleItems
+        let start = id.flatMap { i in shown.firstIndex { $0.id == i }.map { $0 + 1 } } ?? 0
+        return shown.dropFirst(start).first { !$0.isDone && !$0.locked }?.id
+    }
+
+    private func card(_ item: V2ChecklistItem) -> some View {
+        let open = item.locked || active == item.id
+        return VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .top, spacing: Spacing.spacing8) {
+                VStack(alignment: .leading, spacing: V2Space.headlineToSub) {
+                    HStack(spacing: V2Space.tagGap) {
+                        Text(model.number(of: item.id))
+                            .foregroundColor(HFColor.textSecondary)
+                        if item.followUp {
+                            Text("•").foregroundColor(HFColor.textSecondary)
+                            Text("FOLLOW-UP QUESTION").foregroundColor(HFColor.primary)
+                        }
+                        if item.isDone {
+                            EncoreIcon(iconName: "LCheckCircle", size: V2Metrics.progressIcon)
+                                .foregroundColor(HFColor.success)
+                        }
+                    }
+                    .v2Label(V2Font.eyebrow)
+                    .frame(height: V2Metrics.eyebrowRow)
+                    (Text(item.title).foregroundColor(HFColor.textPrimary)
+                        + Text(item.mandatory ? " *" : "").foregroundColor(Color.encore("Error/Main")))
+                        .v2Label(V2Font.cardTitle)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                VStack(spacing: -8) {
+                    EncoreIcon(iconName: "LArrowChevronUp", size: 20)
+                    EncoreIcon(iconName: "LArrowChevronDown", size: 20)
+                }
+                .foregroundColor(open ? HFColor.primary : HFColor.textSecondary)
+                .frame(maxHeight: .infinity)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .contentShape(Rectangle())
+            .onTapGesture {
+                guard !item.locked else { return }
+                V2Motion.tx { active = active == item.id ? nil : item.id }
+            }
+
+            if open {
+                Text(item.help)
+                    .v2Text(V2Font.helper)
+                    .foregroundColor(HFColor.textSecondary)
+                    .padding(.top, V2Space.headlineToSub)
+                field(for: item)
+                    .padding(.top, V2Space.contentToActions)
+            } else if let answer = item.answerText {
+                // Answered: collapsed, the answer in a read-only box.
+                Text(answer)
+                    .v2Text(V2Font.body1)
+                    .foregroundColor(HFColor.textSecondary)
+                    .lineLimit(1)
+                    .padding(.horizontal, Spacing.spacing12)
+                    .frame(width: 232, height: 40, alignment: .leading)
+                    .background(RoundedRectangle(cornerRadius: 8).fill(HFColor.surface))
+                    .overlay(RoundedRectangle(cornerRadius: 8).stroke(HFColor.divider, lineWidth: 1))
+                    .padding(.top, Spacing.spacing12)
+            }
+        }
+        .padding(V2Space.headerInset)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(open ? HFColor.primary.opacity(0.06) : HFColor.surface)
+    }
+
     // MARK: Fields
     //
     // Each one writes back through the same binding, so "is this item done" is never tracked
@@ -355,6 +467,13 @@ struct V2ChecklistPage: View {
                 guard let i = model.items.firstIndex(where: { $0.id == id }) else { return }
                 model.items[i].value = v
                 model.applyRules()
+                // Card style: an answer closes its card and opens the next unanswered question.
+                if model.cards, v.isFilled {
+                    switch v {
+                    case .choice, .signed, .text: V2Motion.tx { active = nextOpen(after: id) }
+                    default: break
+                    }
+                }
             })
     }
 
@@ -426,7 +545,8 @@ struct V2ChecklistPage: View {
                             Spacer(minLength: 0)
                         }
                         .frame(height: V2Metrics.touchTarget)
-                        .opacity(item.locked && value.wrappedValue != .choice(i) ? 0.4 : 1)
+                        // Card style shows both answers of the read-only question undimmed (Himadri).
+                        .opacity(item.locked && !model.cards && value.wrappedValue != .choice(i) ? 0.4 : 1)
                     }
                     .buttonStyle(.plain)
                     .disabled(item.locked)
@@ -435,28 +555,17 @@ struct V2ChecklistPage: View {
             // Sized by its options: the failure reasons run to five (DP-10784).
             .fixedSize(horizontal: false, vertical: true)
 
-        case .tree(let options, let subs):
-            // The chosen option opens its reasons beneath it; the others stay one row each.
-            VStack(alignment: .leading, spacing: 0) {
-                ForEach(Array(options.enumerated()), id: \.offset) { i, option in
-                    let chosen: Int? = { if case .tree(let c, _) = value.wrappedValue { return c }; return nil }()
-                    let sub: Int? = { if case .tree(_, let s) = value.wrappedValue { return s }; return nil }()
-                    radioRow(option, on: chosen == i, bold: true, dim: item.locked && chosen != i) {
-                        if !item.locked && chosen != i { value.wrappedValue = .tree(i, nil) }
-                    }
-                    .disabled(item.locked && chosen != i)
-                    if chosen == i, subs.indices.contains(i) {
-                        VStack(alignment: .leading, spacing: 0) {
-                            ForEach(Array(subs[i].enumerated()), id: \.offset) { j, reason in
-                                radioRow(reason, on: sub == j, bold: false, dim: false) {
-                                    value.wrappedValue = .tree(i, j)
-                                }
-                            }
-                        }
-                        .padding(.leading, V2Icon.field + V2Space.contentToActions)
-                    }
-                }
+        case .text:
+            Button { value.wrappedValue = .text(V2RcmpNudge.checklistRemark) } label: {
+                Text(item.answerText ?? "Type here")
+                    .v2Text(V2Font.body1)
+                    .foregroundColor(item.isDone ? HFColor.textPrimary : HFColor.textSecondary)
+                    .padding(Spacing.spacing12)
+                    .frame(maxWidth: .infinity, minHeight: item.field.height, alignment: .topLeading)
+                    .background(RoundedRectangle(cornerRadius: 8).fill(HFColor.surface))
+                    .overlay(RoundedRectangle(cornerRadius: 8).stroke(HFColor.divider, lineWidth: 1))
             }
+            .buttonStyle(.plain)
 
         case .rating(let max):
             HStack(spacing: 0) {
@@ -476,27 +585,6 @@ struct V2ChecklistPage: View {
             }
             .frame(height: item.field.height)
         }
-    }
-
-    private func radioRow(_ label: String, on: Bool, bold: Bool, dim: Bool,
-                          action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            HStack(spacing: V2Space.contentToActions) {
-                ZStack {
-                    Circle().stroke(on ? HFColor.primary : HFColor.divider, lineWidth: 1.5)
-                    if on { Circle().fill(HFColor.primary).padding(5) }
-                }
-                .frame(width: V2Icon.field, height: V2Icon.field)
-                Text(label)
-                    .v2Label(bold ? V2Font.cardTitle : V2Font.body)
-                    .foregroundColor(HFColor.textPrimary)
-                Spacer(minLength: 0)
-            }
-            .frame(height: V2Metrics.touchTarget)
-            .contentShape(Rectangle())
-            .opacity(dim ? 0.4 : 1)
-        }
-        .buttonStyle(.plain)
     }
 
     private func tile(icon: String, label: String, filled: Bool, size: CGFloat,

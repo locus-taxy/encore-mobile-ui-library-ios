@@ -294,44 +294,47 @@ struct V2StopConfig {
 }
 
 /// DP-10784: on the task page, fail actions replace Mark failed. The client names each one in the
-/// configurator; the app is not tied to two. Every action runs the same steps (RCMP flow call, 2 Dec):
-/// call sheet first → support says fail → one failure checklist, its first answer preselected from the
-/// action tapped. The action carries through as the fail reason (DP-10944).
+/// configurator; the app is not tied to two. Every action runs the same steps (IKEA, 4 Dec, checklist
+/// first): failure checklist → call sheet → fail straight away, or continue. The action carries through
+/// as the fail reason (DP-10944).
 struct V2FailAction: Hashable {
     let label: String
     let subtitle: String
     /// Sheet copy: "Mark the order as failed / refused" (Himadri's flows).
     let verb: String
+    /// The answer to Reason of Failure on IKEA's failure checklist, preselected from the action tapped.
+    let checklistLabel: String
     /// Customer signature on the failure checklist: required for Service refused, optional for Service failed.
     let signatureRequired: Bool
-    /// DP-12080 (IKEA training, 18 Dec): the call is compulsory for a refusal, optional for Service failed.
-    let callRequired: Bool
-    /// The failure checklist is headed by the action; its first question asks why, with this action's reasons.
-    let question: String
-    let questionHelp: String
-    let signatureHelp: String
-    let photoHelp: String
-    /// Rider-friendly rewrites of IKEA's configured options. Check against IKEA's checklist.
+    /// IKEA's first follow-up: why the service failed or was refused.
+    let reasonTitle: String
     let reasons: [String]
+    /// A second reason for some answers (Failed Service: Customer availability, Unreachable destination).
+    let secondReasons: [Int: (title: String, options: [String])]
+
+    static func == (a: V2FailAction, b: V2FailAction) -> Bool { a.label == b.label }
+    func hash(into h: inout Hasher) { h.combine(label) }
 
     static let serviceFailed = V2FailAction(
         label: "Service failed",
         subtitle: "Order can't be delivered as planned",
-        verb: "failed", signatureRequired: false, callRequired: false,
-        question: "Why did the service fail?",
-        questionHelp: "Pick what stopped the delivery at the door",
-        signatureHelp: "Optional. Ask the customer to sign if they're there",
-        photoHelp: "Optional. Show what stopped the delivery",
-        reasons: ["Customer not available", "Can't reach the address", "Payment issue", "HU damaged", "HU missing"])
+        verb: "failed", checklistLabel: "Failed Service", signatureRequired: false,
+        reasonTitle: "Failed service reason",
+        reasons: ["Customer availability", "Unreachable destination", "Payment issue", "Damaged HU", "Missing HU"],
+        secondReasons: [
+            0: ("Customer availability reason",
+                ["Customer not home", "Customer not answering calls", "Customer asked to reschedule",
+                 "No one to receive the order"]),
+            1: ("Unreachable destination reason",
+                ["Address not found", "Road closed or blocked", "No access to the building", "Unsafe to reach"]),
+        ])
     static let serviceRefused = V2FailAction(
         label: "Service refused",
         subtitle: "Customer doesn't accept the order",
-        verb: "refused", signatureRequired: true, callRequired: true,
-        question: "Why did the customer refuse?",
-        questionHelp: "Pick the reason the customer gave",
-        signatureHelp: "The customer signs to confirm they refused the order",
-        photoHelp: "Optional. Show the item as the customer saw it",
-        reasons: ["Changed their mind", "Item not as ordered", "Delivery came too late", "Item arrived damaged"])
+        verb: "refused", checklistLabel: "Service refused by customer", signatureRequired: true,
+        reasonTitle: "Refused service reason",
+        reasons: ["Change of mind", "Item not as ordered", "Delivery came too late", "Item damaged on arrival"],
+        secondReasons: [:])
     /// IKEA's starting set. `POC_FAIL_ACTIONS=1` keeps only the first, to show the single-action shape.
     static let configured: [V2FailAction] =
         ProcessInfo.processInfo.environment["POC_FAIL_ACTIONS"] == "1" ? [.serviceFailed] : [.serviceFailed, .serviceRefused]
@@ -345,9 +348,6 @@ struct V2FailAction: Hashable {
     static let splitOnCard = ProcessInfo.processInfo.environment["POC_FAIL_MENU"] != "1"
     /// Fail actions as they sit on the task card: each on its own, or one Facing issues? entry.
     static var onCard: [V2FailAction]? { splitOnCard && configured.count > 1 ? configured : nil }
-
-    /// DP-12080 (Himadri, 22 Dec): IKEA asks for the read-only Reason of failure question on the checklist.
-    static let locksAnswer = true
 }
 
 enum V2StopException: Hashable {

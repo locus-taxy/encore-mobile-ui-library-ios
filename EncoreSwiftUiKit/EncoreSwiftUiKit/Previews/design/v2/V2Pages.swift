@@ -522,14 +522,20 @@ struct V2TaskDetailSheet: View {
                                               onFailAction: onFailAction))
             // DP-9877 on DP-9789's slot: once the outcome is recorded, the slot holds the remark in place
             // of Task notes (the delivery instruction no longer applies). Frame 04: title, no icon.
-            // Header: the action tapped (Service failed / Service refused); scan first: "HU exception (n)".
-            // Failed: the body is the Remarks answer from the failure checklist (lorem until captured).
-            // Delivered: the body is the rest of the remark, e.g. "Continued delivery after the call".
+            // Line 1: the action tapped (Service failed / Service refused), with any HU exceptions after
+            // it ("Service failed. HU exception (1)"); scan first: "HU exception (n)" (Himadri's flows).
+            // Delivered: line 2 is "Continued delivery after the call".
+            // Failed: line 2 is the Remarks answer from the failure checklist (lorem until captured).
             if let remark = task.remark, let head = Self.remarkHead(remark),
                head.hasPrefix("HU exception") ? task.status == .completed : true {
-                let rest = String(remark.dropFirst(head.count)).trimmingCharacters(in: CharacterSet(charactersIn: ". "))
-                let body = task.status == .completed ? rest : V2RcmpNudge.checklistRemark
-                V2InstructionBanner(title: head, text: body, showsIcon: false, tone: .error)
+                let line = V2RcmpNudge.continuedLine
+                let delivered = task.status == .completed
+                let title = delivered
+                    ? (remark.components(separatedBy: line).first ?? remark)
+                        .trimmingCharacters(in: CharacterSet(charactersIn: ". "))
+                    : head
+                V2InstructionBanner(title: title, text: delivered ? line : V2RcmpNudge.checklistRemark,
+                                    tone: .error)
                     .padding(.horizontal, V2Space.headerInset)
                     .padding(.bottom, V2Space.headerInsetBottom)
                     .fixedSize(horizontal: false, vertical: true)
@@ -693,8 +699,8 @@ struct V2InstructionBanner: View {
     var body: some View {
         HStack(alignment: .center, spacing: Spacing.spacing12) {
             if showsIcon {
-                EncoreIcon(iconName: "LInfo", size: V2Icon.banner)
-                    .foregroundColor(HFColor.infoText)
+                EncoreIcon(iconName: tone == .error ? "LError" : "LInfo", size: V2Icon.banner)
+                    .foregroundColor(tone == .error ? Color.encore("Error/Main") : HFColor.infoText)
             }
             VStack(alignment: .leading, spacing: 0) {
                 if let title {

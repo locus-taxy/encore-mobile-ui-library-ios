@@ -8,7 +8,9 @@ import SwiftUI
 /// A full-width button. Figma `<Button>`: r4; 48 tall in a sheet / footer (`xlarge`), 40 inside a
 /// card (`large`, frame 07's Clock in) — the 40 still sits in a 48 touch target.
 struct V2Button: View {
-    enum Role { case primary, danger, text, success, outlined }
+    /// .text: grey tertiary (Action/Active). .tertiary: blue text, no fill.
+    /// .outlinedDanger: the outlined button in Error/Main, same size and weight as .outlined.
+    enum Role { case primary, danger, text, tertiary, success, outlined, outlinedDanger }
     enum Size { case regular, compact }
 
     let label: String
@@ -22,12 +24,12 @@ struct V2Button: View {
     var action: () -> Void = {}
 
     private var fill: Color {
-        guard enabled else { return role == .text ? .clear : HFColor.disabledBg }
+        guard enabled else { return [.text, .tertiary].contains(role) ? .clear : HFColor.disabledBg }
         switch role {
         case .primary: return HFColor.primary
         case .danger:  return Color.encore("Error/Main")
         case .success: return HFColor.success
-        case .text, .outlined: return .clear
+        case .text, .tertiary, .outlined, .outlinedDanger: return .clear
         }
     }
 
@@ -35,7 +37,8 @@ struct V2Button: View {
         guard enabled else { return HFColor.textDisabled }
         switch role {
         case .text:     return V2Token.actionActive
-        case .outlined: return HFColor.primary
+        case .outlined, .tertiary: return HFColor.primary
+        case .outlinedDanger: return Color.encore("Error/Main")
         default:        return HFColor.onPrimary
         }
     }
@@ -60,7 +63,8 @@ struct V2Button: View {
             .background(fill)
             .clipShape(RoundedRectangle(cornerRadius: V2Metrics.footerRadius))
             .overlay(RoundedRectangle(cornerRadius: V2Metrics.footerRadius)
-                .stroke(role == .outlined ? HFColor.primary : .clear, lineWidth: 1))
+                .stroke(role == .outlined ? HFColor.primary
+                        : role == .outlinedDanger ? Color.encore("Error/Main") : .clear, lineWidth: 1))
             .frame(height: V2Metrics.touchTarget)
             .contentShape(Rectangle())
         }

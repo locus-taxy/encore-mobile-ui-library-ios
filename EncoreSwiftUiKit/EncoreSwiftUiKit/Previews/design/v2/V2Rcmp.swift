@@ -18,11 +18,9 @@ enum V2Rcmp {
     static let contactPhone: String? = ProcessInfo.processInfo.environment["POC_NO_SUPPORT"] == nil
         ? "+44 20 7946 0123" : nil
     static var isConfigured: Bool { contactPhone != nil }
-    /// IKEA process (2 Dec): fail action → compulsory call → support says fail → failure checklist.
+    /// The call sheets are on (RCMP variant, support number configured). Checklist first (IKEA, 4 Dec):
+    /// fail action → failure checklist → call sheet → fail straight away, or continue.
     static var callFirst: Bool { V2Variant.isOn(.rcmpNudge) && isConfigured }
-    /// Checklist first (confirmed by IKEA, 4 Dec): failure checklist → call sheet → fail straight away, or continue.
-    /// `POC_ORDER=call` shows the discarded call first order (2 Dec), kept for reference.
-    static let checklistFirst = ProcessInfo.processInfo.environment["POC_ORDER"] != "call"
 }
 
 // MARK: Option 1 — banner on the failure checklist
@@ -93,9 +91,10 @@ struct V2FailActionSheet: View {
 // MARK: Option 4 — call-RCMP step between "Mark failed" and the checklist
 
 
-/// Final design (agreed with Himadri). Opens on every Mark failed tap; no remembered state.
+/// Final design (Himadri's flows). Opens after the failure checklist, and at Next in Scan HUs with an
+/// HU exception; no remembered state.
 ///   Sheet 1 "Mark order as failed?"  Call support → dialer, then sheet 2 on return
-///                                    Mark the order as failed → failure checklist
+///                                    Mark the order as failed → order fails straight away
 ///   Sheet 2 "Spoke to support?"      Call support again · Continue delivery · Mark the order as failed
 /// The app can't see the call, so sheet 2 shows on return whether or not it connected.
 enum V2RcmpPhase: Equatable { case prompt, returned }
@@ -123,8 +122,6 @@ struct V2RcmpNudgeSheet: View {
     var onContinue: () -> Void = {}
     /// DP-10784: the sheets name the action tapped, "failed" or "refused" (Himadri's flows 2–7).
     var verb: String = "failed"
-    /// DP-12080: Service failed can skip the call, so sheet 1 already offers both outcomes.
-    var callOptional: Bool = false
 
     private var failLabel: String {
         if context == .scan { return "Raise an exception" }
@@ -133,19 +130,12 @@ struct V2RcmpNudgeSheet: View {
 
     var body: some View {
         switch (phase, context) {
-        case (.prompt, .task) where callOptional:
-            // DP-12080: both outcomes are valid and carry equal weight; the call is tertiary.
-            sheet(title: "Mark the order as \(verb)?",
-                  description: "Continue the delivery, or mark it \(verb). Call support first if you're unsure.") {
-                V2Button(label: continueLabel, role: .outlined, action: onContinue)
-                V2Button(label: failLabel, role: .outlined, action: onMarkFailed)
-                V2Button(label: "Call support", role: .text, action: onCall)
-            }
         case (.prompt, .task), (.prompt, .scanOrder):
-            // The call is compulsory (Service refused, HU exception): failing is offered only on sheet 2.
-            sheet(title: "Mark the order as \(verb)?",
-                  description: "Call support to mark the order as \(verb)") {
+            // Same sheet for Service failed, Service refused and an HU exception at Next.
+            sheet(title: verb == "failed" ? "Mark order as failed?" : "Mark the order as \(verb)?",
+                  description: "Contact support before marking the order as \(verb)") {
                 V2Button(label: "Call support", action: onCall)
+                V2Button(label: failLabel, role: .text, action: onMarkFailed)
             }
         case (.prompt, .scan):
             sheet(title: "Raise an exception?",
@@ -156,10 +146,10 @@ struct V2RcmpNudgeSheet: View {
         case (.returned, _):
             sheet(title: "Spoke to support?",
                   description: returnedDescription) {
-                // DP-12080: equal weight, the labels carry the difference. Call again drops to tertiary.
+                // Equal weight: Continue outlined blue, fail outlined red; Call support again tertiary blue.
                 V2Button(label: continueLabel, role: .outlined, action: onContinue)
-                V2Button(label: failLabel, role: .outlined, action: onMarkFailed)
-                V2Button(label: "Call support again", role: .text, action: onCall)
+                V2Button(label: failLabel, role: .outlinedDanger, action: onMarkFailed)
+                V2Button(label: "Call support again", role: .tertiary, action: onCall)
             }
         }
     }
@@ -263,12 +253,13 @@ struct V2RcmpNudge: Equatable {
     /// The Remarks answer from the failure checklist, shown under the action on the task (dummy).
     static let checklistRemark = "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor."
     static let placeholderReason = "[Reason] Lorem ipsum dolor sit amet, adipiscing elit. Sed do eiusmod tempor."
+    /// The second line of a delivered task's remark: the rider's choice after the call.
+    static let continuedLine = "Continued delivery after the call"
     /// Himadri's flows 2, 5, 7, 9: the action and any HU exceptions, then the rider's choice after the call.
-    static func continuedRemark(_ action: String?, exceptions: Int = 0, called: Bool = true) -> String {
+    /// Banner line 1 is everything before `continuedLine` ("Service failed. HU exception (1)").
+    static func continuedRemark(_ action: String?, exceptions: Int = 0) -> String {
         let head = [action, exceptions > 0 ? "HU exception (\(exceptions))" : nil].compactMap { $0 }
-        // DP-9789 slot: one paragraph, items end with a full stop, cut between items at 2 lines.
-        // DP-12080: Service failed can continue from sheet 1 without a call.
-        return (head + [called ? "Continued delivery after the call" : "Continued delivery"]).map { $0 + "." }.joined(separator: " ")
+        return (head + [continuedLine]).map { $0 + "." }.joined(separator: " ")
     }
     let target: V2RcmpTarget
     var phase: V2RcmpPhase = .prompt
