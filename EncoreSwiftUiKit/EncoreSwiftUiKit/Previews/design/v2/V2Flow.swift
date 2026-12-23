@@ -209,6 +209,7 @@ public struct V2Flow: View {
                                  onCall: { callRcmp() },
                                  onMarkFailed: { finishNudge() },
                                  onContinue: { continueNudge() },
+                                 taskType: rcmpNudge?.taskType ?? .delivery,
                                  verb: rcmpNudge?.action?.verb ?? "failed")
             }
         }
@@ -848,7 +849,7 @@ public struct V2Flow: View {
     private func applyDemo() {
         switch demo {
         // DP-9877 — Priya Sharma's delivery (stop 2, task 21) in progress; then the RCMP surface.
-        case "rcmp-task", "rcmp-checklist-filled", "rcmp-task-checklist", "rcmp-exc-checklist", "rcmp-sheet", "rcmp-returned", "rcmp-checklist", "rcmp-scan", "rcmp-scan-sheet", "rcmp-scan-returned", "rcmp-scanorder-sheet", "rcmp-scanorder-returned", "rcmp-continue", "rcmp-failed", "rcmp-delivered", "rcmp-delivered-exception", "rcmp-scanorder-failed", "rcmp-scanorder-failed-action", "rcmp-scanorder-complete", "rcmp-scanorder-delivered":
+        case "rcmp-task", "rcmp-checklist-filled", "rcmp-task-checklist", "rcmp-exc-checklist", "rcmp-sheet", "rcmp-sheet-return", "rcmp-returned", "rcmp-checklist", "rcmp-scan", "rcmp-scan-sheet", "rcmp-scan-returned", "rcmp-scanorder-sheet", "rcmp-scanorder-returned", "rcmp-continue", "rcmp-failed", "rcmp-delivered", "rcmp-delivered-exception", "rcmp-scanorder-failed", "rcmp-scanorder-failed-action", "rcmp-scanorder-complete", "rcmp-scanorder-delivered":
             engine.clockIn(); engine.startTrip()
             engine.startWork(1); engine.markArrival(1); engine.startAllTasks(1); engine.completeAllTasks(1)
             engine.startWork(2); engine.markArrival(2); engine.startTask(2, 21)
@@ -858,6 +859,10 @@ public struct V2Flow: View {
             case "rcmp-sheet":
                 if V2Variant.isOn(.rcmpMenu) { rcmpMenuFor = t }
                 else { rcmpNudge = V2RcmpNudge(target: t, reason: V2FailAction.serviceFailed.label, action: .serviceFailed) }
+            case "rcmp-sheet-return":
+                // Sheet 1 for an external return task: fail primary red, Call support tertiary blue.
+                rcmpNudge = V2RcmpNudge(target: t, reason: V2FailAction.serviceFailed.label, action: .serviceFailed,
+                                        taskType: .externalReturn)
             case "rcmp-returned":
                 rcmpNudge = V2RcmpNudge(target: t, phase: .returned, reason: V2FailAction.serviceFailed.label,
                                         action: .serviceFailed)

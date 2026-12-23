@@ -10,7 +10,8 @@ import SwiftUI
 struct V2Button: View {
     /// .text: grey tertiary (Action/Active). .tertiary: blue text, no fill.
     /// .outlinedDanger: the outlined button in Error/Main, same size and weight as .outlined.
-    enum Role { case primary, danger, text, tertiary, success, outlined, outlinedDanger }
+    /// .danger: filled Error/Main (primary weight). .tertiaryDanger: Error/Main text, no fill or stroke.
+    enum Role { case primary, danger, text, tertiary, tertiaryDanger, success, outlined, outlinedDanger }
     enum Size { case regular, compact }
 
     let label: String
@@ -24,12 +25,12 @@ struct V2Button: View {
     var action: () -> Void = {}
 
     private var fill: Color {
-        guard enabled else { return [.text, .tertiary].contains(role) ? .clear : HFColor.disabledBg }
+        guard enabled else { return [.text, .tertiary, .tertiaryDanger].contains(role) ? .clear : HFColor.disabledBg }
         switch role {
         case .primary: return HFColor.primary
         case .danger:  return Color.encore("Error/Main")
         case .success: return HFColor.success
-        case .text, .tertiary, .outlined, .outlinedDanger: return .clear
+        case .text, .tertiary, .tertiaryDanger, .outlined, .outlinedDanger: return .clear
         }
     }
 
@@ -38,7 +39,7 @@ struct V2Button: View {
         switch role {
         case .text:     return V2Token.actionActive
         case .outlined, .tertiary: return HFColor.primary
-        case .outlinedDanger: return Color.encore("Error/Main")
+        case .outlinedDanger, .tertiaryDanger: return Color.encore("Error/Main")
         default:        return HFColor.onPrimary
         }
     }

@@ -106,6 +106,10 @@ enum V2RcmpContext: Equatable {
     case scanOrder  // Final (Himadri): on Next from Scan HUs when an HU has an exception; once per order
 }
 
+/// The task type sheet 1 renders for. Delivery and every other type lead with Call support;
+/// an external return leads with the fail action (red) and keeps Call support as a blue text button.
+enum V2RcmpTaskType: Equatable { case delivery, externalReturn }
+
 /// What support needs to find the order.
 struct V2RcmpBrief: Equatable {
     let orderRef: String
@@ -120,6 +124,7 @@ struct V2RcmpNudgeSheet: View {
     var onCall: () -> Void = {}
     var onMarkFailed: () -> Void = {}
     var onContinue: () -> Void = {}
+    var taskType: V2RcmpTaskType = .delivery
     /// DP-10784: the sheets name the action tapped, "failed" or "refused" (Himadri's flows 2–7).
     var verb: String = "failed"
 
@@ -134,14 +139,12 @@ struct V2RcmpNudgeSheet: View {
             // Same sheet for Service failed, Service refused and an HU exception at Next.
             sheet(title: verb == "failed" ? "Mark order as failed?" : "Mark the order as \(verb)?",
                   description: "Contact support before marking the order as \(verb)") {
-                V2Button(label: "Call support", action: onCall)
-                V2Button(label: failLabel, role: .text, action: onMarkFailed)
+                promptButtons
             }
         case (.prompt, .scan):
             sheet(title: "Raise an exception?",
                   description: "An HU exception fails the order. Contact support before raising it") {
-                V2Button(label: "Call support", action: onCall)
-                V2Button(label: failLabel, role: .text, action: onMarkFailed)
+                promptButtons
             }
         case (.returned, _):
             sheet(title: "Spoke to support?",
@@ -151,6 +154,19 @@ struct V2RcmpNudgeSheet: View {
                 V2Button(label: failLabel, role: .outlinedDanger, action: onMarkFailed)
                 V2Button(label: "Call support again", role: .tertiary, action: onCall)
             }
+        }
+    }
+
+    /// Sheet 1 buttons by task type. Delivery (default): Call support primary blue, fail tertiary red.
+    /// External return: fail primary red on top, Call support tertiary blue below.
+    @ViewBuilder private var promptButtons: some View {
+        switch taskType {
+        case .externalReturn:
+            V2Button(label: failLabel, role: .danger, action: onMarkFailed)
+            V2Button(label: "Call support", role: .tertiary, action: onCall)
+        case .delivery:
+            V2Button(label: "Call support", action: onCall)
+            V2Button(label: failLabel, role: .tertiaryDanger, action: onMarkFailed)
         }
     }
 
@@ -267,4 +283,6 @@ struct V2RcmpNudge: Equatable {
     var reason: String? = nil
     /// The fail action that opened it; Mark the order as … opens the failure checklist with it preselected.
     var action: V2FailAction? = nil
+    /// Sheet 1's button order and colour follow the task type.
+    var taskType: V2RcmpTaskType = .delivery
 }
