@@ -14,7 +14,6 @@ The body of the stop bridge sheet only: seal, stop ID line, title, outcome pill,
 - the footer: the timed primary (`EncoreProgressButton` on iOS, `MaterialProgressButton` on Android) and the "Go to stop list" text button
 - the timer, pausing and the hand-off
 - the loading skeleton (the host shows it until the data is ready, then swaps the card in)
-- the haptic
 
 The card never shows a stop number.
 

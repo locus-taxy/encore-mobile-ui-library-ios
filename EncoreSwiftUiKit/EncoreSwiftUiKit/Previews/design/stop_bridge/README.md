@@ -12,7 +12,7 @@
 - Completed, partly completed, failed tasks, unreachable, moved to later, hub pickup → "Go to next stop" + "Go to stop list"
 - Completed → break: "View break" + "Go to stop list"
 - Last stop (hub return), no auto move: "Go to stop list" alone
-- Loading, two buttons and single button: grey blocks, no seal, no tint
+- Loading (two buttons, single button, one-line title): grey blocks, no seal, no tint
 - Live timer: the button fills over 3 s
 
 ## Motion (motion A)

@@ -2,28 +2,7 @@ import QuartzCore
 import SwiftUI
 import UIKit
 
-/// Timed primary button that fills left → right over `duration` and then fires its action by itself.
-///
-/// Used in bottom-sheet footers where the next step should happen automatically unless the user
-/// acts first (e.g. "Go to next stop" after a stop ends). Visually it is a contained `EncoreButton`
-/// (48 pt tall, 4 pt radius, `Typography.Button.large`, full width): the elapsed part is the solid
-/// button colour and the remaining part carries a white 20 % overlay. The label stays centred.
-///
-/// States (`EncoreProgressButtonState`):
-/// - `idle` – armed but not started (0 %).
-/// - `running` – filling; fires when it reaches 100 %.
-/// - `paused` – frozen at its current progress (host `isPaused`, app in background, view off screen).
-/// - `completed` – 100 %, action has fired.
-/// - `loading` – grey skeleton with a shimmer; no label, not tappable, no timer.
-/// - `disabled` – `.disabled(true)` in the environment; disabled button colours, no timer.
-///
-/// Fire-once rule: the action fires **exactly once** – either when the fill completes or when the
-/// user taps, whichever comes first. Further taps, or the timer ending after a tap, do nothing.
-/// Give the view a new `.id(_:)` to arm it again for a new context.
-///
-/// Accessibility: while VoiceOver is running the timer never runs and the view behaves as a plain
-/// button. With Reduce Motion the fill still progresses linearly (it carries meaning) and the
-/// loading skeleton is static.
+/// Timer states of `EncoreProgressButton`. See the button's doc comment for what each one draws.
 public enum EncoreProgressButtonState: Equatable {
     case idle
     case running
@@ -227,6 +206,31 @@ public final class EncoreProgressTimer: ObservableObject {
     }
 }
 
+/// Timed primary button that fills left → right over `duration` and then fires its action by itself.
+///
+/// Used in bottom-sheet footers where the next step should happen automatically unless the user
+/// acts first (e.g. "Go to next stop" after a stop ends). Visually it is a contained `EncoreButton`
+/// (48 pt tall, 4 pt radius, `Typography.Button.large`, full width): the elapsed part is the solid
+/// button colour and the remaining part carries a white 20 % overlay. The label stays centred.
+///
+/// States (`EncoreProgressButtonState`):
+/// - `idle` – armed but not started (0 %).
+/// - `running` – filling; fires when it reaches 100 %.
+/// - `paused` – frozen at its current progress (host `isPaused`, app in background, view off screen).
+/// - `completed` – 100 %, action has fired.
+/// - `loading` – grey skeleton with a shimmer; no label, not tappable, no timer.
+/// - `disabled` – `.disabled(true)` in the environment; disabled button colours, no timer.
+///
+/// Fire-once rule: the action fires **exactly once** – either when the fill completes or when the
+/// user taps, whichever comes first. Further taps, or the timer ending after a tap, do nothing.
+/// Give the view a new `.id(_:)` to arm it again for a new context.
+///
+/// Accessibility: while VoiceOver is running the timer never runs and the view behaves as a plain
+/// button. With Reduce Motion the fill still progresses linearly (it carries meaning) and the
+/// loading skeleton is static.
+///
+/// `duration` is read once per view identity: changing it on a re-render does not restart or
+/// re-time a running fill. Use a new `.id(_:)` for a new duration.
 public struct EncoreProgressButton: View {
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.accessibilityVoiceOverEnabled) private var isVoiceOverRunning
