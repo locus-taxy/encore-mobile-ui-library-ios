@@ -22,6 +22,9 @@ struct V2Variant: Hashable {
 
     // Registry — one line per live variant.
     // static let denseCards = V2Variant("denseCards")   // example: tighter task-card rhythm (12 → 8)
+    /// DP-12076 stop bridge motion B: strictly sequential — sheet lands, then the seal spirals in,
+    /// then the text fades in, then the timer. Off = motion A (overlapping stagger).
+    static let bridgeMotionB = V2Variant("bridge-b")
 
     /// Variants switched on for this launch, from `POC_VARIANT`.
     static let active: Set<String> = {
@@ -30,5 +33,10 @@ struct V2Variant: Hashable {
             .filter { !$0.isEmpty })
     }()
 
-    static func isOn(_ variant: V2Variant) -> Bool { active.contains(variant.key) }
+    /// Variants switched on from the shake panel at runtime (no relaunch).
+    static var runtime: Set<String> = []
+
+    static func isOn(_ variant: V2Variant) -> Bool {
+        active.contains(variant.key) || runtime.contains(variant.key)
+    }
 }

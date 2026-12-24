@@ -40,15 +40,34 @@ public struct V2Flow: View {
     @State private var undoMenuOpen = false
     /// The page Profile was opened from, so Back returns there (Home or the Delivery tab).
     @State private var profileOrigin: V2Route = .home
-    /// "Loading the trip…" interstitial (36, 54, 72, 89, 103) and what lands once it finishes.
-    @State private var loading: String? = nil
-    @State private var afterLoading: (() -> Void)? = nil
     /// Help (Incidents board): the `Need help?` sheet and the SOS confirm dialog. Connectivity is
     /// the notification centre's (`notes.offline`) — one offline state drives the network alert too.
     @State private var showsHelp = false
     @State private var showsSOS = false
+    /// DP-12076 — the stop bridge sheet shown over the finished stop's sheet (loading → ready), and
+    /// its demo overrides.
+    @State private var bridge: V2BridgePhase? = nil
+    /// Demo-only latency before the bridge data is ready. 0 = instant, the real offline-first case.
+    /// `SIMCTL_CHILD_POC_BRIDGE_DELAY_MS` sets it for any flow (e.g. `sb-flow`); `sb-loading` uses 1.5 s.
+    @State private var bridgeDelay: Double = {
+        let ms = Double(ProcessInfo.processInfo.environment["POC_BRIDGE_DELAY_MS"] ?? "") ?? 0
+        return max(0, ms) / 1000
+    }()
+    @State private var bridgeDemo = V2BridgeDemoOverrides()
+    /// Demo only (`sb-flow`): the completion checklist opens already filled in, so one swipe finishes it.
+    @State private var prefillChecklist = false
 
     public init(demo: String = "") {
+        // DP-12076 — "sb-…-b" panel entries run the same state with bridge motion B.
+        var demo = demo
+        if demo.hasPrefix("sb-") {
+            if demo.hasSuffix("-b") {
+                demo = String(demo.dropLast(2))
+                V2Variant.runtime.insert(V2Variant.bridgeMotionB.key)
+            } else {
+                V2Variant.runtime.remove(V2Variant.bridgeMotionB.key)
+            }
+        }
         self.demo = demo
         _session = State(initialValue: demo.isEmpty ? .splash : .signedIn)
     }
@@ -192,18 +211,12 @@ public struct V2Flow: View {
                 }
             }
         }
+        // DP-12076 — the stop bridge: a backdrop + bottom sheet over the finished stop's sheet. The
+        // layer owns its own entrance / exit motion.
         .overlay {
-            ZStack {
-                if let loading {
-                    V2LoadingPage(copy: loading) {
-                        let land = afterLoading
-                        afterLoading = nil
-                        V2Motion.txSurface { self.loading = nil }
-                        land?()
-                    }
-                    .transition(.opacity)
-                }
-            }
+            V2StopBridgeLayer(phase: bridge,
+                              onPrimary: { bridgePrimary($0) },
+                              onStopList: { bridgeToStopList() })
         }
         .overlay {
             HFBottomSheet(isPresented: router.exceptionStopId != nil,
@@ -528,6 +541,8 @@ public struct V2Flow: View {
                                     undoArrival(stop)
                                 },
                                 onDismissMenu: { withAnimation(V2Motion.standard) { undoMenuOpen = false } })
+                        // Keyed by stop: the bridge swapping Stop 2 → Stop 3 dissolves in the sheet.
+                        .id(stop.id)
                         .transition(V2Motion.dissolve)
                 }
             }
@@ -558,7 +573,8 @@ public struct V2Flow: View {
             // The checklist brings its own bar too — it is a page, not a body inside a cover.
             V2ChecklistPage(model: V2ChecklistModel.forIntent(
                                 workflow.intent,
-                                stopKind: workflow.stopId.flatMap { engine.stop($0)?.kind }),
+                                stopKind: workflow.stopId.flatMap { engine.stop($0)?.kind })
+                                .demoFilled(prefillChecklist),
                             onClose: { V2Motion.txSurface { router.back() } },
                             onSubmit: { completeWorkflow(workflow) })
         }
@@ -647,7 +663,79 @@ public struct V2Flow: View {
     /// 109 → 110: the summary closes onto the completed trip, and only then is it announced.
     private func closeTripSummary() {
         V2Motion.txSurface { router.dismissModal() }
-        toast.show("Trip \(trip.seq) completed")
+        if trip.status == .completed { toast.show("Trip \(trip.seq) completed") }
+    }
+
+    // MARK: Stop bridge (DP-12076)
+
+    /// Raises the bridge over `stopId`'s own sheet if the stop just finished (or was deferred).
+    /// Returns false — and changes nothing — when the stop is still open, so the caller keeps its old
+    /// path. Whatever sits on the stop (task page, checklist cover) closes first; the bridge rises once
+    /// the stop sheet is the top surface.
+    @discardableResult
+    private func showBridge(for stopId: Int, unreachable: Bool = false, deferred: Bool = false) -> Bool {
+        guard deferred || engine.stop(stopId)?.status.isTerminal == true,
+              let model = V2BridgeModel.make(engine: engine, stopId: stopId, unreachable: unreachable,
+                                             deferred: deferred, demo: bridgeDemo)
+        else { return false }
+        let onStopSheet = router.stack == [.trip, .stop(stopId)]
+        V2Motion.txSurface {
+            router.setPage(.trip)
+            router.push(.stop(stopId))
+        }
+        let reduce = UIAccessibility.isReduceMotionEnabled
+        // Wait for the cover / task page to finish closing (V2Motion.surface = 0.28 s).
+        let wait = onStopSheet || reduce ? 0 : 0.3
+        DispatchQueue.main.asyncAfter(deadline: .now() + wait) { presentBridge(model) }
+        return true
+    }
+
+    /// The sheet rises at once. With no latency it is ready on arrival; otherwise it rises in its
+    /// loading skeleton and turns ready when the data lands (demo: after `bridgeDelay`).
+    private func presentBridge(_ model: V2BridgeModel) {
+        let reduce = UIAccessibility.isReduceMotionEnabled
+        guard bridgeDelay > 0 else {
+            withAnimation(reduce ? nil : V2BridgeMotion.sheetIn) { bridge = .ready(model) }
+            return
+        }
+        withAnimation(reduce ? nil : V2BridgeMotion.sheetIn) { bridge = .loading(for: model) }
+        DispatchQueue.main.asyncAfter(deadline: .now() + bridgeDelay) {
+            // Still loading (not closed or replaced meanwhile).
+            if case .loading? = bridge { bridge = .ready(model) }
+        }
+    }
+
+    /// Timer end or tap: the bridge sinks, the backdrop lifts, then the stop sheet swaps to the next
+    /// stop (dissolving in place, the sheet stays up).
+    private func bridgePrimary(_ model: V2BridgeModel) {
+        closeBridge {
+            switch model.next {
+            case .stop(let s):
+                router.setPage(.trip)
+                router.push(.stop(s.id))
+            case .breakStop, .lastStop, .noAutoMove:
+                // The prototype has no break page, so "View break" lands on the trip page where the
+                // break sits in the stop list. Last stop: the rider ends the trip from the stop list.
+                router.dismissToBase()   // the stop list is the trip page
+                router.setPage(.trip)
+            }
+        }
+    }
+
+    /// "Go to stop list": the bridge closes and the stop sheet sinks onto the trip page.
+    private func bridgeToStopList() {
+        closeBridge {
+            router.dismissToBase()
+            router.setPage(.trip)
+        }
+    }
+
+    private func closeBridge(then land: @escaping () -> Void) {
+        let reduce = UIAccessibility.isReduceMotionEnabled
+        withAnimation(reduce ? nil : V2BridgeMotion.sheetOut) { bridge = nil }
+        DispatchQueue.main.asyncAfter(deadline: .now() + (reduce ? 0 : V2BridgeMotion.exitDuration)) {
+            V2Motion.txSurface { land() }
+        }
     }
 
     // MARK: Help intents — Incidents (trip in transit)
@@ -717,13 +805,6 @@ public struct V2Flow: View {
         V2Motion.txSurface { session = .workspace }
     }
 
-    /// Runs `land` behind the "Loading the trip…" interstitial, the way the board shows every
-    /// checklist resolving (36, 54, 72, 89, 103).
-    private func afterTripLoad(_ land: @escaping () -> Void) {
-        afterLoading = land
-        V2Motion.txSurface { loading = "Loading the trip..." }
-    }
-
     private func openStop(_ stop: V2Stop) {
         V2Motion.txSurface { router.push(.stop(stop.id)) }
     }
@@ -746,6 +827,7 @@ public struct V2Flow: View {
             toast.show("Tasks started")
         case .inProgress where stop.kind == .partner:
             V2Motion.tx { commit { engine.failUndeliveredTasks(stop.id) } }
+            if showBridge(for: stop.id) { return }
             announceStopOutcome(stop.id)
         default:
             break
@@ -793,39 +875,47 @@ public struct V2Flow: View {
 
         case .completeTask(let stopId, let taskId):
             let ids = engine.scope(stopId, taskId)
-            afterTripLoad {
-                V2Motion.txSurface {
-                    commit { engine.completeTasks(stopId, ids) }
-                    // Land back on the task page, now terminal, with the stop beneath it — the rider
-                    // sees the outcome on the thing they just finished, then backs out (frames 37,
-                    // 55, 61 → 38, 57, 62).
-                    router.dismissToBase()
-                    router.push(.stop(stopId))
-                    router.push(.task(stop: stopId, task: taskId))
-                }
+            // DP-12076 — the last open task(s) finish the stop: no loading page (the app is
+            // offline-first, this is instant). The checklist closes onto the stop sheet, now terminal,
+            // and the bridge rises over it in place of the toast.
+            let finishesStop = engine.stop(stopId)?.tasks
+                .allSatisfy { $0.status.isTerminal || ids.contains($0.id) } ?? false
+            if finishesStop {
+                V2Motion.txSurface { commit { engine.completeTasks(stopId, ids) } }
+                if showBridge(for: stopId) { return }
                 announceStopOutcome(stopId)
+                return
             }
+            // Offline-first: the commit is local and instant — no "Loading the trip…" interstitial.
+            V2Motion.txSurface { commit { engine.completeTasks(stopId, ids) } }
+            V2Motion.txSurface {
+                // Land back on the task page, now terminal, with the stop beneath it — the rider
+                // sees the outcome on the thing they just finished, then backs out (frames 37,
+                // 55, 61 → 38, 57, 62).
+                router.dismissToBase()
+                router.push(.stop(stopId))
+                router.push(.task(stop: stopId, task: taskId))
+            }
+            announceStopOutcome(stopId)
 
         case .failTask(let stopId, let taskId):
-            afterTripLoad {
-                V2Motion.txSurface {
-                    commit { engine.failTask(stopId, taskId) }
-                    router.dismissToBase()
-                    router.push(.stop(stopId))
-                }
-                announceStopOutcome(stopId)
+            V2Motion.txSurface { commit { engine.failTask(stopId, taskId) } }
+            if showBridge(for: stopId) { return }
+            V2Motion.txSurface {
+                router.dismissToBase()
+                router.push(.stop(stopId))
             }
+            announceStopOutcome(stopId)
 
         case .failStop(let stopId):
-            afterTripLoad {
-                V2Motion.txSurface {
-                    commit { engine.reportStopFailure(stopId) }
-                    // 72 → 73: back on the stop, now Failed with its tasks Cancelled.
-                    router.dismissToBase()
-                    router.push(.stop(stopId))
-                }
-                toast.show("Stop failed and all planned tasks have been cancelled")
+            V2Motion.txSurface { commit { engine.reportStopFailure(stopId) } }
+            if showBridge(for: stopId, unreachable: true) { return }
+            V2Motion.txSurface {
+                // 72 → 73: back on the stop, now Failed with its tasks Cancelled.
+                router.dismissToBase()
+                router.push(.stop(stopId))
             }
+            toast.show("Stop failed and all planned tasks have been cancelled")
 
         case .reportIncident:
             // Reporting changes no entity: the cover sinks back to wherever Help was opened from.
@@ -851,10 +941,14 @@ public struct V2Flow: View {
                 router.push(.workflow(V2Workflow(intent: .failStop(stop: stop.id))))
             }
         case .deferStop:
+            let before = stop.deferredCount
             V2Motion.txSurface {
                 commit { engine.deferStop(stop.id) }
                 router.dismissToBase()
             }
+            // Only when the defer actually happened (the engine refuses it otherwise).
+            if (engine.stop(stop.id)?.deferredCount ?? before) > before,
+               showBridge(for: stop.id, deferred: true) { return }
             toast.show("Stop deferred")
         }
     }
@@ -1172,6 +1266,74 @@ public struct V2Flow: View {
             default: break
             }
         case "trip":     router.setPage(.trip)
+        // DP-12076 — stop bridge. Each drives the engine to the finished stop, then raises the bridge
+        // directly; `sb-flow` gets there through a real swipe on the last checklist of stop 2.
+        case "sb-done", "sb-partial", "sb-failed", "sb-unreachable", "sb-deferred", "sb-hub",
+             "sb-next-hub", "sb-break", "sb-last", "sb-noauto", "sb-flow", "sb-loading":
+            engine.clockIn(); engine.startTrip()
+            func finish(_ id: Int) {
+                engine.startWork(id); engine.markArrival(id); engine.startAllTasks(id); engine.completeAllTasks(id)
+            }
+            if demo != "sb-hub" { finish(1) }
+            if demo == "sb-break" { bridgeDemo.nextIsBreak = true }
+            if demo == "sb-noauto" { bridgeDemo.noAutoMove = true }
+            var subject = 2
+            var unreachable = false, deferred = false
+            switch demo {
+            case "sb-hub":
+                finish(1); subject = 1
+            case "sb-done", "sb-break", "sb-noauto", "sb-loading":
+                finish(2)
+            case "sb-partial":
+                engine.startWork(2); engine.markArrival(2); engine.startAllTasks(2)
+                engine.completeTask(2, 21); engine.failTask(2, 22)
+            case "sb-failed":
+                engine.startWork(2); engine.markArrival(2); engine.startAllTasks(2)
+                engine.failTask(2, 21); engine.failTask(2, 22)
+            case "sb-unreachable":
+                engine.startWork(2); engine.markArrival(2); engine.reportStopFailure(2)
+                unreachable = true
+            case "sb-deferred":
+                engine.startWork(2); engine.markArrival(2); engine.deferStop(2)
+                deferred = true
+            case "sb-next-hub":
+                for s in [2, 3, 4] { finish(s) }
+                subject = 4
+            case "sb-last":
+                for s in [2, 3, 4] { finish(s) }
+                if let leg = engine.trip.returnLegIndex.map({ engine.trip.stops[$0].id }) {
+                    finish(leg); subject = leg
+                }
+            default: break   // sb-flow
+            }
+            router.setPage(.trip)
+            if demo == "sb-flow" {
+                prefillChecklist = true
+                // The last open task of stop 2 on its completion checklist: the swipe finishes the stop.
+                engine.startWork(2); engine.markArrival(2); engine.startTask(2, 21)
+                engine.completeTask(2, 21); engine.startTask(2, 22)
+                if let units = engine.subject(2, 22)?.units {
+                    for u in units { engine.scan(2, scope: engine.scope(2, 22), u.id) }
+                }
+                router.push(.stop(2)); router.push(.task(stop: 2, task: 22))
+                router.push(.workflow(V2Workflow(intent: .completeTask(stop: 2, task: 22))))
+            } else {
+                // The finished stop's sheet underneath, the bridge sheet over it.
+                router.push(.stop(subject))
+                let model = V2BridgeModel.make(engine: engine, stopId: subject, unreachable: unreachable,
+                                               deferred: deferred, demo: bridgeDemo)
+                if demo == "sb-loading" || bridgeDelay > 0, let model {
+                    // Latency demo: the sheet is up in its loading skeleton (sb-loading: 1.5 s, or
+                    // POC_BRIDGE_DELAY_MS on any sb- state), then ready.
+                    if demo == "sb-loading" && bridgeDelay == 0 { bridgeDelay = 1.5 }
+                    bridge = .loading(for: model)
+                    DispatchQueue.main.asyncAfter(deadline: .now() + bridgeDelay) {
+                        if case .loading? = bridge { bridge = .ready(model) }
+                    }
+                } else {
+                    bridge = model.map { .ready($0) }
+                }
+            }
         // Stop opened while the trip is still pending dispatch: there must be no way to start work.
         case "gate":     router.setPage(.trip); router.push(.stop(1))
         case "started":  engine.startTrip(); router.setPage(.trip)
