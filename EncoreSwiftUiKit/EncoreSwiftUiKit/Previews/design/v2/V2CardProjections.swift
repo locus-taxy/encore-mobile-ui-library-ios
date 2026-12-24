@@ -117,11 +117,11 @@ extension V2Stop {
     /// is running: while the trip is still pending dispatch a stop shows NO chips at all, and the
     /// SLA appears the moment the trip goes in transit (frames 12–14 → 15–16). It then persists
     /// through terminal, because by then it is an outcome (§22).
-    /// DP-12082: one type → its name; both → `n Indoor`, `n Curbside`; none (hub) → nothing.
+    /// DP-12082: always with the count: `n Indoor`, `n Curbside`; none (hub) → nothing.
     var deliveryTypeSlots: [V2ChipSlot] {
         let counts = deliveryTypeCounts
         return counts.map { c in
-            let text = counts.count > 1 ? "\(c.count) \(c.type.label)" : c.type.label
+            let text = "\(c.count) \(c.type.label)"
             return V2ChipSlot("dt-\(c.type.label)") { V2DeliveryTypeChip(text: text) }
         }
     }
