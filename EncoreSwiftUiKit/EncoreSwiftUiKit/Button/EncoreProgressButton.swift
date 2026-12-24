@@ -283,11 +283,16 @@ public struct EncoreProgressButton: View {
     }
 
     public var body: some View {
+        // Every body evaluation hands the timer the latest closure, so a parent re-render with a new
+        // action (same `.id`) is honoured by both tap and completion. Progress and fire-once are untouched.
+        let _ = refreshAction()
         content
             .frame(maxWidth: .infinity)
             .frame(height: Spacing.spacing48)
             .onAppear {
-                timer.onComplete = action
+                // Read the real app state: the button can appear behind a system alert or while the
+                // app is in the background, and must not run (or fire) until the app is active.
+                isAppActive = UIApplication.shared.applicationState == .active
                 isVisible = true
                 sync()
             }
@@ -351,6 +356,11 @@ public struct EncoreProgressButton: View {
         )
     }
 
+    private func refreshAction() {
+        guard !isFrozen else { return }
+        timer.onComplete = action
+    }
+
     private func sync() {
         guard !isFrozen else { return }
         timer.onComplete = action
@@ -405,12 +415,25 @@ private struct EncoreProgressButtonSkeleton: View {
             }
             .clipShape(RoundedRectangle(cornerRadius: Spacing.spacing4))
             .onAppear {
-                guard animated else { return }
-                phase = 0
-                withAnimation(.linear(duration: 1.2).repeatForever(autoreverses: false)) {
-                    phase = 1
+                if animated { startShimmer() }
+            }
+            .onChange(of: animated) { _, isAnimated in
+                // Reduce Motion can change while loading: start or stop the sweep to match.
+                if isAnimated {
+                    startShimmer()
+                } else {
+                    var transaction = Transaction()
+                    transaction.disablesAnimations = true
+                    withTransaction(transaction) { phase = 0 }
                 }
             }
+        }
+    }
+
+    private func startShimmer() {
+        phase = 0
+        withAnimation(.linear(duration: 1.2).repeatForever(autoreverses: false)) {
+            phase = 1
         }
     }
 }

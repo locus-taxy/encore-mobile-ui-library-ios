@@ -96,6 +96,35 @@ final class EncoreProgressButtonTests: XCTestCase {
         XCTAssertEqual(fireCount, 1)
     }
 
+    // MARK: - Latest action
+
+    func testReplacedOnCompleteIsCalledOnTimerEnd() {
+        let timer = makeTimer(duration: 3)
+        var newCount = 0
+        timer.start()
+        timer.tick(elapsed: 1)
+        timer.onComplete = { newCount += 1 }
+        timer.tick(elapsed: 2)
+        timer.fireNow()
+        XCTAssertEqual(fireCount, 0)
+        XCTAssertEqual(newCount, 1)
+    }
+
+    func testReplacedOnCompleteIsCalledOnTapAndFiresOnce() {
+        let timer = makeTimer(duration: 3)
+        var newCount = 0
+        timer.start()
+        timer.tick(elapsed: 1)
+        timer.onComplete = { newCount += 1 }
+        XCTAssertEqual(timer.progress, 1.0 / 3.0, accuracy: 0.0001)
+        timer.fireNow()
+        timer.onComplete = { newCount += 10 }
+        timer.fireNow()
+        timer.tick(elapsed: 5)
+        XCTAssertEqual(fireCount, 0)
+        XCTAssertEqual(newCount, 1)
+    }
+
     // MARK: - Pause / resume / reset
 
     func testPauseFreezesProgress() {
@@ -228,6 +257,17 @@ final class EncoreProgressButtonTests: XCTestCase {
         XCTAssertEqual(timer.state, .paused)
         timer.tick(elapsed: 5)
         XCTAssertEqual(fireCount, 0)
+    }
+
+    func testAppInactiveOnAppearNeverAutoFires() {
+        let timer = makeTimer(duration: 3)
+        timer.apply(.init(isAppActive: false))
+        timer.tick(elapsed: 10)
+        XCTAssertEqual(timer.state, .idle)
+        XCTAssertEqual(timer.progress, 0, accuracy: 0.0001)
+        XCTAssertEqual(fireCount, 0)
+        timer.apply(.init())
+        XCTAssertEqual(timer.state, .running)
     }
 
     func testAutoStartFalseStaysIdle() {
