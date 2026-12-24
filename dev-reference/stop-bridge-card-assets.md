@@ -35,3 +35,23 @@ Seals: 160x160, art about 140. Stripes: 360x240, 1-unit bars every 4 units, alph
 - The stripes fade is a VectorDrawable `aapt:attr` gradient (#FF000000 → #00000000). It survives conversion (minSdk 34) and `tint_color` (SRC_IN) keeps the alpha, so the card needs no extra gradient.
 - The loader rasterises with `drawable.toBitmap()` at the intrinsic size (seal 160dp, stripes 360x240dp). Scale the stripes with `scale: "fill"` and `content_alignment_vertical: "top"`; bars widen slightly on screens wider than 360dp.
 - Sources: `dev-reference/assets/stop_bridge/*.svg` (seal SVGs are the prototype's `V2BridgeSeal*` files, unchanged).
+
+## Sheet motion (native host + card, motion A)
+
+The host owns the sheet and scrim; the card owns the seal and text.
+
+| Part | Motion | Timing |
+|---|---|---|
+| Scrim (50% black) | fades in, on its own | 200 ms, ease-out |
+| Sheet | slides up from the bottom edge, fully opaque (no sheet fade) | 300 ms, cubic-bezier(0.05, 0.7, 0.1, 1) |
+| Seal (card) | pops in: scale 0.6 → 1 + fade | starts 100 ms, 320 ms, spring (fade ease-out) |
+| Stop ID (card) | slides up 8 dp + fade | starts 220 ms, 220 ms, ease-out |
+| Title (card) | slides up 8 dp + fade | starts 280 ms, 220 ms, ease-out |
+| Outcome pill (card) | slides up 8 dp + fade | starts 340 ms, 220 ms, ease-out |
+| Primary button timer | starts filling | 500 ms after the sheet starts to rise (3 s fill) |
+| Exit | sheet slides down, scrim fades out | 200 ms, ease-in |
+
+- Times are from the moment the sheet starts to rise. Wash and stripes show with the sheet (no separate motion).
+- Loading → ready on a sheet that is already up: the skeleton fades out (150 ms), then the seal and text run as above, without the wait for the sheet.
+- The card starts its own motion when it becomes visible (`revealed`), so the host only has to slide the sheet in.
+- Reduce motion: everything appears at once. No slide, no fade, no pop; pass `reduce_motion = true` to the card (all its durations and delays become 0). The button fill still runs.

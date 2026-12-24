@@ -15,6 +15,12 @@
 - Loading, two buttons and single button: grey blocks, no seal, no tint
 - Live timer: the button fills over 3 s
 
+## Motion (motion A)
+- Sheet slides up from the bottom edge (300 ms), fully opaque, no sheet fade; the scrim fades in separately (200 ms). Exit: sheet slides down, scrim fades out (200 ms).
+- Card: seal pops in (scale 0.6 → 1 + fade, from 100 ms), then stop ID, title and pill slide up and fade in at 220 / 280 / 340 ms. Button fill starts at 500 ms.
+- Reduce motion: everything appears at once (`reduce_motion = true` on the card).
+- Full timings: `dev-reference/stop-bridge-card-assets.md`, Sheet motion.
+
 ## How to preview (Xcode)
 1. In `disco-mobile-design-workspace/sdui-preview/ios`, run `xcodegen generate` and open `SduiPreview.xcodeproj`.
 2. Open `StopBridgeSheetView.swift` and press ⌘⌥↩ for the canvas.

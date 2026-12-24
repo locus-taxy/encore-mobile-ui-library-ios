@@ -91,6 +91,7 @@ When loading or disabled ends, the button returns to where it was and resumes if
 
 | Do this | How |
 |---------|-----|
+| Start the fill once the sheet is in | Keep `isPaused = true` for the first 500 ms after the sheet starts to slide up, so the fill starts as the text lands (motion A; see `stop-bridge-card-assets.md`, Sheet motion). |
 | Pause while the user touches the sheet | Pass `isPaused = true` during the touch/drag; `false` after. |
 | Re-arm for each stop | New identity per stop: iOS `.id(stopId)`, Android `key(stopId) { ... }`. Without it the button stays completed. |
 | Show loading until bridge data is ready | `isLoading = true` until the next-step data (and label) is known. |
