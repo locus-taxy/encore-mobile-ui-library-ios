@@ -46,6 +46,7 @@ All components are in `EncoreSwiftUiKit/EncoreSwiftUiKit/`:
 | URL | `Url/UrlView.swift` | `UrlView` |
 | Text field | `TextField/TextFieldView.swift` | `TextFieldView` |
 | Checklist | `Checklist/ChecklistView.swift` | `ChecklistView` |
+| Progress button | `Button/EncoreProgressButton.swift` | `EncoreProgressButton` — timed contained button, fills over `duration` then fires once (tap or timer); re-arm with `.id(...)`. Core: `EncoreProgressTimer`. Mirrors Android `MaterialProgressButton`. Dev ref: `dev-reference/stop-bridge-progress-button-dev-ref.md` |
 
 ### Checklist Item Types
 
