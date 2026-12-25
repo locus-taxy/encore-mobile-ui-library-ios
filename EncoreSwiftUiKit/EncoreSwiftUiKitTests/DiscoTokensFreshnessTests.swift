@@ -46,6 +46,11 @@ final class DiscoTokensFreshnessTests: XCTestCase {
         try assertColourSets(DiscoTokens.darkAliases, in: .dark)
         XCTAssertEqual(DiscoTokens.darkAliases["Primary/Main"], 0xFF7C86FF)
         XCTAssertEqual(DiscoTokens.darkAliases["Primary/ContrastText"], 0xFF09090B)
+        // A labelled fill matches the web; links and icons keep the lighter indigo above.
+        XCTAssertEqual(DiscoTokens.darkAliases["Primary/Fill"], 0xFF372AAC)
+        XCTAssertEqual(DiscoTokens.darkAliases["Primary/OnFill"], 0xFFEEF2FF)
+        // disco-ui's dark status chip: color-mix() of the bold blue and the page.
+        XCTAssertEqual(DiscoTokens.darkAliases["Status/Blue"], 0xFF121F3A)
     }
 
     private func assertColourSets(_ expected: [String: UInt32], in style: UIUserInterfaceStyle) throws {

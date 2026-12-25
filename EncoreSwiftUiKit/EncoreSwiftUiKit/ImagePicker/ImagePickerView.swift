@@ -140,7 +140,7 @@ public struct ImagePickerView: View {
                     Circle()
                         .fill(Color.encore("Action/Active"))
                     EncoreIcon(iconName: "LClose", size: 16)
-                        .foregroundColor(.white)
+                        .foregroundColor(Color.encore("Background/Default"))
                 }
                 .frame(width: 26, height: 26)
             }

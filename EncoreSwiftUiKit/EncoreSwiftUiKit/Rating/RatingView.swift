@@ -20,7 +20,7 @@ public struct RatingView: View {
 
     public var body: some View {
         // Figma 2751-169320: five 40pt stars, no gap (each glyph is inset in its
-        // 40pt box). Filled = Primary/Main, outline = Divider.
+        // 40pt box). Filled = Primary/Main, outline = Rating/EnabledBorder.
         HStack(spacing: 0) {
             ForEach(1 ... maxStars, id: \.self) { index in
                 let filled = index <= rating
@@ -28,7 +28,7 @@ public struct RatingView: View {
                     onRatingChange(index)
                 } label: {
                     EncoreIcon(iconName: filled ? "LStarFilled" : "LStarOutline", size: 40)
-                        .foregroundColor(filled ? Color.encore("Primary/Main") : Color.encore("Divider"))
+                        .foregroundColor(filled ? Color.encore("Primary/Main") : Color.encore("Rating/EnabledBorder"))
                 }
                 .buttonStyle(.plain)
             }

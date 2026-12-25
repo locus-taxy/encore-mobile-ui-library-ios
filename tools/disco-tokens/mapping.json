@@ -45,6 +45,14 @@
       "token": "primary-foreground",
       "status": "direct"
     },
+    "Primary/Fill": {
+      "token": "primary",
+      "status": "direct"
+    },
+    "Primary/OnFill": {
+      "token": "primary-foreground",
+      "status": "direct"
+    },
     "Error/Main": {
       "token": "destructive",
       "status": "direct"
@@ -82,8 +90,13 @@
       "status": "direct"
     },
     "Input/OutlinedEnabledBorder": {
-      "token": "input",
-      "status": "direct"
+      "oklch": [
+        0.65,
+        0.015,
+        286
+      ],
+      "status": "proposed",
+      "why": "disco-ui's input border is 1.3:1 on a card. A field outline needs 3:1, so this is the palest zinc that reaches it."
     },
     "Action/Hover": {
       "token": "accent",
@@ -250,6 +263,21 @@
       "Yellow/800",
       "Yellow/100",
       4.5
+    ],
+    [
+      "Primary/OnFill",
+      "Primary/Fill",
+      4.5
+    ],
+    [
+      "Text/Secondary",
+      "Action/DisabledBackground",
+      3.0
+    ],
+    [
+      "Rating/EnabledBorder",
+      "Background/Default",
+      3.0
     ]
   ],
   "palette": {
@@ -1653,7 +1681,7 @@
     }
   },
   "dark": {
-    "about": "Dark values (Android values-night, iOS dark appearance). A colour takes, in order: its entry in 'colours'; for a ramp step 'Family/N', the mirrored Tailwind step from 'families' and 'steps' ('neutral_steps' for zinc, one step lighter so greys still show on a zinc-900 card); its light source's dark value when that is a disco-ui token with one, or another kit colour. Status-chip tokens have no dark value in disco-ui and keep their light one (Status/Purple is not one of them: it follows the purple ramp). All of it needs design sign-off.",
+    "about": "Dark values (Android values-night, iOS dark appearance). A colour takes, in order: its entry in 'colours'; for a ramp step 'Family/N', the mirrored Tailwind step from 'families' and 'steps' ('neutral_steps' for zinc, one step lighter so greys still show on a zinc-900 card); its light source's dark value when that is a disco-ui token with one, or another kit colour. Status-chip tokens take disco-ui's dark color-mix() values; its bold ones are the same in both modes. Status/Purple follows the purple ramp. All of it needs design sign-off.",
     "families": {
       "Grey": "zinc",
       "Purple": "purple",
@@ -1881,6 +1909,10 @@
       "Alert/WarningColor": {
         "token": "background",
         "why": "Alert fills are status-chip colours, the same in both modes, so their text stays dark."
+      },
+      "Input/OutlinedEnabledBorder": {
+        "tw": "zinc-500",
+        "why": "disco-ui's dark input border is 1.6:1 on a card. A field outline needs 3:1."
       }
     }
   }

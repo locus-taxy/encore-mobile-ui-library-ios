@@ -10,7 +10,7 @@ func encoreButtonBackgroundColor(
         return Color.encore("Action/DisabledBackground")
     }
     switch color {
-    case .primary: return Color.encore("Primary/Main")
+    case .primary: return Color.encore("Primary/Fill")
     case .error: return Color.encore("Error/Main")
     case .success: return Color.encore("Success/Main")
     }
@@ -22,12 +22,12 @@ func encoreButtonContentColor(
     isEnabled: Bool
 ) -> Color {
     if !isEnabled {
-        return Color.encore("Action/Disabled")
+        return Color.encore("Text/Secondary")
     }
     switch variant {
     case .contained:
         switch color {
-        case .primary: return Color.encore("Primary/ContrastText")
+        case .primary: return Color.encore("Primary/OnFill")
         case .error: return Color.encore("Error/ContrastText")
         case .success: return Color.encore("Success/ContrastText")
         }

@@ -2,7 +2,7 @@ import SwiftUI
 
 func fabBackgroundColor(_ color: FABColor) -> Color {
     switch color {
-    case .primary: return Color.encore("Primary/Main")
+    case .primary: return Color.encore("Primary/Fill")
     case .secondary: return Color.encore("Secondary/Main")
     case .default: return Color.encore("Grey/300")
     }
@@ -10,7 +10,7 @@ func fabBackgroundColor(_ color: FABColor) -> Color {
 
 func fabContentColor(_ color: FABColor) -> Color {
     switch color {
-    case .primary: return Color.encore("Primary/ContrastText")
+    case .primary: return Color.encore("Primary/OnFill")
     case .secondary: return Color.encore("Secondary/ContrastText")
     case .default: return Color.encore("Text/Primary")
     }

@@ -32,11 +32,11 @@ public struct SlidingButtonView: View {
                 if isLoading {
                     HStack(spacing: Spacing.spacing8) {
                         ProgressView()
-                            .tint(Color.encore("Text/Disabled"))
+                            .tint(Color.encore("Text/Secondary"))
                             .frame(width: Spacing.spacing16, height: Spacing.spacing16)
                         Text("Loading...", bundle: BundleToken.bundle)
                             .typography(Typography.Button.large)
-                            .foregroundColor(Color.encore("Text/Disabled"))
+                            .foregroundColor(Color.encore("Text/Secondary"))
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else {
@@ -71,10 +71,11 @@ public struct SlidingButtonView: View {
         let iconName = progress >= 0.8 ? "LCheck" : "LKeyboardDoubleArrowRight"
         return ZStack {
             EncoreIcon(iconName: iconName, size: Spacing.spacing20)
-                .foregroundColor(isEnabled ? Color.encore("Primary/Main") : Color.encore("Text/Disabled"))
+                .foregroundColor(isEnabled ? Color.encore("Primary/Fill") : Color.encore("Text/Disabled"))
         }
         .frame(width: Spacing.spacing40, height: Spacing.spacing40)
-        .background(Color.encore("Background/Default"))
+        // White in both modes, as on Android: a card-coloured thumb sinks into the track in dark.
+        .background(Color.white)
         .cornerRadius(Spacing.spacing4)
     }
 
@@ -103,7 +104,7 @@ public struct SlidingButtonView: View {
         if isLoading || !isEnabled {
             return Color.encore("Action/DisabledBackground")
         }
-        return Color.encore("Primary/Main")
+        return Color.encore("Primary/Fill")
     }
 
     private var labelColor: Color {
@@ -113,7 +114,7 @@ public struct SlidingButtonView: View {
             // "disabled" read while staying legible.
             return Color.encore("Text/Secondary")
         }
-        return Color.encore("Primary/ContrastText")
+        return Color.encore("Primary/OnFill")
     }
 }
 
